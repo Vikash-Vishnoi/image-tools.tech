@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
-import { PrivacyBadge } from "@/components/PrivacyBadge";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import type { RasterFormat } from "@/lib/formatConvert";
@@ -166,8 +165,6 @@ export function FormatConvertClient({
           (conversion.inputFiles.length > 0 ? "pb-24 sm:pb-6" : "")
         }
       >
-        <PrivacyBadge className="mb-5" />
-
         <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 1</div>
 
         {conversion.inputFiles.length === 0 ? (

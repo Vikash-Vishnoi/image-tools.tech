@@ -188,7 +188,7 @@ export default function Home() {
 
         <h1 className="relative z-10 mt-6 text-balance text-4xl font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-6xl">
           Convert and compress images.
-          <span className="block text-[var(--ember-ink)]">Instantly.</span>
+          <span className="block text-[#e8672a]">Instantly.</span>
         </h1>
         <p className="relative z-10 mt-3 text-lg italic text-[#6b6760] [font-family:Georgia,'Times New Roman',serif]">
           Your files never leave your device.
@@ -350,7 +350,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-7" style={{ contentVisibility: "auto", containIntrinsicSize: "820px" }}>
+      <section
+        id="all-tools"
+        className="mt-7 scroll-mt-24 sm:scroll-mt-28"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "820px" }}
+      >
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 className="text-2xl font-extrabold tracking-[-0.03em]">All tools</h2>
           <span className="text-xs text-[#6b6760] [font-family:var(--font-jetbrains-mono),monospace]">

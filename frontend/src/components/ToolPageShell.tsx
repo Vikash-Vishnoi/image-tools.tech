@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { RelatedTools } from "@/components/RelatedTools";
+import type { LucideIcon } from "lucide-react";
+import {
+  FileImage,
+  FileText,
+  RefreshCw,
+  Ruler,
+  Shrink,
+  Smartphone,
+} from "lucide-react";
 import { ToolFaqSection } from "@/components/ToolFaqSection";
 import { ToolSchema } from "@/components/ToolSchema";
 import { BLOG_POSTS } from "@/lib/blog";
@@ -13,6 +21,7 @@ import {
   getToolWidgetGroup,
   type ToolDefinition,
 } from "@/lib/seo";
+import { TOOL_PAGE_SHELL_OVERRIDES } from "@/lib/toolPageShellContent";
 
 export type ToolPageShellProps = {
   tool: ToolDefinition;
@@ -33,7 +42,27 @@ function shouldShowFormatComparison(slug: string): boolean {
   return /-to-(jpg|png|webp|avif)$/.test(slug);
 }
 
-function getToolUseCases(slug: string): string[] {
+const FORMAT_LABELS: Record<string, string> = {
+  avif: "AVIF",
+  heic: "HEIC/HEIF",
+  image: "image",
+  jpg: "JPG",
+  pdf: "PDF",
+  png: "PNG",
+  webp: "WebP",
+};
+
+function getFormatLabel(token: string): string {
+  return FORMAT_LABELS[token] ?? token.toUpperCase();
+}
+
+function getPrimaryRouteTitle(tool: ToolDefinition): string {
+  return tool.title.split("—")[0].trim();
+}
+
+function getToolUseCases(tool: ToolDefinition): string[] {
+  const slug = tool.slug;
+
   if (slug === "image-converter") {
     return [
       "Normalize mixed image extensions before client delivery or upload.",
@@ -42,7 +71,43 @@ function getToolUseCases(slug: string): string[] {
     ];
   }
 
-  if (slug.startsWith("compress-")) {
+  if (slug === "image-to-pdf") {
+    return [
+      "Bundle mixed screenshots and photos into one ordered PDF for single-slot submissions.",
+      "Create a portal-ready PDF from mobile captures without losing page sequence.",
+      "Prepare one clean, printable document instead of attaching scattered image files.",
+    ];
+  }
+
+  if (slug.endsWith("-to-pdf")) {
+    const sourceLabel = getFormatLabel(slug.replace("-to-pdf", ""));
+
+    return [
+      `Merge ${sourceLabel} files into one submission-ready PDF while preserving page order.`,
+      `Compile ${sourceLabel} captures into a single PDF for destinations that only accept document uploads.`,
+      `Create a readable PDF backup from ${sourceLabel} sources before final review and sharing.`,
+    ];
+  }
+
+  if (slug === "pdf-to-image") {
+    return [
+      "Extract selected PDF pages as image files for upload fields that reject document formats.",
+      "Prepare page previews from long PDFs before sharing in chat, mail, or review threads.",
+      "Convert document pages into image outputs when portals accept only JPG, PNG, WebP, or AVIF.",
+    ];
+  }
+
+  if (slug.startsWith("pdf-to-")) {
+    const targetLabel = getFormatLabel(slug.replace("pdf-to-", ""));
+
+    return [
+      `Export PDF pages as ${targetLabel} files for image-only upload slots and review workflows.`,
+      `Convert selected pages from long PDFs into ${targetLabel} outputs when only specific evidence pages are required.`,
+      `Create ${targetLabel} page previews from documents before annotation, OCR checks, or quick sharing.`,
+    ];
+  }
+
+  if (slug === "compress-image") {
     return [
       "Reduce file size for strict upload caps on forms, HR portals, and job sites.",
       "Prepare lightweight images for WhatsApp or email without obvious quality loss.",
@@ -50,35 +115,486 @@ function getToolUseCases(slug: string): string[] {
     ];
   }
 
-  if (slug.startsWith("resize-")) {
+  if (slug.startsWith("compress-")) {
+    const formatLabel = getFormatLabel(slug.replace("compress-", ""));
+
     return [
-      "Match exact width-height requirements before upload validation runs.",
-      "Prepare photo and signature variants for different portal slots.",
-      "Generate consistent social or marketplace image dimensions with reusable presets.",
+      `Reduce ${formatLabel} files to pass strict upload caps while keeping required format compliance.`,
+      `Prepare ${formatLabel} variants for messaging, email, and portal checks without converting to another format first.`,
+      `Keep one approved ${formatLabel} backup just below your upload limit to avoid repeat rejection loops.`,
+    ];
+  }
+
+  if (slug.startsWith("resize-")) {
+    const routeTitle = getPrimaryRouteTitle(tool);
+    const lowerRouteTitle = routeTitle.toLowerCase();
+
+    return [
+      `Match ${routeTitle} requirements before destination dimension checks run.`,
+      `Prepare one export tuned for ${lowerRouteTitle} submissions and one backup variant with slight size margin.`,
+      `Validate crop framing and text readability so ${lowerRouteTitle} uploads pass on the first attempt.`,
+    ];
+  }
+
+  const conversionMatch = slug.match(/^([a-z0-9]+)-to-(jpg|png|webp|avif)$/);
+  if (conversionMatch) {
+    const sourceLabel = getFormatLabel(conversionMatch[1]);
+    const targetLabel = getFormatLabel(conversionMatch[2]);
+
+    return [
+      `Convert ${sourceLabel} files to ${targetLabel} when destination systems reject ${sourceLabel} uploads.`,
+      `Standardize mixed ${sourceLabel} assets into ${targetLabel} for cleaner handoffs across apps and devices.`,
+      `Create a ${targetLabel} fallback from ${sourceLabel} originals before final portal submission.`,
+    ];
+  }
+
+  const routeTitle = getPrimaryRouteTitle(tool).toLowerCase();
+
+  return [
+    `Prepare files specifically for ${routeTitle} requirements before final submission.`,
+    `Create one approved ${routeTitle} output and one backup copy for retry safety.`,
+    "Use this route when format, dimensions, and size checks must all pass in a single workflow.",
+  ];
+}
+
+type ComparisonContent = {
+  title: string;
+  intro: string;
+  headers: {
+    left: string;
+    middle: string;
+    right: string;
+  };
+  rows: Array<{
+    left: string;
+    middle: string;
+    right: string;
+  }>;
+};
+
+type TroubleshootingContent = {
+  intro: string;
+  bullets: string[];
+};
+
+function getDefaultCommonUseCasesIntro(tool: ToolDefinition): string {
+  const slug = tool.slug;
+  const routeTitle = getPrimaryRouteTitle(tool).toLowerCase();
+
+  const conversionMatch = slug.match(/^([a-z0-9]+)-to-(jpg|png|webp|avif)$/);
+  if (conversionMatch) {
+    const sourceLabel = getFormatLabel(conversionMatch[1]);
+    const targetLabel = getFormatLabel(conversionMatch[2]);
+    return `Use ${routeTitle} when you must replace ${sourceLabel} files with ${targetLabel} outputs for stricter compatibility rules.`;
+  }
+
+  if (slug === "image-converter") {
+    return "Use this route when incoming files are mixed and your destination requires one standardized output format.";
+  }
+
+  if (slug === "image-to-pdf") {
+    return "Use this route when multiple image proofs must be merged into one ordered PDF before final submission.";
+  }
+
+  if (slug.endsWith("-to-pdf")) {
+    const sourceLabel = getFormatLabel(slug.replace("-to-pdf", ""));
+    return `Use ${routeTitle} when a portal accepts only PDF uploads and your source documents are in ${sourceLabel} format.`;
+  }
+
+  if (slug === "pdf-to-image") {
+    return "Use this route when you need image files from a PDF for image-only upload slots or quick page previews.";
+  }
+
+  if (slug.startsWith("pdf-to-")) {
+    const targetLabel = getFormatLabel(slug.replace("pdf-to-", ""));
+    return `Use ${routeTitle} when selected PDF pages must be exported as ${targetLabel} files for downstream checks.`;
+  }
+
+  if (slug.startsWith("compress-")) {
+    return `Use ${routeTitle} when file size limits are blocking upload even though your current dimensions already match requirements.`;
+  }
+
+  if (slug.startsWith("resize-")) {
+    return `Use ${routeTitle} when approval depends on exact dimensions, crop framing, and readable detail in one pass.`;
+  }
+
+  return `Use ${routeTitle} when destination validators enforce format, dimensions, and file-size checks together.`;
+}
+
+function getDefaultPrivacyParagraphs(tool: ToolDefinition): [string, string] {
+  const slug = tool.slug;
+  const routeTitle = getPrimaryRouteTitle(tool);
+
+  const conversionMatch = slug.match(/^([a-z0-9]+)-to-(jpg|png|webp|avif)$/);
+  if (conversionMatch) {
+    const sourceLabel = getFormatLabel(conversionMatch[1]);
+    const targetLabel = getFormatLabel(conversionMatch[2]);
+    return [
+      `Your ${sourceLabel} files are converted to ${targetLabel} directly in your browser while using ${routeTitle}, so source content stays on your device.`,
+      `Review converted ${targetLabel} outputs locally before sharing to catch readability and compatibility issues without external upload processing.`,
     ];
   }
 
   if (slug.endsWith("-to-pdf") || slug === "image-to-pdf") {
+    const sourceToken = slug === "image-to-pdf" ? "image" : slug.replace("-to-pdf", "");
+    const sourceLabel = getFormatLabel(sourceToken);
     return [
-      "Bundle multiple images into one document for submission workflows.",
-      "Create portal-ready PDFs from mobile captures with correct page sequence.",
-      "Share one clean, printable file instead of scattered image attachments.",
+      `Your ${sourceLabel} files are assembled into PDF pages inside this browser session while running ${routeTitle}; no source files are sent to external queues.`,
+      "Check page order, clarity, and final file size locally before upload so sensitive submissions remain private from start to finish.",
     ];
   }
 
   if (slug.startsWith("pdf-to-")) {
+    const targetToken = slug.replace("pdf-to-", "");
+    const targetLabel = getFormatLabel(targetToken);
     return [
-      "Extract page previews from PDFs for social sharing or quick review.",
-      "Convert document pages into image files accepted by image-only upload fields.",
-      "Prepare single-page visuals from larger PDFs for presentations and chat workflows.",
+      `PDF page rendering for ${routeTitle} runs on-device in your browser tab, so document content is not uploaded to third-party converters.`,
+      `Exported ${targetLabel} files stay local until you choose to download and share them after your own quality review.`,
+    ];
+  }
+
+  if (slug.startsWith("compress-")) {
+    return [
+      `${routeTitle} performs compression inside your browser memory, so sensitive photos and proofs remain on your device.`,
+      "You can iterate quality and size targets locally, then download only the approved output that passes your portal limits.",
+    ];
+  }
+
+  if (slug.startsWith("resize-")) {
+    return [
+      `${routeTitle} applies dimension and crop changes locally in your browser, keeping your originals out of remote processing pipelines.`,
+      "Preview framing and readability on-device before export so identity photos, signatures, and proofs are controlled entirely on your side.",
     ];
   }
 
   return [
-    "Convert files into a format accepted by your destination portal or app.",
-    "Prepare compatibility-safe versions before sharing across mixed devices.",
-    "Create upload-ready outputs with clear quality and practical file size.",
+    `${routeTitle} runs directly in your browser session, so source and output files stay on your device during processing.`,
+    "Complete a local quality check before upload to avoid repeated rejection loops and unnecessary re-processing.",
   ];
+}
+
+function getDefaultComparisonContent(tool: ToolDefinition): ComparisonContent {
+  const slug = tool.slug;
+  const routeTitle = getPrimaryRouteTitle(tool);
+  const routeTitleLower = routeTitle.toLowerCase();
+
+  const conversionMatch = slug.match(/^([a-z0-9]+)-to-(jpg|png|webp|avif)$/);
+  if (conversionMatch) {
+    const sourceLabel = getFormatLabel(conversionMatch[1]);
+    const targetLabel = getFormatLabel(conversionMatch[2]);
+
+    return {
+      title: `${sourceLabel} to ${targetLabel} decision table`,
+      intro: `Use this ${sourceLabel} to ${targetLabel} table to align compatibility, readability, and size before final export.`,
+      headers: { left: "Conversion factor", middle: "What to verify", right: "Quick action" },
+      rows: [
+        {
+          left: "Source quality",
+          middle: `Artifacts in ${sourceLabel} originals carry into ${targetLabel} output.`,
+          right: "Start from the highest-quality source file.",
+        },
+        {
+          left: "Destination acceptance",
+          middle: `Confirm the portal accepts ${targetLabel} extension and MIME type.`,
+          right: "Test one converted sample before running a full batch.",
+        },
+        {
+          left: "Visual handling",
+          middle:
+            targetLabel === "JPG"
+              ? `Transparency from ${sourceLabel} is flattened in JPG output.`
+              : `Review edge detail after ${sourceLabel} to ${targetLabel} conversion.`,
+          right:
+            targetLabel === "JPG"
+              ? "Switch to PNG/WebP if transparency is required."
+              : "Zoom to 100 percent and inspect logos or text overlays.",
+        },
+        {
+          left: "Upload margin",
+          middle: `Keep final ${targetLabel} files slightly below hard size caps.`,
+          right: "Store one approved backup for immediate re-upload.",
+        },
+      ],
+    };
+  }
+
+  if (slug === "image-to-pdf" || slug.endsWith("-to-pdf")) {
+    const sourceToken = slug === "image-to-pdf" ? "image" : slug.replace("-to-pdf", "");
+    const sourceLabel = getFormatLabel(sourceToken);
+
+    return {
+      title: `${routeTitle} planning table`,
+      intro: `Choose ${routeTitleLower} settings based on readability goals and strict PDF upload limits.`,
+      headers: { left: "PDF setting", middle: "Best when", right: "Trade-off to watch" },
+      rows: [
+        {
+          left: `${sourceLabel} page order`,
+          middle: `Submission packets require multiple ${sourceLabel} pages in sequence.`,
+          right: "Incorrect order can trigger manual rejection.",
+        },
+        {
+          left: "Page size mode",
+          middle: "Destination expects standard A4 or letter dimensions.",
+          right: "Fit mode can add margins around captures.",
+        },
+        {
+          left: "Image quality",
+          middle: "Text, signatures, and seals must stay readable.",
+          right: "Higher quality increases total PDF size.",
+        },
+        {
+          left: "Final size buffer",
+          middle: "Portal upload cap is strict with no tolerance.",
+          right: "Target 5 to 10 percent under the published limit.",
+        },
+      ],
+    };
+  }
+
+  if (slug === "pdf-to-image" || slug.startsWith("pdf-to-")) {
+    const targetToken = slug === "pdf-to-image" ? "image" : slug.replace("pdf-to-", "");
+    const targetLabel = getFormatLabel(targetToken);
+
+    return {
+      title: `${routeTitle} export table`,
+      intro: `Use this ${routeTitleLower} table to balance page clarity, format compatibility, and file-size limits.`,
+      headers: { left: "Export option", middle: "Best when", right: "Trade-off to watch" },
+      rows: [
+        {
+          left: `${targetLabel} clarity`,
+          middle: "Fine text and small details must remain legible.",
+          right: "Higher clarity settings increase per-page size.",
+        },
+        {
+          left: "Page selection",
+          middle: "Only specific evidence pages are required for upload.",
+          right: "Exporting all pages can exceed portal limits.",
+        },
+        {
+          left: "Quality-size balance",
+          middle: `Destination accepts ${targetLabel} but enforces strict KB caps.`,
+          right: "Tune one quality variable at a time.",
+        },
+        {
+          left: "Output naming",
+          middle: "Multi-page uploads must preserve sequence and context.",
+          right: "Use ordered names like page-01, page-02.",
+        },
+      ],
+    };
+  }
+
+  if (slug.startsWith("compress-")) {
+    const formatToken = slug.replace("compress-", "");
+    const formatLabel = formatToken === "image" ? "Mixed image" : getFormatLabel(formatToken);
+
+    return {
+      title: `${routeTitle} optimization table`,
+      intro: `Use this ${routeTitleLower} table to choose reduction strategy without breaking readability.`,
+      headers: { left: "Compression lever", middle: "What to verify", right: "Practical move" },
+      rows: [
+        {
+          left: `${formatLabel} quality`,
+          middle: "Key details should remain clear at 100 percent preview.",
+          right: "Reduce gradually instead of one aggressive step.",
+        },
+        {
+          left: "Target size buffer",
+          middle: "Portal caps can reject files at the exact published maximum.",
+          right: "Aim 5 to 10 percent below the hard limit.",
+        },
+        {
+          left: "Format acceptance",
+          middle: "Some systems reject compressed files in unsupported extensions.",
+          right: "Confirm accepted formats before final export.",
+        },
+        {
+          left: "Source integrity",
+          middle: "Repeated recompression compounds artifacts quickly.",
+          right: "Re-run from original source on each retry.",
+        },
+      ],
+    };
+  }
+
+  if (slug.startsWith("resize-")) {
+    return {
+      title: `${routeTitle} sizing table`,
+      intro: `Use this ${routeTitleLower} table to lock dimensions, framing, and final upload readiness.`,
+      headers: { left: "Resize factor", middle: "What to verify", right: "Quick action" },
+      rows: [
+        {
+          left: "Width and height",
+          middle: `Match exact ${routeTitleLower} dimensions from destination instructions.`,
+          right: "Apply preset first, then custom correction if needed.",
+        },
+        {
+          left: "Crop framing",
+          middle: "Faces, text, and signatures must remain fully visible.",
+          right: "Reframe before export to avoid clipping.",
+        },
+        {
+          left: "Unit conversion",
+          middle: "mm or cm requirements must be mapped correctly to pixels.",
+          right: "Lock DPI assumption before final export.",
+        },
+        {
+          left: "Post-resize file size",
+          middle: "Dimension-compliant files can still fail size validation.",
+          right: "Compress once after dimensions are finalized.",
+        },
+      ],
+    };
+  }
+
+  const useFormatHeaders = shouldShowFormatComparison(slug);
+
+  return {
+    title: `${routeTitle} decision table`,
+    intro: `Use this ${routeTitleLower} table as a final check before upload and sharing.`,
+    headers: useFormatHeaders
+      ? { left: "Format", middle: "Best for", right: "Watch out for" }
+      : { left: "Priority", middle: "What to verify", right: "Quick action" },
+    rows: useFormatHeaders
+      ? [
+          {
+            left: "JPG",
+            middle: "Broad compatibility for photos and standard uploads",
+            right: "Repeated edits can reduce clarity",
+          },
+          {
+            left: "PNG",
+            middle: "Graphics, transparency, and text-heavy visuals",
+            right: "Files can be larger than JPG or WebP",
+          },
+          {
+            left: "WebP",
+            middle: "Modern web delivery with lower transfer size",
+            right: "Legacy validators may require JPG fallback",
+          },
+          {
+            left: "AVIF",
+            middle: "High compression at practical visual quality",
+            right: "Compatibility depends on destination stack",
+          },
+        ]
+      : [
+          {
+            left: "Dimensions first",
+            middle: "Match the exact destination width and height",
+            right: "Apply required dimensions before size tuning",
+          },
+          {
+            left: "Format compliance",
+            middle: "Confirm accepted extension and MIME type",
+            right: "Convert once and keep an approved backup",
+          },
+          {
+            left: "Size margin",
+            middle: "Stay under hard limits with retry-safe headroom",
+            right: "Target 5 to 10 percent below the cap",
+          },
+          {
+            left: "Final readability",
+            middle: "Check details at full zoom before upload",
+            right: "Re-export from original source if softness appears",
+          },
+        ],
+  };
+}
+
+function getDefaultTroubleshootingContent(tool: ToolDefinition): TroubleshootingContent {
+  const slug = tool.slug;
+  const routeTitle = getPrimaryRouteTitle(tool);
+  const routeTitleLower = routeTitle.toLowerCase();
+
+  const conversionMatch = slug.match(/^([a-z0-9]+)-to-(jpg|png|webp|avif)$/);
+  if (conversionMatch) {
+    const sourceLabel = getFormatLabel(conversionMatch[1]);
+    const targetLabel = getFormatLabel(conversionMatch[2]);
+
+    return {
+      intro: `If ${routeTitleLower} output is still rejected, isolate format and quality blockers with this sequence.`,
+      bullets: [
+        `Reconvert from the original ${sourceLabel} source instead of re-editing a previously exported ${targetLabel} file.`,
+        `Verify destination acceptance for ${targetLabel} extension and MIME type before changing quality settings.`,
+        targetLabel === "JPG"
+          ? "If transparency is required, retry with PNG or WebP instead of flattening to JPG."
+          : `Inspect edge detail and overlays after ${sourceLabel} to ${targetLabel} conversion at 100 percent zoom.`,
+        `Keep one approved ${targetLabel} backup with a clear filename to avoid stale-file reuploads.`,
+      ],
+    };
+  }
+
+  if (slug === "image-to-pdf" || slug.endsWith("-to-pdf")) {
+    return {
+      intro: `If ${routeTitleLower} results still fail upload checks, troubleshoot page order, quality, and size in this order.`,
+      bullets: [
+        "Rebuild the PDF from original images so previous compression artifacts are not carried into the new file.",
+        "Confirm page sequence matches the required document order before generating the final PDF.",
+        "Tune one variable at a time: page size mode first, then quality, then final size target.",
+        "Save one approved PDF copy with date and size in the filename for instant resubmission.",
+      ],
+    };
+  }
+
+  if (slug === "pdf-to-image" || slug.startsWith("pdf-to-")) {
+    const targetToken = slug === "pdf-to-image" ? "image" : slug.replace("pdf-to-", "");
+    const targetLabel = getFormatLabel(targetToken);
+
+    return {
+      intro: `If ${routeTitleLower} exports are rejected, isolate the failing variable before another full rerun.`,
+      bullets: [
+        `Re-export only required pages first so ${targetLabel} output size is controlled per slot.`,
+        "Increase clarity settings when text or signatures look soft at 100 percent zoom.",
+        `Check whether the destination accepts ${targetLabel} outputs before lowering quality further.`,
+        "Keep page-numbered filenames to prevent wrong-page uploads in multi-slot forms.",
+      ],
+    };
+  }
+
+  if (slug.startsWith("compress-")) {
+    return {
+      intro: `If ${routeTitleLower} output still exceeds limits, use controlled size-reduction steps instead of random retries.`,
+      bullets: [
+        "Switch to target-size mode for strict caps, then reduce in small increments until the file passes.",
+        "Change one variable at a time so you can identify whether quality or dimensions caused rejection.",
+        "If readability drops too early, restart from the original source and combine light resize with compression.",
+        "Store one approved backup copy with final size in the filename for urgent re-uploads.",
+      ],
+    };
+  }
+
+  if (slug.startsWith("resize-")) {
+    return {
+      intro: `If ${routeTitleLower} output is rejected, verify dimensions, crop, and final size step by step.`,
+      bullets: [
+        "Re-enter exact destination width and height values from the latest rejection message.",
+        "Preview framing to ensure faces, signatures, and key text are not clipped by the resize crop.",
+        "When requirements are in mm or cm, confirm pixel equivalents with the correct DPI assumption.",
+        "Run one final size check after resize because many portals validate dimensions and KB limits together.",
+      ],
+    };
+  }
+
+  return {
+    intro: `If ${routeTitleLower} output is still failing, use this controlled retry flow to isolate the blocker quickly.`,
+    bullets: [
+      "Restart from the original source file instead of re-editing prior outputs.",
+      "Adjust one variable per retry so failure causes are easy to trace.",
+      "Verify extension, dimensions, and size against the destination rule set after each export.",
+      "Keep one approved backup file for immediate resubmission.",
+    ],
+  };
+}
+
+function getToolIcon(slug: string): LucideIcon {
+  if (slug === "image-converter") return RefreshCw;
+  if (slug.includes("-to-pdf") || slug === "image-to-pdf") return FileText;
+  if (slug.includes("compress")) return Shrink;
+  if (slug.includes("resize")) return Ruler;
+  if (slug.startsWith("heic")) return Smartphone;
+  return FileImage;
 }
 
 export function ToolPageShell({
@@ -92,71 +608,103 @@ export function ToolPageShell({
   const hubTool = getToolHub(tool);
   const siblingRoutes = getToolSiblingRoutes(tool);
   const widgetGroup = getToolWidgetGroup(tool);
-  const relatedTools = [...(tool.related ?? []), ...siblingRoutes.map((sibling) => sibling.slug)]
-    .filter((slug, index, list) => list.indexOf(slug) === index)
-    .slice(0, 3)
-    .map((slug) => getTool(slug));
+  // Build "Continue to..." tools ordered by relevance:
+  // 1. Explicit related tools (curated, most intent-relevant)
+  // 2. Hub tool (category entry point)
+  // 3. Sibling routes (same workflow family, already respects related priority)
+  // 4. Widget group tools (format-specific shortcuts)
+  const explicitRelated = (tool.related ?? []).map((slug) => getTool(slug));
+  const continueToTools = [
+    ...explicitRelated,
+    hubTool,
+    ...siblingRoutes,
+    ...(widgetGroup?.tools ?? []),
+  ]
+    .filter((candidate) => candidate.slug !== tool.slug)
+    .filter((candidate, index, list) => list.findIndex((item) => item.slug === candidate.slug) === index)
+    .slice(0, 12);
   const relatedGuides = BLOG_POSTS
     .filter((post) => post.hubToolPaths.includes(tool.path))
     .slice(0, 2);
-  const toolUseCases = getToolUseCases(tool.slug);
-  const showFormatComparison = shouldShowFormatComparison(tool.slug);
-  const comparisonHeaders = showFormatComparison
-    ? { left: "Format", middle: "Best for", right: "Watch out for" }
-    : { left: "Priority", middle: "What to verify", right: "Quick action" };
-  const comparisonRows = showFormatComparison
-    ? [
-        {
-          left: "JPG",
-          middle: "Photos, fast uploads, broad compatibility",
-          right: "Repeated edits can reduce clarity",
-        },
-        {
-          left: "PNG",
-          middle: "Graphics, text-heavy images, transparency",
-          right: "Files can be larger than JPG/WebP",
-        },
-        {
-          left: "WebP",
-          middle: "Web use, lower transfer size",
-          right: "Some older systems may need JPG fallback",
-        },
-        {
-          left: "AVIF",
-          middle: "High compression with practical visual quality",
-          right: "Legacy app compatibility can vary",
-        },
-      ]
-    : [
-        {
-          left: "Dimensions first",
-          middle: "Match exact width-height requirement from portal notice",
-          right: "Apply preset or custom pixel values before size tuning",
-        },
-        {
-          left: "Format compliance",
-          middle: "Confirm accepted extension (JPG/PNG/PDF)",
-          right: "Convert once, then keep one backup in accepted format",
-        },
-        {
-          left: "Size buffer",
-          middle: "Stay slightly below hard limits to avoid random rejection",
-          right: "Target 5 to 10 percent under the published cap",
-        },
-        {
-          left: "Final readability",
-          middle: "Check text, faces, and signatures at full zoom",
-          right: "Re-export from original source if output looks soft",
-        },
-      ];
-  const targetSizeTool = getTool("resize-image-to-200kb");
-  const compressTool = getTool("compress-image");
+  const toolUseCases = getToolUseCases(tool);
+  const contentOverride = TOOL_PAGE_SHELL_OVERRIDES[tool.slug];
+  const defaultCommonUseCasesIntro = getDefaultCommonUseCasesIntro(tool);
+  const defaultPrivacyParagraphs = getDefaultPrivacyParagraphs(tool);
+  const defaultComparison = getDefaultComparisonContent(tool);
+  const defaultTroubleshooting = getDefaultTroubleshootingContent(tool);
+  const commonUseCasesIntro =
+    contentOverride?.commonUseCasesIntro ??
+    defaultCommonUseCasesIntro;
+  const privacyParagraphs =
+    contentOverride?.privacyParagraphs ??
+    defaultPrivacyParagraphs;
+  const troubleshootingIntro =
+    contentOverride?.troubleshootingIntro ??
+    defaultTroubleshooting.intro;
+  const troubleshootingBullets =
+    contentOverride?.troubleshootingBullets ??
+    defaultTroubleshooting.bullets;
+  const comparisonTitle = contentOverride?.comparisonTable?.title ?? defaultComparison.title;
+  const comparisonIntro =
+    contentOverride?.comparisonTable?.intro ??
+    defaultComparison.intro;
+  const comparisonHeaders = contentOverride?.comparisonTable?.headers ?? defaultComparison.headers;
+  const comparisonRows = contentOverride?.comparisonTable?.rows ?? defaultComparison.rows;
 
   return (
     <>
       <ToolSchema tool={tool} />
       {children}
       <div className={`mx-auto w-full max-w-6xl px-4 ${footerPaddingClassName} sm:px-6 lg:px-8`}>
+        {continueToTools.length > 0 ? (
+          <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Continue to...</h2>
+              <span className="text-xs text-[#6b6760] [font-family:var(--font-jetbrains-mono),monospace]">
+                {continueToTools.length} routes
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {continueToTools.map((nextTool) => {
+                const isHubRoute = nextTool.slug === hubTool.slug;
+                const Icon = getToolIcon(nextTool.slug);
+
+                return (
+                  <Link
+                    key={nextTool.slug}
+                    href={nextTool.path}
+                    prefetch={false}
+                    className="group flex items-center justify-between rounded-2xl border border-[#d4cfc4] bg-[#fffdf9] px-4 py-3 transition hover:-translate-y-0.5 hover:border-[#e8672a] hover:shadow-[0_8px_24px_rgba(28,26,20,0.08)]"
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#e8e1d6] bg-[#fff7f2] text-[#a34a24]">
+                        <Icon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        {isHubRoute ? (
+                          <span className="inline-flex rounded-full border border-[#edcfbe] bg-[#fff3ed] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a34a24]">
+                            Hub
+                          </span>
+                        ) : null}
+                        <span className={`block truncate text-sm font-bold leading-6 text-[#1c1a14] ${isHubRoute ? "mt-1" : ""}`}>
+                          {nextTool.title.split("—")[0].trim()}
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      className="ml-3 shrink-0 text-base font-semibold text-[#8b8175] transition group-hover:translate-x-0.5 group-hover:text-[#1c1a14]"
+                      aria-hidden="true"
+                    >
+                      &gt;
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+
         <section
           className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
           aria-labelledby={`${tool.slug}-howto-heading`}
@@ -184,30 +732,11 @@ export function ToolPageShell({
               </li>
             ))}
           </ol>
-
-          {relatedTools.length > 0 ? (
-            <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-              Related workflows: {relatedTools.map((relatedTool, index) => (
-                <span key={relatedTool.slug}>
-                  <Link
-                    href={relatedTool.path}
-                    prefetch={false}
-                    className="font-semibold text-[#1c1a14] underline-offset-2 hover:text-[#c75322] hover:underline"
-                  >
-                    {relatedTool.title}
-                  </Link>
-                  {index < relatedTools.length - 1 ? ", " : ""}
-                </span>
-              ))}
-            </p>
-          ) : null}
         </section>
 
         <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Common use cases</h2>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            Use this route when one specific file rule is blocking your upload, review, or sharing workflow.
-          </p>
+          <p className="mt-3 text-sm leading-7 text-[#6b6760]">{commonUseCasesIntro}</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
             {toolUseCases.map((useCase) => (
               <li key={useCase}>{useCase}</li>
@@ -220,69 +749,16 @@ export function ToolPageShell({
           className="privacy-note mt-6 rounded-3xl border border-[#f0c7b0] bg-[#fff7f2] p-6 sm:p-7"
         >
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Privacy and on-device processing</h2>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            Files never leave your device while you use this tool. Processing runs directly in your browser session so you can validate
-            results before download without sending source files to an external upload queue.
-          </p>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            For sensitive workflows, keep one local backup copy and verify format, dimensions, and size after export. That simple review
-            step prevents most last-minute rejection loops on strict portals and form systems.
-          </p>
+          {privacyParagraphs.map((paragraph, index) => (
+            <p key={`${tool.slug}-privacy-${index}`} className="mt-3 text-sm leading-7 text-[#6b6760]">
+              {paragraph}
+            </p>
+          ))}
         </section>
 
         <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Hub and sibling routes</h2>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            Use the hub for the main workflow, then switch to sibling routes when a portal demands a specific format or preset.
-          </p>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Link
-              href={hubTool.path}
-              prefetch={false}
-              className="rounded-2xl border border-[#edcfbe] bg-[#fff3ed] p-4 transition hover:-translate-y-0.5 hover:border-[#e8672a] hover:shadow-[0_8px_24px_rgba(28,26,20,0.08)]"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#a34a24]">Hub page</p>
-              <h3 className="mt-1 text-sm font-bold leading-6 text-[#1c1a14]">{hubTool.title}</h3>
-            </Link>
-            {siblingRoutes.map((sibling) => (
-              <Link
-                key={sibling.slug}
-                href={sibling.path}
-                prefetch={false}
-                className="rounded-2xl border border-[#d4cfc4] bg-[#fffdf9] p-4 transition hover:-translate-y-0.5 hover:border-[#e8672a] hover:shadow-[0_8px_24px_rgba(28,26,20,0.08)]"
-              >
-                <h3 className="text-sm font-bold leading-6 text-[#1c1a14]">{sibling.title}</h3>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {widgetGroup ? (
-          <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
-            <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{widgetGroup.heading}</h2>
-            <p className="mt-3 text-sm leading-7 text-[#6b6760]">{widgetGroup.description}</p>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {widgetGroup.tools.map((widgetTool) => (
-                <Link
-                  key={widgetTool.slug}
-                  href={widgetTool.path}
-                  prefetch={false}
-                  className="rounded-2xl border border-[#d4cfc4] bg-[#fffdf9] p-4 transition hover:-translate-y-0.5 hover:border-[#e8672a] hover:shadow-[0_8px_24px_rgba(28,26,20,0.08)]"
-                >
-                  <h3 className="text-sm font-bold leading-6 text-[#1c1a14]">
-                    {widgetTool.title.split("—")[0].trim()}
-                  </h3>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Quick comparison table</h2>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            Use this table as a fast decision layer before final export so you avoid avoidable retries in upload and review workflows.
-          </p>
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{comparisonTitle}</h2>
+          <p className="mt-3 text-sm leading-7 text-[#6b6760]">{comparisonIntro}</p>
           <div className="mt-4 overflow-x-auto">
             <table className="min-w-full border-collapse text-sm">
               <thead>
@@ -308,34 +784,13 @@ export function ToolPageShell({
           </div>
         </section>
 
-        <section className="mt-6 rounded-3xl border border-[#f0c7b0] bg-[#fff7f2] p-6 sm:p-7">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Upload rejected? Try this quick fix flow</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
-            <li>Confirm required format first (JPG/PNG/PDF) before adjusting any other setting.</li>
-            <li>Match exact dimensions when a portal requires strict width and height.</li>
-            <li>Keep final size slightly below the limit (for example 190KB for a 200KB cap).</li>
-          </ul>
-          <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-            Useful helpers: <Link href={compressTool.path} prefetch={false} className="font-semibold text-[#1c1a14] underline-offset-2 hover:text-[#c75322] hover:underline">{compressTool.title}</Link> and <Link href={targetSizeTool.path} prefetch={false} className="font-semibold text-[#1c1a14] underline-offset-2 hover:text-[#c75322] hover:underline">{targetSizeTool.title}</Link>.
-          </p>
-        </section>
-
         <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Quality control before final upload</h2>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            Most failed uploads come from one missed rule during final export. A short quality control pass keeps workflow speed high while
-            reducing repeated edits. Focus on dimensions, format, and readability in that order because each downstream validator checks
-            those values independently.
-          </p>
-          <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-            When a file still fails, change only one variable at a time and test again. Controlled retries make it easier to isolate
-            the real failure cause compared with random full-reset edits.
-          </p>
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Still getting upload errors?</h2>
+          <p className="mt-3 text-sm leading-7 text-[#6b6760]">{troubleshootingIntro}</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
-            <li>Re-check extension and MIME expectation before the next upload attempt.</li>
-            <li>Confirm final file size after export and keep a small margin under strict limits.</li>
-            <li>Preview at 100 percent zoom to validate face detail, text edges, and signature strokes.</li>
-            <li>Keep one approved backup copy so urgent re-uploads take seconds, not minutes.</li>
+            {troubleshootingBullets.map((bullet, index) => (
+              <li key={`${tool.slug}-troubleshoot-${index}`}>{bullet}</li>
+            ))}
           </ul>
         </section>
 
@@ -373,10 +828,11 @@ export function ToolPageShell({
           )}
         </section>
 
-        <div className="mt-16 sm:mt-10">
-          {showFaq ? <ToolFaqSection faqs={faqs} heading={tool.faqHeading} /> : null}
-          <RelatedTools currentSlug={tool.slug} />
-        </div>
+        {showFaq ? (
+          <div className="mt-16 sm:mt-10">
+            <ToolFaqSection faqs={faqs} heading={tool.faqHeading} />
+          </div>
+        ) : null}
       </div>
     </>
   );

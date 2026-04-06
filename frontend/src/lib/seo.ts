@@ -1327,7 +1327,7 @@ export const TOOLS = [
     ],
     faqs: HEIC_TO_WEBP_FAQS,
     howTo: HEIC_TO_WEBP_HOW_TO,
-    related: ["heic-to-jpg", "heic-to-png", "webp-to-jpg"],
+    related: ["compress-webp", "webp-to-jpg", "resize-image"],
   },
   {
     slug: "heic-to-avif",
@@ -1344,7 +1344,7 @@ export const TOOLS = [
     ],
     faqs: HEIC_TO_AVIF_FAQS,
     howTo: HEIC_TO_AVIF_HOW_TO,
-    related: ["heic-to-jpg", "heic-to-png", "webp-to-avif"],
+    related: ["compress-avif", "heic-to-jpg", "avif-to-jpg"],
   },
   {
     slug: "compress-image",
@@ -1425,7 +1425,7 @@ export const TOOLS = [
       "Convert PNG to WebP free in your browser for faster page loads and smaller files. No upload needed, so images stay private. Works on Android and iPhone.",
     keywords: ["png to webp", "convert png", "webp converter", "no upload"],
     faqs: pngToWebpFAQs,
-    related: ["webp-to-png", "webp-to-jpg", "compress-image"],
+    related: ["compress-webp", "compress-image", "webp-to-png"],
   },
   {
     slug: "jpg-to-png",
@@ -1436,7 +1436,7 @@ export const TOOLS = [
     keywords: ["jpg to png", "convert jpg", "png converter", "no upload"],
     faqs: JPG_TO_PNG_FAQS,
     howTo: JPG_TO_PNG_HOW_TO,
-    related: ["png-to-jpg", "jpg-to-webp", "compress-image"],
+    related: ["compress-png", "png-to-jpg", "resize-image"],
   },
   {
     slug: "png-to-jpg",
@@ -1459,7 +1459,7 @@ export const TOOLS = [
     description:
       "Convert JPG to WebP free in your browser. No upload needed. WebP files are 30% smaller than JPG. Works on mobile. Great for faster websites and apps.",
     keywords: ["jpg to webp", "convert jpg", "webp converter", "no upload"],
-    related: ["png-to-webp", "compress-image", "resize-image"],
+    related: ["compress-webp", "webp-to-jpg", "resize-image"],
   },
   {
     slug: "webp-to-jpg",
@@ -1473,7 +1473,7 @@ export const TOOLS = [
       "convert webp",
       "no upload",
     ],
-    related: ["jpg-to-webp", "webp-to-png", "compress-image"],
+    related: ["compress-jpg", "resize-image", "webp-to-png"],
   },
   {
     slug: "webp-to-png",
@@ -1482,7 +1482,7 @@ export const TOOLS = [
     description:
       "Convert WebP to PNG free in your browser. No upload needed, works on mobile. Keeps transparent backgrounds. Supports Android, iPhone, Windows, and Mac.",
     keywords: ["webp to png", "convert webp", "png converter", "no upload"],
-    related: ["png-to-webp", "jpg-to-png", "compress-image"],
+    related: ["compress-png", "png-to-jpg", "resize-image"],
   },
   {
     slug: "jpg-to-avif",
@@ -1493,7 +1493,7 @@ export const TOOLS = [
     keywords: ["jpg to avif", "convert jpg", "avif converter", "no upload"],
     faqs: JPG_TO_AVIF_FAQS,
     howTo: JPG_TO_AVIF_HOW_TO,
-    related: ["png-to-avif", "webp-to-avif", "compress-image"],
+    related: ["compress-avif", "avif-to-jpg", "png-to-avif"],
   },
   {
     slug: "png-to-avif",
@@ -1502,7 +1502,7 @@ export const TOOLS = [
     description:
       "Convert PNG to AVIF free in your browser. No upload needed, works on mobile. AVIF gives smaller files at the same visual quality as PNG. Instant download.",
     keywords: ["png to avif", "convert png", "avif converter", "no upload"],
-    related: ["jpg-to-avif", "webp-to-avif", "compress-image"],
+    related: ["compress-avif", "avif-to-png", "jpg-to-avif"],
   },
   {
     slug: "webp-to-avif",
@@ -1511,7 +1511,7 @@ export const TOOLS = [
     description:
       "Convert WebP to AVIF free in your browser—no upload needed. AVIF gives maximum compression at the same quality. Works on Android and iPhone instantly.",
     keywords: ["webp to avif", "convert webp", "avif converter", "no upload"],
-    related: ["jpg-to-avif", "png-to-avif", "compress-image"],
+    related: ["compress-avif", "avif-to-webp", "jpg-to-avif"],
   },
   {
     slug: "avif-to-jpg",
@@ -1522,7 +1522,7 @@ export const TOOLS = [
     keywords: ["avif to jpg", "avif to jpeg", "convert avif", "no upload"],
     faqs: AVIF_TO_JPG_FAQS,
     howTo: AVIF_TO_JPG_HOW_TO,
-    related: ["avif-to-png", "avif-to-webp", "compress-image"],
+    related: ["compress-jpg", "resize-image", "avif-to-png"],
   },
   {
     slug: "avif-to-png",
@@ -1533,7 +1533,7 @@ export const TOOLS = [
     keywords: ["avif to png", "convert avif", "png converter", "no upload"],
     faqs: AVIF_TO_PNG_FAQS,
     howTo: AVIF_TO_PNG_HOW_TO,
-    related: ["avif-to-jpg", "avif-to-webp", "compress-image"],
+    related: ["compress-png", "avif-to-jpg", "avif-to-webp"],
   },
   {
     slug: "avif-to-webp",
@@ -1544,7 +1544,7 @@ export const TOOLS = [
     keywords: ["avif to webp", "convert avif", "webp converter", "no upload"],
     faqs: AVIF_TO_WEBP_FAQS,
     howTo: AVIF_TO_WEBP_HOW_TO,
-    related: ["avif-to-jpg", "avif-to-png", "compress-image"],
+    related: ["compress-webp", "avif-to-jpg", "webp-to-png"],
   },
   {
     slug: "resize-image",
@@ -1623,7 +1623,7 @@ export const TOOLS = [
     keywords: ["passport photo 35x45mm", "413x531", "resize passport photo", "no upload"],
     faqs: resizePassportPhotoFAQs,
     faqHeading: "Passport photo size - common questions",
-    related: ["resize-image", "resize-image-to-200kb", "resize-aadhar-photo"],
+    related: ["resize-image-to-200kb", "compress-image", "image-to-pdf"],
   },
   {
     slug: "resize-aadhar-photo",
@@ -1633,7 +1633,7 @@ export const TOOLS = [
       "Resize any image to Aadhaar photo size 35x35 mm (413x413 px) free in your browser. No upload needed, files stay private. Works on Android and iPhone.",
     keywords: ["aadhar photo 35x35mm", "413x413", "resize aadhar photo", "no upload"],
     faqs: resizeAadharPhotoFAQs,
-    related: ["resize-image", "resize-passport-photo", "resize-image-to-200kb"],
+    related: ["resize-image-to-200kb", "compress-image", "image-to-pdf"],
   },
   {
     slug: "resize-whatsapp-dp",
@@ -1705,7 +1705,7 @@ export const TOOLS = [
     description:
       "Resize any image to 2x2 inch photo size (600x600 px at 300 DPI) free in your browser. No upload needed, files stay private. Works on Android and iPhone.",
     keywords: ["2x2 inch photo", "600x600", "resize 2x2 photo", "no upload"],
-    related: ["resize-image", "resize-passport-photo", "resize-aadhar-photo"],
+    related: ["resize-image-to-200kb", "compress-image", "image-to-pdf"],
   },
   {
     slug: "resize-product-square",
@@ -1714,7 +1714,7 @@ export const TOOLS = [
     description:
       "Resize product images to 1000x1000 px square free in your browser for ecommerce listings. No upload needed, so files stay private. Works on Android and iPhone.",
     keywords: ["product image 1000x1000", "resize product image", "square image", "no upload"],
-    related: ["resize-image", "resize-instagram-post", "compress-image"],
+    related: ["compress-image", "resize-image", "resize-instagram-post"],
   },
   {
     slug: "resize-image-to-200kb",
@@ -1731,7 +1731,7 @@ export const TOOLS = [
       "no upload",
     ],
     faqs: resizeTo200kbFAQs,
-    related: ["resize-image", "compress-image", "heic-to-jpg"],
+    related: ["compress-image", "resize-image", "image-to-pdf"],
   },
   {
     slug: "image-to-pdf",
@@ -1758,7 +1758,7 @@ export const TOOLS = [
       "pdf to avif",
       "no upload",
     ],
-    related: ["image-to-pdf", "jpg-to-pdf", "png-to-pdf", "compress-image"],
+    related: ["compress-image", "image-to-pdf", "pdf-to-jpg"],
   },
   {
     slug: "pdf-to-jpg",
@@ -1767,7 +1767,7 @@ export const TOOLS = [
     description:
       "Convert PDF pages to JPG free in your browser for sharing and submissions. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to jpg", "pdf to image", "no upload"],
-    related: ["pdf-to-image", "pdf-to-png", "jpg-to-pdf"],
+    related: ["compress-jpg", "pdf-to-image", "image-to-pdf"],
   },
   {
     slug: "pdf-to-png",
@@ -1776,7 +1776,7 @@ export const TOOLS = [
     description:
       "Convert PDF pages to PNG free in your browser for crisp text and graphics. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to png", "pdf to image", "no upload"],
-    related: ["pdf-to-image", "png-to-pdf", "compress-png"],
+    related: ["compress-png", "pdf-to-image", "image-to-pdf"],
   },
   {
     slug: "pdf-to-webp",
@@ -1785,7 +1785,7 @@ export const TOOLS = [
     description:
       "Convert PDF pages to WebP free in your browser for smaller image files. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to webp", "pdf to image", "no upload"],
-    related: ["pdf-to-image", "webp-to-pdf", "compress-webp"],
+    related: ["compress-webp", "pdf-to-image", "image-to-pdf"],
   },
   {
     slug: "pdf-to-avif",
@@ -1794,7 +1794,7 @@ export const TOOLS = [
     description:
       "Convert PDF pages to AVIF free in your browser for maximum compression. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to avif", "pdf to image", "no upload"],
-    related: ["pdf-to-image", "avif-to-pdf", "compress-avif"],
+    related: ["compress-avif", "pdf-to-image", "image-to-pdf"],
   },
   {
     slug: "jpg-to-pdf",
@@ -1814,7 +1814,7 @@ export const TOOLS = [
     description:
       "Convert PNG images into a single PDF in your browser. No upload required, works on mobile. Ideal for government form submissions and document sharing.",
     keywords: ["png to pdf", "convert png to pdf", "pdf converter", "no upload"],
-    related: ["image-to-pdf", "jpg-to-pdf", "webp-to-pdf"],
+    related: ["image-to-pdf", "jpg-to-pdf", "compress-image"],
   },
   {
     slug: "webp-to-pdf",
@@ -1823,7 +1823,7 @@ export const TOOLS = [
     description:
       "Convert WebP images into a single PDF in your browser with no upload. Works on Android and iPhone. Ideal for document submissions and government portals.",
     keywords: ["webp to pdf", "convert webp to pdf", "pdf converter", "no upload"],
-    related: ["image-to-pdf", "png-to-pdf", "jpg-to-pdf"],
+    related: ["image-to-pdf", "jpg-to-pdf", "compress-image"],
   },
   {
     slug: "heic-to-pdf",
@@ -1845,7 +1845,7 @@ export const TOOLS = [
     keywords: ["avif to pdf", "convert avif to pdf", "pdf converter", "no upload"],
     faqs: AVIF_TO_PDF_FAQS,
     howTo: AVIF_TO_PDF_HOW_TO,
-    related: ["image-to-pdf", "avif-to-jpg", "png-to-pdf"],
+    related: ["image-to-pdf", "jpg-to-pdf", "compress-image"],
   },
 ] as const satisfies readonly ToolDefinition[];
 
@@ -2309,14 +2309,64 @@ export function getToolWidgetGroup(tool: ToolDefinition): ToolWidgetGroup | null
   }
 
   if (workflowFamily === "resize") {
-    const preferredResizeSlugs: ToolDefinition["slug"][] = [
-      "resize-passport-photo",
-      "resize-aadhar-photo",
-      "resize-signature-upload",
-      "resize-image-to-200kb",
-      "resize-instagram-post",
-      "resize-whatsapp-dp",
-    ];
+    // Determine context to surface the most relevant sibling resize tools first
+    const slug = tool.slug;
+    const isSocial =
+      slug.includes("instagram") ||
+      slug.includes("facebook") ||
+      slug.includes("youtube") ||
+      slug.includes("whatsapp");
+    const isDocument =
+      slug.includes("passport") ||
+      slug.includes("aadhar") ||
+      slug.includes("signature") ||
+      slug.includes("200kb") ||
+      slug.includes("2x2");
+    const isFormat =
+      slug === "resize-jpg" ||
+      slug === "resize-png" ||
+      slug === "resize-webp" ||
+      slug === "resize-avif" ||
+      slug === "resize-heic";
+
+    let preferredResizeSlugs: ToolDefinition["slug"][];
+
+    if (isSocial) {
+      preferredResizeSlugs = [
+        "resize-instagram-post",
+        "resize-instagram-story",
+        "resize-youtube-thumbnail",
+        "resize-facebook-post",
+        "resize-facebook-cover",
+        "resize-whatsapp-dp",
+      ];
+    } else if (isDocument) {
+      preferredResizeSlugs = [
+        "resize-passport-photo",
+        "resize-aadhar-photo",
+        "resize-signature-upload",
+        "resize-image-to-200kb",
+        "resize-2x2-photo",
+      ];
+    } else if (isFormat) {
+      preferredResizeSlugs = [
+        "resize-jpg",
+        "resize-png",
+        "resize-webp",
+        "resize-avif",
+        "resize-heic",
+      ];
+    } else {
+      // Default: hub page or product — show most popular presets
+      preferredResizeSlugs = [
+        "resize-passport-photo",
+        "resize-aadhar-photo",
+        "resize-signature-upload",
+        "resize-image-to-200kb",
+        "resize-instagram-post",
+        "resize-whatsapp-dp",
+      ];
+    }
 
     const preferredResizeTools = preferredResizeSlugs.map((slug) => getTool(slug));
     const allResizeTools = allTools.filter((candidate) => candidate.slug.startsWith("resize-"));
@@ -2328,9 +2378,25 @@ export function getToolWidgetGroup(tool: ToolDefinition): ToolWidgetGroup | null
       return null;
     }
 
+    const heading = isSocial
+      ? "Resize widgets for social platforms"
+      : isDocument
+        ? "Resize widgets for document submissions"
+        : isFormat
+          ? "Resize widgets by format"
+          : "Resize widgets for common intents";
+
+    const description = isSocial
+      ? "Switch between Instagram, YouTube, Facebook, and WhatsApp size presets in one step."
+      : isDocument
+        ? "Move between passport, Aadhaar, signature, and 200KB presets for form submissions."
+        : isFormat
+          ? "Resize the same image in a different format without rebuilding settings."
+          : "Move between passport, Aadhaar, signature, and social presets without rebuilding settings from scratch.";
+
     return {
-      heading: "Resize widgets for common intents",
-      description: "Move between passport, Aadhaar, signature, and social presets without rebuilding settings from scratch.",
+      heading,
+      description,
       tools: widgets,
     };
   }

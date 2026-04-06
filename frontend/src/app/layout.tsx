@@ -79,11 +79,6 @@ export const metadata: Metadata = {
     creator: TWITTER_CREATOR,
     images: [HOME_OG_IMAGE],
   },
-  icons: {
-    icon: [{ url: "/icon.png", type: "image/png" }],
-    shortcut: [{ url: "/icon.png", type: "image/png" }],
-    apple: [{ url: "/icon.png", type: "image/png" }],
-  },
 };
 
 export const viewport: Viewport = {
@@ -169,6 +164,8 @@ export default function RootLayout({
       "PDF to Image",
       "Blog",
       "About",
+      "Feedback",
+      "Contact",
       "Privacy Policy",
       "Terms of Use",
       "Disclaimer",
@@ -182,6 +179,8 @@ export default function RootLayout({
       `${NORMALIZED_SITE_URL}/pdf-to-image`,
       `${NORMALIZED_SITE_URL}/blog`,
       `${NORMALIZED_SITE_URL}/about`,
+      `${NORMALIZED_SITE_URL}/feedback`,
+      `${NORMALIZED_SITE_URL}/contact`,
       `${NORMALIZED_SITE_URL}/privacy-policy`,
       `${NORMALIZED_SITE_URL}/terms`,
       `${NORMALIZED_SITE_URL}/disclaimer`,
@@ -194,15 +193,6 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${syne.variable} h-full antialiased`}
     >
-      <head>
-        <link
-          rel="preload"
-          href="https://fonts.gstatic.com/s/syne/v22/8vIS7w4qzmVxsWxjBZRjrA.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-      </head>
       <body className="site-body min-h-full flex flex-col bg-background text-foreground">
         <script
           id="schema-website"
@@ -289,9 +279,9 @@ export default function RootLayout({
                   <Link href="/terms" className="footer-link" prefetch={false}>
                     Terms of Use
                   </Link>
-                  <a href="mailto:support@image-tools.tech" className="footer-link">
+                  <Link href="/contact" className="footer-link" prefetch={false}>
                     Contact
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
