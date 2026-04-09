@@ -15,10 +15,6 @@ export const metadata: Metadata = {
     "image tools support",
     "contact image tools",
   ],
-  robots: {
-    index: true,
-    follow: true,
-  },
   alternates: {
     canonical: "/feedback",
   },

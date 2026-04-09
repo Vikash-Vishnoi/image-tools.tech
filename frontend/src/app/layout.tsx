@@ -5,7 +5,6 @@ import { DeferredAnalytics } from "../components/DeferredAnalytics";
 import { DeferredFooterStyles } from "@/components/DeferredFooterStyles";
 import SiteHeader from "@/components/SiteHeader";
 import { getOgSvgPath } from "@/lib/seo";
-import { getConfiguredAggregateRating } from "@/lib/structuredData";
 import "./globals.css";
 
 const syne = Syne({
@@ -46,11 +45,14 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    "max-snippet": -1,
+    "max-video-preview": -1,
     googleBot: {
       index: true,
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   verification: {
@@ -103,7 +105,6 @@ export default function RootLayout({
       ? TWITTER_CREATOR
       : undefined;
   const organizationSameAs = twitterProfile ? [twitterProfile] : [];
-  const aggregateRating = getConfiguredAggregateRating();
 
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -150,9 +151,8 @@ export default function RootLayout({
       "No file upload required",
       "Works on Android and iPhone",
     ],
-    inLanguage: ["en", "hi"],
+    inLanguage: "en-IN",
     countryOfOrigin: "IN",
-    ...(aggregateRating ? { aggregateRating } : {}),
   };
 
   const siteNavigationJsonLd = {

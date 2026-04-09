@@ -21,7 +21,3 @@ services:
         sync: false
       - key: NEXT_PUBLIC_TWITTER_CREATOR
         sync: false
-      - key: NEXT_PUBLIC_SCHEMA_RATING_VALUE
-        sync: false
-      - key: NEXT_PUBLIC_SCHEMA_RATING_COUNT
-        sync: false

@@ -15,10 +15,6 @@ export const metadata: Metadata = {
     "free image tool terms",
     "browser image utility terms",
   ],
-  robots: {
-    index: true,
-    follow: true,
-  },
   alternates: {
     canonical: "/terms",
   },

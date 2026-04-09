@@ -15,10 +15,6 @@ export const metadata: Metadata = {
     "free image utilities",
     "no upload image converter",
   ],
-  robots: {
-    index: true,
-    follow: true,
-  },
   alternates: {
     canonical: "/about",
   },

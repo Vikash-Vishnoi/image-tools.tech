@@ -15,10 +15,6 @@ export const metadata: Metadata = {
     "data privacy image converter",
     "no data collection image tool",
   ],
-  robots: {
-    index: true,
-    follow: true,
-  },
   alternates: {
     canonical: "/privacy-policy",
   },

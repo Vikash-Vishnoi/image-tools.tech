@@ -15,10 +15,6 @@ export const metadata: Metadata = {
     "file upload disclaimer",
     "browser tool limitations",
   ],
-  robots: {
-    index: true,
-    follow: true,
-  },
   alternates: {
     canonical: "/disclaimer",
   },
