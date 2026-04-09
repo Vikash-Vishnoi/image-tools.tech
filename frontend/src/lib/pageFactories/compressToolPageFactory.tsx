@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { CompressImageClient } from "@/app/compress-image/CompressImageClient";
 import { ToolPageShell } from "@/components/ToolPageShell";
+import { getH1FromMetadataTitle } from "@/lib/metadataTitle";
 import { generateToolMetadata, getTool } from "@/lib/seo";
 import {
   COMPRESS_TOOL_PAGE_CONFIGS,
@@ -17,12 +18,13 @@ export function createCompressToolPage(slug: CompressToolPageSlug): {
   const config: CompressToolPageConfig = COMPRESS_TOOL_PAGE_CONFIGS[slug];
 
   const metadata = generateToolMetadata(tool);
+  const alignedTitle = getH1FromMetadataTitle(metadata, config.title ?? tool.title);
 
   function Page() {
     return (
       <ToolPageShell tool={tool} showFaq>
         <CompressImageClient
-          title={config.title}
+          title={alignedTitle}
           description={config.description}
           inputLabel={config.inputLabel}
           accept={config.accept}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { ResizeImageClient } from "@/app/resize-image/ResizeImageClient";
 import { ToolPageShell } from "@/components/ToolPageShell";
+import { getH1FromMetadataTitle } from "@/lib/metadataTitle";
 import { generateToolMetadata, getTool } from "@/lib/seo";
 import {
   RESIZE_TOOL_PAGE_CONFIGS,
@@ -17,6 +18,7 @@ export function createResizeToolPage(slug: ResizeToolPageSlug): {
   const config: ResizeToolPageConfig = RESIZE_TOOL_PAGE_CONFIGS[slug];
 
   const metadata = generateToolMetadata(tool);
+  const alignedTitle = getH1FromMetadataTitle(metadata, config.title ?? tool.title);
 
   function Page() {
     return (
@@ -25,7 +27,7 @@ export function createResizeToolPage(slug: ResizeToolPageSlug): {
           fixedTargetKb={config.fixedTargetKb}
           hideTargetSizeBox={config.hideTargetSizeBox}
           defaultPresetKey={config.defaultPresetKey}
-          title={config.title}
+          title={alignedTitle}
           description={config.description}
           inputLabel={config.inputLabel}
           accept={config.accept}

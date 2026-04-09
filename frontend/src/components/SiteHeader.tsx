@@ -213,7 +213,7 @@ export default function SiteHeader() {
                       href={link.href}
                       prefetch={false}
                       className={`block rounded-lg px-3 py-2 text-sm font-semibold text-[#1c1a14] transition hover:bg-[#fff7f2] ${
-                        pathname === link.href ? "bg-[#fff7f2] text-[var(--ember-ink)]" : ""
+                        pathname === link.href ? "bg-[#fff7f2] text-[#e8672a]" : ""
                       }`}
                       onClick={() => setOpenDropdown(null)}
                     >

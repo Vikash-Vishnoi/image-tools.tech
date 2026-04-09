@@ -67,8 +67,7 @@ export async function convertPdfToImagesRuntime({
   if (signal.aborted) throw new Error("Conversion cancelled");
 
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc =
-    `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
   const bytes = await file.arrayBuffer();
   const loadingTask = pdfjs.getDocument({ data: bytes });

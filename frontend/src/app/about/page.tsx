@@ -5,23 +5,25 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("about");
 
 export const metadata: Metadata = {
-  title: "About Image Tools — Free Browser-Based Image Utilities",
+  title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
   description:
-    "Learn what Image Tools does, why we built privacy-first browser utilities, and how people use our free image converters for daily upload and sharing tasks.",
+    "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
   keywords: [
     "about image tools",
+    "free browser based image converter",
+    "image tools india",
     "browser image converter",
     "privacy first image tools",
-    "free image utilities",
-    "no upload image converter",
+    "60 plus image tools",
+    "no upload image converter"
   ],
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Image Tools — Free Browser-Based Image Utilities",
+    title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
     description:
-      "Learn what Image Tools does, why we built privacy-first browser utilities, and how people use our free image converters for daily upload and sharing tasks.",
+      "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
     type: "website",
     locale: "en_IN",
     siteName: "Image Tools",
@@ -38,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Image Tools — Free Browser-Based Image Utilities",
+    title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
     description:
-      "Learn what Image Tools does, why we built privacy-first browser utilities, and how people use our free image converters for daily upload and sharing tasks.",
+      "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
     images: [OG_IMAGE],
   },
 };
@@ -50,12 +52,26 @@ const aboutPageJsonLd = {
   "@type": "AboutPage",
   name: "About Image Tools",
   description:
-    "Image Tools is a collection of fast, free, and private browser-based utilities to convert, compress, and resize images for daily workflows.",
+    "Image Tools is a free collection of browser-based utilities for converting, compressing, resizing, and transforming images with zero uploads.",
   url: "https://image-tools.tech/about",
+  inLanguage: "en-IN",
   isPartOf: {
     "@type": "WebSite",
     name: "Image Tools",
     url: "https://image-tools.tech",
+  },
+  mainEntity: {
+    "@type": "Organization",
+    name: "Image Tools",
+    url: "https://image-tools.tech",
+    founder: {
+      "@type": "Person",
+      name: "Vikash Vishnoi",
+      url: "https://www.linkedin.com/in/Vikash-Vishnoi",
+    },
+    foundingLocation: "India",
+    areaServed: "IN",
+    sameAs: ["https://www.linkedin.com/in/Vikash-Vishnoi"],
   },
 };
 
@@ -69,61 +85,31 @@ export default function AboutPage() {
 
       <h1 className="text-3xl font-extrabold tracking-[-0.03em]">About Image Tools</h1>
 
-      <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-        Image Tools is a collection of fast, free, and private browser-based utilities to convert,
-        compress, resize, and transform images for everyday workflows. We built it for people who
-        need quick, reliable results without complicated software, subscriptions, or privacy
-        compromises.
+      <p className="mt-4 text-sm font-medium leading-7 text-[#6b6760]">
+        Free. Private. Browser-only. Built for real people solving real problems.
       </p>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">What Is Image Tools?</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Our focus is practical use cases: government form uploads, passport and Aadhaar photo sizes,
-        social media dimensions, PDF conversions, and lightweight image optimization. Across{" "}
-        <strong>60+ tools</strong>, every operation is designed to run directly in your browser
-        — your files never reach our servers.
+        Image Tools is a free collection of 60+ browser-based utilities for converting, compressing,
+        resizing, and transforming images for everyday tasks. Every tool runs directly inside your
+        browser so your files never leave your device, never touch a server, and are never stored.
       </p>
-
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Our Mission</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We believe essential digital tools should be accessible to everyone — no sign-up, no
-        payment, no catch. Our mission is to provide simple, powerful, and privacy-respecting
-        utilities that solve real-world problems without friction. We are committed to keeping every
-        tool free and ensuring it runs efficiently on any device, anywhere.
+        Whether you are compressing a photo for a government portal, converting an iPhone HEIC file
+        for WhatsApp, resizing a passport photo for an Aadhaar workflow, or combining screenshots
+        into a single PDF, Image Tools helps you do it quickly on desktop or mobile without sign-up
+        friction.
       </p>
-
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Why We Built It Privacy-First</h2>
-      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        In an era where data privacy is increasingly rare, we chose a different path. By processing
-        images directly in your browser using the Web APIs your device already has, we eliminate the
-        need to upload sensitive files to external servers. This architecture guarantees:
-      </p>
-      <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
-        <li>
-          <strong>Zero file uploads:</strong> Your photos, documents, and images are processed
-          entirely on your device and never transmitted to any server.
-        </li>
-        <li>
-          <strong>No accounts or sign-ins:</strong> You open a tool, use it, and leave. Nothing is
-          stored, tracked, or associated with you personally.
-        </li>
-        <li>
-          <strong>Instant results:</strong> Because processing is local, there is no upload queue,
-          no waiting for server capacity, and no bandwidth throttling.
-        </li>
-        <li>
-          <strong>Works offline (partially):</strong> Many tools continue functioning even with
-          degraded or interrupted network connections after the page loads.
-        </li>
-      </ul>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">What You Can Do</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Image Tools covers the full range of everyday image preparation needs:
+        Image Tools covers the full range of practical image preparation workflows:
       </p>
       <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
         <li>
-          <strong>Convert</strong> — Switch between JPG, PNG, WebP, AVIF, and HEIC/HEIF instantly.
-          See{" "}
+          <strong>Convert:</strong> Switch between JPG, PNG, WebP, AVIF, and HEIC/HEIF formats.
+          Start with{" "}
           <Link
             href="/image-converter"
             prefetch={false}
@@ -131,7 +117,7 @@ export default function AboutPage() {
           >
             Image Converter
           </Link>{" "}
-          or specific routes like{" "}
+          or targeted routes like{" "}
           <Link
             href="/heic-to-jpg"
             prefetch={false}
@@ -139,11 +125,27 @@ export default function AboutPage() {
           >
             HEIC to JPG
           </Link>
+          ,{" "}
+          <Link
+            href="/png-to-webp"
+            prefetch={false}
+            className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+          >
+            PNG to WebP
+          </Link>
+          , and{" "}
+          <Link
+            href="/webp-to-jpg"
+            prefetch={false}
+            className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+          >
+            WebP to JPG
+          </Link>
           .
         </li>
         <li>
-          <strong>Compress</strong> — Reduce file size for WhatsApp, email, and strict government
-          upload portals without visible quality loss. Try{" "}
+          <strong>Compress:</strong> Reduce file size for WhatsApp, email, and strict upload caps
+          without obvious quality loss using{" "}
           <Link
             href="/compress-image"
             prefetch={false}
@@ -154,8 +156,8 @@ export default function AboutPage() {
           .
         </li>
         <li>
-          <strong>Resize</strong> — Set exact pixel dimensions for passport photos, social posts,
-          or custom sizes. See{" "}
+          <strong>Resize:</strong> Set exact dimensions for passport photos, portal forms, and
+          social posts with{" "}
           <Link
             href="/resize-image"
             prefetch={false}
@@ -174,7 +176,7 @@ export default function AboutPage() {
           .
         </li>
         <li>
-          <strong>PDF</strong> — Convert images to PDF or extract PDF pages as images. See{" "}
+          <strong>PDF:</strong> Generate submission-ready PDFs from images with{" "}
           <Link
             href="/image-to-pdf"
             prefetch={false}
@@ -182,7 +184,7 @@ export default function AboutPage() {
           >
             Image to PDF
           </Link>{" "}
-          and{" "}
+          or extract pages with{" "}
           <Link
             href="/pdf-to-image"
             prefetch={false}
@@ -194,19 +196,66 @@ export default function AboutPage() {
         </li>
       </ul>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Who Uses Image Tools</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Why We Built It Privacy-First</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Our tools are used daily by students, job applicants, photographers, social media managers,
-        and professionals who need reliable image utilities without the friction of traditional
-        software. Specific use cases include:
+        Most free image tools ask you to upload files to remote servers. That can include photos,
+        identity documents, and sensitive personal images. We built Image Tools differently from day
+        one by processing everything in your browser.
       </p>
       <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
-        <li>Preparing photos for government form submissions (passport, Aadhaar, visa)</li>
-        <li>Converting iPhone HEIC files when sharing with Android users or Windows desktops</li>
-        <li>Compressing images to meet WhatsApp, email, or job portal upload limits</li>
-        <li>Resizing content for Instagram, YouTube thumbnails, and Facebook posts</li>
-        <li>Converting images to PDF for document submissions and archives</li>
+        <li>
+          <strong>Zero file uploads:</strong> Files are processed locally and never transmitted to
+          any server.
+        </li>
+        <li>
+          <strong>No accounts or sign-ins:</strong> Open a tool, use it, and leave.
+        </li>
+        <li>
+          <strong>Instant processing:</strong> No upload queues, no server wait times, no throttled
+          file pipelines.
+        </li>
+        <li>
+          <strong>Works on any device:</strong> Tools are tuned for Android, iPhone, Windows, and
+          macOS.
+        </li>
+        <li>
+          <strong>No ads, no upsells:</strong> No premium gates, watermarks, or hidden file limits.
+        </li>
       </ul>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Who Uses Image Tools</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Image Tools is used daily across India and worldwide for practical, time-sensitive tasks:
+      </p>
+      <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
+        <li>
+          <strong>Students and job applicants</strong> preparing files for forms, exams, and
+          submission portals with strict image constraints.
+        </li>
+        <li>
+          <strong>iPhone users</strong> converting HEIC photos before sharing with Android users,
+          Windows systems, or WhatsApp.
+        </li>
+        <li>
+          <strong>Freelancers and designers</strong> standardizing formats for client deliveries and
+          social assets.
+        </li>
+        <li>
+          <strong>Small business teams</strong> preparing product images and document files for KYC,
+          GST, and onboarding workflows.
+        </li>
+        <li>
+          <strong>Photographers</strong> batch-converting and compressing files without heavy desktop
+          software.
+        </li>
+      </ul>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Built in India, Built for India</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Many tools are shaped by real Indian digital workflows: 200KB upload limits, passport photo
+        size constraints, HEIC compatibility gaps across mixed devices, and JPG-only requirements on
+        many application platforms. We built these flows because we encounter the same friction.
+      </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Meet the Founder</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
@@ -219,29 +268,77 @@ export default function AboutPage() {
         >
           Vikash Vishnoi
         </a>
-        , a developer passionate about creating accessible, privacy-first technology. The goal was
-        to build a suite of tools that are powerful and easy to use while respecting user privacy by
-        processing all data on the client side — with no servers in the file-handling path.
+        , a developer focused on accessible, privacy-respecting utilities for everyday digital
+        problems. The platform started with common image conversion needs and grew into 60+ tools
+        for conversion, compression, resizing, and PDF workflows.
+      </p>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Vikash is based in India and actively improves the platform through user feedback.
       </p>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Our Commitment</h2>
+      <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
+        <li>Keep every tool free with no paywalls or file limits.</li>
+        <li>Process files client-side with no server uploads.</li>
+        <li>Support Android and iPhone users equally.</li>
+        <li>Prioritize features based on real workflow needs.</li>
+        <li>Maintain transparent privacy practices and no data monetization model.</li>
+      </ul>
+
       <p className="mt-6 text-sm leading-7 text-[#6b6760]">
-        Have questions or feedback?{" "}
+        Explore all 60+ tools from the{" "}
+        <Link
+          href="/"
+          prefetch={false}
+          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+        >
+          home page
+        </Link>
+        , or start with{" "}
+        <Link
+          href="/heic-to-jpg"
+          prefetch={false}
+          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+        >
+          HEIC to JPG
+        </Link>
+        ,{" "}
+        <Link
+          href="/compress-image"
+          prefetch={false}
+          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+        >
+          Compress Image
+        </Link>
+        ,{" "}
+        <Link
+          href="/image-to-pdf"
+          prefetch={false}
+          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+        >
+          Image to PDF
+        </Link>
+        , and{" "}
+        <Link
+          href="/resize-image"
+          prefetch={false}
+          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+        >
+          Resize Image
+        </Link>
+        .
+      </p>
+
+      <p className="mt-4 text-sm leading-7 text-[#6b6760]">
+        Have a question or suggestion? Use our{" "}
         <Link
           href="/feedback"
           prefetch={false}
           className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
         >
-          Share your thoughts
+          feedback form
         </Link>{" "}
-        or read our{" "}
-        <Link
-          href="/privacy-policy"
-          prefetch={false}
-          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
-        >
-          Privacy Policy
-        </Link>
-        .
+        or email contact@image-tools.tech.
       </p>
     </div>
   );

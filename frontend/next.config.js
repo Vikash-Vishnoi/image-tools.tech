@@ -26,6 +26,7 @@ const nextConfig = {
     const scriptSrc = [
       "'self'",
       "'unsafe-inline'",
+      "'wasm-unsafe-eval'",
       ...(isProd ? [] : ["'unsafe-eval'"]),
       'https://www.googletagmanager.com',
       'https://www.google-analytics.com',

@@ -31,6 +31,10 @@ function getOgImageForPath(path) {
 module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
+  robotsTxtOptions: {
+    policies: [{ userAgent: '*', allow: '/' }],
+    additionalSitemaps: [`${SITE_URL}/sitemap.xml`],
+  },
   changefreq: 'monthly',
   priority: 0.8,
   sitemapSize: 7000,

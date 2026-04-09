@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -11,7 +12,108 @@ import {
   Smartphone,
   Zap,
 } from "lucide-react";
-import { TOOLS } from "@/lib/seo";
+import { TOOLS, getOgSvgPath } from "@/lib/seo";
+
+const HOME_TITLE = "Image Tools — Free Image Converter, Compressor & Resize | No Upload";
+const HOME_DESCRIPTION =
+  "Free browser-based image tools for India — convert JPG, PNG, HEIC, WebP, compress for WhatsApp, resize for passport and Aadhaar, and convert image to PDF. No upload. Works on Android and iPhone.";
+const HOME_OG_IMAGE = getOgSvgPath("home");
+const HOME_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://image-tools.tech";
+const NORMALIZED_HOME_SITE_URL = HOME_SITE_URL.replace(/\/$/, "");
+
+const HOME_FAQ_ITEMS = [
+  {
+    question: "Does Image Tools upload my files to a server?",
+    answer:
+      "No. All image processing runs in your browser. Your files never leave your device and are never transmitted to any server.",
+  },
+  {
+    question: "Is Image Tools completely free?",
+    answer:
+      "Yes. Every tool is free with no file limits, no watermarks, no sign-up, and no premium tier.",
+  },
+  {
+    question: "What image formats does Image Tools support?",
+    answer:
+      "Image Tools supports JPG, PNG, WebP, AVIF, and HEIC or HEIF formats across 52+ conversion, compression, resize, and PDF tools.",
+  },
+  {
+    question: "Does Image Tools work on Android and iPhone?",
+    answer:
+      "Yes. All tools are optimized for Android and iPhone browsers with no app download required.",
+  },
+  {
+    question: "Can I compress images for Indian government portals?",
+    answer:
+      "Yes. Image Tools includes specific tools for compressing images to 200KB, resizing to passport dimensions, and preparing files for Aadhaar, income tax, UPSC, SSC, and other Indian government portals.",
+  },
+] as const;
+
+export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  keywords: [
+    "free image converter india",
+    "compress image to 200kb",
+    "heic to jpg",
+    "resize passport photo aadhaar",
+    "image to pdf",
+    "no upload image tools",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    type: "website",
+    locale: "en_IN",
+    siteName: "Image Tools",
+    url: "/",
+    images: [
+      {
+        url: HOME_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "Image Tools homepage",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [HOME_OG_IMAGE],
+  },
+};
+
+const homeFaqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: HOME_FAQ_ITEMS.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
+};
+
+const founderPersonJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Vikash Vishnoi",
+  jobTitle: "Founder",
+  url: "https://www.linkedin.com/in/Vikash-Vishnoi",
+  worksFor: {
+    "@type": "Organization",
+    name: "Image Tools",
+    url: NORMALIZED_HOME_SITE_URL,
+  },
+  sameAs: ["https://www.linkedin.com/in/Vikash-Vishnoi"],
+};
 
 type FeaturedIcon =
   | "converter"
@@ -175,6 +277,17 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-[1360px] px-4 pb-10 pt-10 sm:px-6 lg:px-8">
+      <script
+        id="schema-home-faq"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqJsonLd) }}
+      />
+      <script
+        id="schema-home-founder"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(founderPersonJsonLd) }}
+      />
+
       <section className="relative min-h-[480px] overflow-hidden rounded-[24px] border border-[#d4cfc4] bg-[#fffdf9] px-5 py-12 text-center sm:min-h-[520px] sm:px-8">
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d4cfc4]/60" />
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d4cfc4]/40" />
@@ -209,6 +322,21 @@ export default function Home() {
             );
           })}
         </div>
+      </section>
+
+      <section
+        className="mt-7 rounded-[20px] border border-[#d4cfc4] bg-white p-5 sm:p-6"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "240px" }}
+      >
+        <p className="text-sm leading-7 text-[#4f4a42] sm:text-base">
+          Image Tools is a free collection of 52+ browser-based utilities for converting,
+          compressing, resizing, and transforming images, built specifically for everyday Indian
+          digital workflows. Convert iPhone HEIC photos to JPG for WhatsApp, compress images under
+          200KB for government portals like UIDAI and income tax, resize photos to passport and
+          Aadhaar dimensions, or bundle images into submission-ready PDFs. Every tool runs entirely
+          in your browser. Your files never leave your device. No account required. Works on
+          Android and iPhone.
+        </p>
       </section>
 
       <section
@@ -347,6 +475,31 @@ export default function Home() {
               Available
             </div>
           </div>
+        </div>
+      </section>
+
+      <section
+        className="mt-7 rounded-[20px] border border-[#d4cfc4] bg-white p-5 sm:p-6"
+        style={{ contentVisibility: "auto", containIntrinsicSize: "560px" }}
+      >
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <h2 className="text-xl font-extrabold tracking-[-0.02em]">Homepage FAQs</h2>
+          <Link
+            href="/about"
+            prefetch={false}
+            className="inline-flex rounded-full border border-[#d4cfc4] bg-[#fffdf9] px-3 py-1.5 text-[11px] font-semibold text-[#6b6760] transition hover:border-[#e8672a] hover:text-[#1c1a14]"
+          >
+            About Image Tools
+          </Link>
+        </div>
+
+        <div className="space-y-3">
+          {HOME_FAQ_ITEMS.map((item) => (
+            <div key={item.question} className="rounded-2xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
+              <h3 className="text-sm font-bold text-[#1c1a14] sm:text-base">{item.question}</h3>
+              <p className="mt-2 text-sm leading-7 text-[#6b6760]">{item.answer}</p>
+            </div>
+          ))}
         </div>
       </section>
 

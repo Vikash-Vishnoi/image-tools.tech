@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { FormatConvertClient } from "@/components/FormatConvertClient";
 import { ToolPageShell } from "@/components/ToolPageShell";
+import { getH1FromMetadataTitle } from "@/lib/metadataTitle";
 import { generateToolMetadata, getTool } from "@/lib/seo";
 import {
   FORMAT_TOOL_PAGE_CONFIGS,
@@ -17,6 +18,7 @@ export function createFormatToolPage(slug: FormatToolPageSlug): {
   const config: FormatToolPageConfig = FORMAT_TOOL_PAGE_CONFIGS[slug];
 
   const metadata = generateToolMetadata(tool);
+  const alignedTitle = getH1FromMetadataTitle(metadata, config.title ?? tool.title);
 
   function Page() {
     return (
@@ -24,7 +26,7 @@ export function createFormatToolPage(slug: FormatToolPageSlug): {
         <FormatConvertClient
           from={config.from}
           to={config.to}
-          title={config.title}
+          title={alignedTitle}
           description={config.description ?? tool.description}
           inputLabel={config.inputLabel}
           allowOutputSourceFormat={config.allowOutputSourceFormat}

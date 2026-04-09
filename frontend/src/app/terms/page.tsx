@@ -5,23 +5,24 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("terms");
 
 export const metadata: Metadata = {
-  title: "Terms of Use — Image Tools Free Online Utilities",
+  title: "Terms of Use — Image Tools | Usage Rules and Legal Terms",
   description:
-    "Read the terms for using Image Tools, including acceptable use, output responsibility, service limitations, intellectual property, and governing law for our free browser-based image utilities.",
+    "Read the Image Tools terms of use covering acceptable use, output verification, intellectual property, liability limits, and governing law for our free browser-based image conversion tools.",
   keywords: [
     "image tools terms of use",
+    "image tools legal terms",
     "terms and conditions image converter",
     "acceptable use policy image tool",
-    "free image tool terms",
-    "browser image utility terms",
+    "image conversion usage rules",
+    "browser image utility terms"
   ],
   alternates: {
     canonical: "/terms",
   },
   openGraph: {
-    title: "Terms of Use — Image Tools Free Online Utilities",
+    title: "Terms of Use — Image Tools | Usage Rules and Legal Terms",
     description:
-      "Read the terms for using Image Tools, including acceptable use, output responsibility, service limitations, intellectual property, and governing law for our free browser-based image utilities.",
+      "Read the Image Tools terms of use covering acceptable use, output verification, intellectual property, liability limits, and governing law for our free browser-based image conversion tools.",
     type: "website",
     locale: "en_IN",
     siteName: "Image Tools",
@@ -38,9 +39,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Terms of Use — Image Tools Free Online Utilities",
+    title: "Terms of Use — Image Tools | Usage Rules and Legal Terms",
     description:
-      "Read the terms for using Image Tools, including acceptable use, output responsibility, service limitations, intellectual property, and governing law for our free browser-based image utilities.",
+      "Read the Image Tools terms of use covering acceptable use, output verification, intellectual property, liability limits, and governing law for our free browser-based image conversion tools.",
     images: [OG_IMAGE],
   },
 };
@@ -51,30 +52,38 @@ export default function TermsPage() {
       <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Terms of Use</h1>
       <p className="mt-2 text-xs text-[#8b8175]">Last updated: April 6, 2026</p>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Quick Summary</h2>
       <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-        Welcome to Image Tools. By accessing and using our website and its associated tools, you
-        agree to comply with and be bound by the following terms and conditions. If you do not agree
-        with any part of these terms, please do not use our services.
+        Use Image Tools freely for personal, educational, and business workflows. Do not use the
+        platform for illegal or fraudulent activity. Always verify that output files match the
+        destination portal requirements. Your files remain your property.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">1. Acceptable Use</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">1. Acceptance of Terms</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        By accessing and using Image Tools and its associated utilities, you agree to these Terms
+        of Use. If you do not agree with any part of these terms, please do not use our services.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">2. Acceptable Use</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         You are granted a non-exclusive, non-transferable, revocable license to access and use Image
         Tools strictly for lawful personal, educational, and business purposes. You agree not to use
-        the service for any fraudulent, abusive, or unlawful activities, including but not limited
-        to:
+        the service for:
       </p>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
-        <li>Processing copyrighted material without appropriate authorization.</li>
+        <li>Processing copyrighted material without proper authorization.</li>
+        <li>Creating fraudulent documents or deceptive identity content.</li>
         <li>
           Attempting to reverse-engineer, scrape, or automate requests against our services in a
           manner that degrades performance for other users.
         </li>
-        <li>Using our tools in connection with fraudulent document creation or submission.</li>
+        <li>Any activity that violates applicable law in your jurisdiction.</li>
+        <li>Transmitting malicious code or files through our platform.</li>
       </ul>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
-        2. User Responsibility and Output Verification
+        3. User Responsibility and Output Verification
       </h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         You are solely responsible for the content you process through our tools. Furthermore, you
@@ -83,52 +92,61 @@ export default function TermsPage() {
         government portals, employer systems, social media platforms, or any other destination.
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Image Tools provides tools and presets as a general convenience. Portal requirements change
-        frequently and without notice. Always verify current requirements directly with the
-        destination system before submitting any file.
+        Image Tools provides presets and guidance for convenience only. Requirements can change
+        without notice. Always verify current rules directly with the destination system.
+      </p>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        We strongly recommend reviewing output files at 100% zoom before final submission,
+        especially when faces, signatures, or text readability matter.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
-        3. Service Limitations and Disclaimer of Warranty
-      </h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">4. Service Availability</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Image Tools is provided on a best-effort basis. We do not guarantee uninterrupted access,
+        uptime, or availability for any specific feature. We may modify, add, or remove tools and
+        capabilities at any time to improve quality and reliability.
+      </p>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Browser support and performance vary by device, browser version, available memory, and file
+        complexity. Large files or batch operations may behave differently across systems.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">5. Disclaimer of Warranty</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Image Tools is provided on an &quot;as-is&quot; and &quot;as-available&quot; basis without
-        warranties of any kind, either express or implied. We do not warrant that the service will
-        be uninterrupted, error-free, or completely compatible with all browsers and devices. We may
-        update, modify, or discontinue tools and features at any time without notice to improve
-        reliability and quality.
-      </p>
-      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Browser support and processing performance may vary depending on your device, browser
-        version, available memory, and network conditions. Large files or batch operations may
-        perform differently across devices.
+        warranties of any kind, express or implied, including merchantability, fitness for a
+        particular purpose, or non-infringement. We do not warrant acceptance of outputs by any
+        third-party portal.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">4. Intellectual Property</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">6. Intellectual Property</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        All content, code, and design on this website — including but not limited to HTML, CSS,
-        JavaScript, visual design elements, text, and tooling logic — are the property of Image
-        Tools and are protected by applicable copyright and intellectual property laws. You may not
-        duplicate, copy, adapt, or reuse any portion of this website without express written
-        permission.
+        All website content, code, design elements, text, and branding are owned by Image Tools and
+        protected under applicable Indian and international intellectual property laws. You may not
+        copy, adapt, scrape, republish, or reuse site material without written permission.
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        The files you process through our tools remain your property. We make no claim over any
-        images or documents you convert, compress, resize, or otherwise process using our services.
+        The files you process remain your property. Image Tools does not claim ownership over files
+        converted, compressed, or resized through our services.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">5. Limitation of Liability</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">7. Limitation of Liability</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        To the maximum extent permitted by applicable law, Image Tools and its owner shall not be
-        liable for any direct, indirect, incidental, special, or consequential damages arising from
-        your use of or inability to use the service. This includes but is not limited to file
-        rejection, unexpected output quality, data loss, business interruption, or reliance on
-        information provided by our tools.
+        To the maximum extent permitted by law, Image Tools and its owner are not liable for direct,
+        indirect, incidental, special, or consequential damages arising from use or inability to use
+        the service, including file rejection, output quality issues, data loss, or business
+        interruption.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">6. Privacy Policy</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">8. Age Requirement</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Your use of Image Tools is also governed by our{" "}
+        By using Image Tools, you confirm you are at least 13 years old. If you are under 18, you
+        should use these tools with parent or guardian oversight.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">9. Privacy</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Your use of Image Tools is governed by our{" "}
         <Link
           href="/privacy-policy"
           prefetch={false}
@@ -136,23 +154,23 @@ export default function TermsPage() {
         >
           Privacy Policy
         </Link>
-        , which is incorporated into these Terms by reference. By using Image Tools, you agree to
-        the data practices described in that policy.
+        . In summary, your files are processed locally and not uploaded to our servers.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">7. Changes to These Terms</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">10. Changes to These Terms</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We reserve the right to modify these Terms of Use at any time. Changes will be reflected by
-        updating the &quot;Last updated&quot; date at the top of this page. Continued use of Image
-        Tools after any modification constitutes your acceptance of the revised terms. We encourage
-        you to review this page periodically.
+        We reserve the right to modify these Terms at any time. Changes take effect when posted with
+        an updated Last updated date. Continued use after an update constitutes acceptance of revised
+        terms.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">8. Governing Law</h2>
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
+        11. Governing Law and Jurisdiction
+      </h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        These Terms of Use are governed by and construed in accordance with the laws of India. Any
-        disputes arising under or in connection with these terms shall be subject to the exclusive
-        jurisdiction of the courts located in India.
+        These Terms are governed by the laws of India, including the Information Technology Act,
+        2000 and the Digital Personal Data Protection Act, 2023 where applicable. Any disputes are
+        subject to the exclusive jurisdiction of courts located in India.
       </p>
 
       <p className="mt-8 text-sm leading-7 text-[#6b6760]">

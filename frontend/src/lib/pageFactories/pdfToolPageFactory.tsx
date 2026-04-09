@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { ImageToPdfClient } from "@/app/image-to-pdf/ImageToPdfClient";
 import { ToolPageShell } from "@/components/ToolPageShell";
+import { getH1FromMetadataTitle } from "@/lib/metadataTitle";
 import { generateToolMetadata, getTool } from "@/lib/seo";
 import {
   PDF_TOOL_PAGE_CONFIGS,
@@ -17,12 +18,13 @@ export function createPdfToolPage(slug: PdfToolPageSlug): {
   const config: PdfToolPageConfig = PDF_TOOL_PAGE_CONFIGS[slug];
 
   const metadata = generateToolMetadata(tool);
+  const alignedTitle = getH1FromMetadataTitle(metadata, config.title ?? tool.title);
 
   function Page() {
     return (
       <ToolPageShell tool={tool} showFaq footerPaddingClassName="pb-10">
         <ImageToPdfClient
-          title={config.title}
+          title={alignedTitle}
           description={config.description}
           inputLabel={config.inputLabel}
           accept={config.accept}

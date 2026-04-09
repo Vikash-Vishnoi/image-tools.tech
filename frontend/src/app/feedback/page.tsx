@@ -5,23 +5,23 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("feedback");
 
 export const metadata: Metadata = {
-  title: "Share Feedback — Help Us Improve Image Tools",
+  title: "Feedback & Support — Image Tools | Report a Bug or Suggest a Feature",
   description:
-    "Share your feedback about Image Tools, report bugs, and suggest new converters or presets to help us improve speed, quality, and usability for everyone.",
+    "Share feedback, report bugs, or suggest new tools for Image Tools. We review every submission and use your input to improve conversion quality, mobile behavior, and portal compatibility.",
   keywords: [
-    "image tools feedback",
+    "feedback image tools",
+    "image tools support",
     "report image converter bug",
     "suggest image tool feature",
-    "image tools support",
-    "contact image tools",
+    "image tools troubleshooting"
   ],
   alternates: {
     canonical: "/feedback",
   },
   openGraph: {
-    title: "Share Feedback — Help Us Improve Image Tools",
+    title: "Feedback & Support — Image Tools | Report a Bug or Suggest a Feature",
     description:
-      "Share your feedback about Image Tools, report bugs, and suggest new converters or presets to help us improve speed, quality, and usability for everyone.",
+      "Share feedback, report bugs, or suggest new tools for Image Tools. We review every submission and use your input to improve conversion quality, mobile behavior, and portal compatibility.",
     type: "website",
     locale: "en_IN",
     siteName: "Image Tools",
@@ -38,9 +38,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Share Feedback — Help Us Improve Image Tools",
+    title: "Feedback & Support — Image Tools | Report a Bug or Suggest a Feature",
     description:
-      "Share your feedback about Image Tools, report bugs, and suggest new converters or presets to help us improve speed, quality, and usability for everyone.",
+      "Share feedback, report bugs, or suggest new tools for Image Tools. We review every submission and use your input to improve conversion quality, mobile behavior, and portal compatibility.",
     images: [OG_IMAGE],
   },
 };
@@ -48,122 +48,139 @@ export const metadata: Metadata = {
 export default function FeedbackPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-10 sm:px-6">
-      <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Feedback</h1>
+      <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Feedback &amp; Support</h1>
       <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-        Your feedback helps us improve Image Tools for everyone. We actively review every submission
-        to fix bugs, improve mobile behavior, enhance conversion reliability, and streamline
-        practical upload workflows for forms and everyday tasks.
+        Your feedback directly shapes how Image Tools improves. Every submission is personally
+        reviewed. If something is not working the way you need it to, tell us.
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
-        How to Provide Helpful Feedback
+        Common Issues - Try These First
       </h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        To help us diagnose issues quickly, please include the following details in your report. The
-        more specific you are, the faster we can implement a fix.
+        Before submitting a bug report, these steps resolve most conversion and upload issues:
       </p>
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
-        <li>
-          <strong>Tool Page:</strong> The URL of the tool you were using (e.g.,{" "}
-          <code>/compress-image</code>).
-        </li>
-        <li>
-          <strong>Device &amp; Browser:</strong> Your device model and browser (e.g., iPhone 14,
-          Safari 17).
-        </li>
-        <li>
-          <strong>Expected vs. Actual Result:</strong> What you expected to happen versus what
-          occurred.
-        </li>
-        <li>
-          <strong>File Details:</strong> Approximate file size, source format, and target format or
-          size you were aiming for.
-        </li>
-        <li>
-          <strong>Goal-Specific Details:</strong> Any size, format, or portal constraints you were
-          targeting (e.g., &quot;under 200KB for a government form&quot;).
-        </li>
-        <li>
-          <strong>Screenshots (Optional):</strong> A screenshot of the error or unexpected output
-          helps us reproduce issues faster.
-        </li>
-      </ul>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
-        Try This Before Submitting a Bug Report
-      </h2>
-      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        If you are facing a file rejection on an upload portal, try this sequence first — it
-        resolves most common issues before needing to report a bug:
-      </p>
-      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
+      <h3 className="mt-4 text-base font-bold tracking-[-0.01em]">
+        File rejected by a government portal?
+      </h3>
+      <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
+        <li>Set output format to JPG because many portals accept JPG only.</li>
+        <li>Set exact dimensions from the portal help page.</li>
         <li>
-          Set the correct <strong>output format</strong> (e.g., JPG for most government portals).
+          Use{" "}
+          <Link
+            href="/resize-image-to-200kb"
+            prefetch={false}
+            className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+          >
+            Resize to 200KB
+          </Link>{" "}
+          or{" "}
+          <Link
+            href="/compress-image"
+            prefetch={false}
+            className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
+          >
+            Compress Image
+          </Link>{" "}
+          to meet the size cap.
         </li>
         <li>
-          Set the required <strong>dimensions</strong> (e.g., 35×45mm for passport photos).
-        </li>
-        <li>
-          Apply a <strong>file size target</strong> (e.g., under 50KB or under 200KB).
-        </li>
-        <li>
-          Verify the output at <strong>full zoom</strong> before uploading to check for clarity on
-          faces, text, and signatures.
+          Open the final output at 100% zoom and confirm text, face, and signature clarity before
+          upload.
         </li>
       </ol>
 
-      <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-        Our primary tools for this workflow are{" "}
+      <h3 className="mt-4 text-base font-bold tracking-[-0.01em]">
+        HEIC photo not opening on Windows or Android?
+      </h3>
+      <p className="mt-2 text-sm leading-7 text-[#6b6760]">
+        Use{" "}
         <Link
-          href="/image-converter"
+          href="/heic-to-jpg"
           prefetch={false}
           className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
         >
-          Image Converter
-        </Link>
-        ,{" "}
-        <Link
-          href="/resize-image"
-          prefetch={false}
-          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
-        >
-          Resize Image
-        </Link>
-        , and{" "}
-        <Link
-          href="/compress-image"
-          prefetch={false}
-          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
-        >
-          Compress Image
-        </Link>
-        . For government form uploads specifically, try{" "}
-        <Link
-          href="/resize-image-to-200kb"
-          prefetch={false}
-          className="font-semibold text-[#2a251f] underline-offset-2 hover:underline"
-        >
-          Resize to 200KB
-        </Link>
-        .
+          HEIC to JPG
+        </Link>{" "}
+        to convert iPhone photos to a universally compatible format.
       </p>
 
-      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">What We Act On</h2>
+      <h3 className="mt-4 text-base font-bold tracking-[-0.01em]">
+        Compressed image looks blurry?
+      </h3>
+      <p className="mt-2 text-sm leading-7 text-[#6b6760]">
+        Reduce compression in smaller steps. Start around 80% quality and lower gradually only if
+        the file is still too large.
+      </p>
+
+      <h3 className="mt-4 text-base font-bold tracking-[-0.01em]">PDF too large to upload?</h3>
+      <p className="mt-2 text-sm leading-7 text-[#6b6760]">
+        Compress source images first, then rebuild your PDF. A practical flow is Image Converter
+        to Resize Image to Compress Image to Image to PDF.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
+        How to Submit Useful Feedback
+      </h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We prioritize the following types of feedback:
+        The more detail you include, the faster we can reproduce and fix an issue.
       </p>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
-        <li>Tools that produce incorrect output dimensions, file sizes, or formats.</li>
-        <li>Mobile-specific issues — crashes, UI problems, or unexpected behavior on Android or iPhone.</li>
-        <li>Missing presets for common government portals, social media platforms, or document standards.</li>
-        <li>Suggestions for new tool routes that would cover a common conversion gap.</li>
+        <li>
+          <strong>Tool page:</strong> Share the exact URL you used, such as /compress-image.
+        </li>
+        <li>
+          <strong>Device and browser:</strong> Example: Samsung Galaxy S23 with Chrome 123, or
+          iPhone 15 with Safari 17.
+        </li>
+        <li>
+          <strong>Expected vs actual:</strong> Share exact steps and what went wrong.
+        </li>
+        <li>
+          <strong>File details:</strong> Approximate size, source format, and output target.
+        </li>
+        <li>
+          <strong>Portal or use case:</strong> Mention destination portal or app if relevant.
+        </li>
+        <li>
+          <strong>Screenshot:</strong> A screenshot of the error or output problem helps us diagnose
+          quickly.
+        </li>
       </ul>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">What We Prioritize</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        We review all feedback and prioritize:
+      </p>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
+        <li>Incorrect output dimensions, file sizes, or formats.</li>
+        <li>Mobile issues on Android and iPhone.</li>
+        <li>Missing presets for government and job portals.</li>
+        <li>New conversion routes with repeated user demand.</li>
+        <li>Performance issues on slower phones or unstable networks.</li>
+      </ul>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Suggest a New Tool</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        If there is a recurring conversion task you cannot find on Image Tools, share it. Many
+        additions come directly from repeated feedback patterns.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
+        Recent Improvements Based on Feedback
+      </h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        We actively ship improvements from user reports. If you submitted feedback and noticed an
+        update, your report likely helped drive that fix.
+      </p>
+
       <div className="mt-8 rounded-lg border border-[#d9d2c5] bg-[#fdfbf8] p-5">
-        <h3 className="text-lg font-bold tracking-[-0.02em]">Ready to Share Your Feedback?</h3>
+        <h3 className="text-lg font-bold tracking-[-0.02em]">Open Feedback Form</h3>
         <p className="mt-2 text-sm leading-7 text-[#6b6760]">
-          Click the button below to open our feedback form. We appreciate you taking the time to
-          help us build better tools for everyone.
+          We aim to respond to bug reports and support questions within 48 hours on working days.
+          For partnership or general inquiries, email contact@image-tools.tech.
         </p>
         <a
           href="https://forms.gle/TxrvRg69ZH1qeGMA9"

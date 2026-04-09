@@ -5,23 +5,24 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("privacy-policy");
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — How Image Tools Protects Your Data",
+  title: "Privacy Policy — Image Tools | How We Handle Your Data",
   description:
-    "Learn how Image Tools protects your data with browser-first processing, minimal analytics, no cookie tracking, and transparent privacy practices for free image utilities.",
+    "Image Tools processes files locally in your browser. We never upload, store, or share your images. Read our full privacy policy including analytics, cookies, and rights under Indian data protection law.",
   keywords: [
     "image tools privacy policy",
+    "how image tools handles data",
     "no upload image tool",
     "browser processing privacy",
-    "data privacy image converter",
-    "no data collection image tool",
+    "dpdp act privacy",
+    "image converter data policy"
   ],
   alternates: {
     canonical: "/privacy-policy",
   },
   openGraph: {
-    title: "Privacy Policy — How Image Tools Protects Your Data",
+    title: "Privacy Policy — Image Tools | How We Handle Your Data",
     description:
-      "Learn how Image Tools protects your data with browser-first processing, minimal analytics, no cookie tracking, and transparent privacy practices for free image utilities.",
+      "Image Tools processes files locally in your browser. We never upload, store, or share your images. Read our full privacy policy including analytics, cookies, and rights under Indian data protection law.",
     type: "website",
     locale: "en_IN",
     siteName: "Image Tools",
@@ -38,9 +39,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Privacy Policy — How Image Tools Protects Your Data",
+    title: "Privacy Policy — Image Tools | How We Handle Your Data",
     description:
-      "Learn how Image Tools protects your data with browser-first processing, minimal analytics, no cookie tracking, and transparent privacy practices for free image utilities.",
+      "Image Tools processes files locally in your browser. We never upload, store, or share your images. Read our full privacy policy including analytics, cookies, and rights under Indian data protection law.",
     images: [OG_IMAGE],
   },
 };
@@ -51,11 +52,11 @@ export default function PrivacyPolicyPage() {
       <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Privacy Policy</h1>
       <p className="mt-2 text-xs text-[#8b8175]">Last updated: April 6, 2026</p>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">The Short Version</h2>
       <p className="mt-4 text-sm leading-7 text-[#6b6760]">
-        At Image Tools, your privacy is fundamental to how we build and operate our services. We
-        have designed this platform from the ground up to be privacy-first: we do not collect,
-        store, or transmit your personal images. This policy explains exactly what data we handle
-        and how.
+        Your files never leave your device. Image Tools processes images and PDF workflows locally
+        in your browser. We do not upload or store your files. We collect anonymous usage analytics
+        to improve reliability. We do not sell data, show ads, or require personal information.
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
@@ -75,35 +76,39 @@ export default function PrivacyPolicyPage() {
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
-        What Data We Collect (and What We Don't)
+        What Data We Collect - and What We Do Not
       </h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We do not require you to create an account or provide any personal information to use our
-        tools. Here is an exact breakdown:
+        We do not require an account or personal details to use our tools.
       </p>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
         <li>
-          <strong>We do not collect:</strong> Your images, personal details, name, email address, or
-          IP address.
+          <strong>We do not collect:</strong> your images, documents, name, email address, or precise
+          personal identifiers.
         </li>
         <li>
-          <strong>We do not store:</strong> Any files you process. Nothing is retained on our
-          infrastructure after a session ends.
+          <strong>We do not store:</strong> any files you process through conversion, compression,
+          resize, or PDF tools.
         </li>
         <li>
-          <strong>We do collect:</strong> Anonymous, aggregated usage data — such as which tool
-          pages were visited, approximate session count, and general performance metrics (page load
-          speed, error rates). This data cannot identify you individually.
+          <strong>We do collect:</strong> anonymous aggregated usage metrics such as page visits,
+          session counts, and broad performance indicators.
+        </li>
+        <li>
+          <strong>We do not sell data:</strong> we do not run ad-based tracking or data monetization
+          pipelines.
         </li>
       </ul>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Analytics</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We use <strong>Google Analytics</strong> to gather the anonymous usage data mentioned above.
-        This helps us understand which tools are most useful, identify bugs, and improve
-        performance. Google Analytics collects anonymized data such as page views, session duration,
-        and general geographic region. We do not enable Google Ads or remarketing features through
-        this integration.
+        We use <strong>Google Analytics</strong> to understand feature usage, detect performance
+        regressions, and prioritize improvements. Analytics data includes page views, session
+        patterns, and general geographic region (country or city level).
+      </p>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        We do not enable Google Ads, remarketing, or interest-based advertising features. We do not
+        share analytics data for ad-targeting purposes.
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         You can opt out of Google Analytics tracking at any time using the{" "}
@@ -120,9 +125,8 @@ export default function PrivacyPolicyPage() {
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Cookies and Local Storage</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We do <strong>not</strong> use cookies for tracking, advertising, or user profiling
-        purposes. Google Analytics may set its own cookies for session identification — these are
-        governed by{" "}
+        We do not use cookies for advertising or user profiling. Google Analytics may set its own
+        cookies for anonymous session measurement, governed by{" "}
         <a
           href="https://policies.google.com/privacy"
           target="_blank"
@@ -135,8 +139,8 @@ export default function PrivacyPolicyPage() {
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Some tools may use browser <code>localStorage</code> or <code>sessionStorage</code> to
-        temporarily hold user preferences (such as last-selected output format). This data is
-        stored only on your device and is never transmitted to us.
+        temporarily hold local preferences such as the last selected output format. This data stays
+        on your device and can be cleared from browser site storage at any time.
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Third-Party Services</h2>
@@ -163,6 +167,20 @@ export default function PrivacyPolicyPage() {
         </li>
       </ul>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
+        Your Rights Under Indian Data Protection Law
+      </h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        Image Tools is operated from India and follows the principles of the Digital Personal Data
+        Protection Act, 2023 (DPDP Act), including purpose limitation, data minimization, and
+        transparency. Because we do not collect personal file content, most user processing occurs
+        entirely outside our server infrastructure.
+      </p>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
+        If you believe personal data was collected unintentionally or you have a privacy concern,
+        contact us at contact@image-tools.tech and we aim to respond within 72 hours.
+      </p>
+
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Children&apos;s Privacy</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Image Tools does not knowingly collect any personal information from children under 13. Our
@@ -171,10 +189,9 @@ export default function PrivacyPolicyPage() {
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Policy Updates</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        We may update this Privacy Policy from time to time to reflect changes in our practices or
-        for legal and regulatory reasons. When we do, the &quot;Last updated&quot; date at the top
-        of this page will change. Continued use of Image Tools after any update constitutes your
-        acceptance of the revised policy.
+        We may update this Privacy Policy to reflect product, legal, or regulatory changes. When we
+        do, the Last updated date at the top of this page changes. Continued use of Image Tools
+        after an update constitutes acceptance of the revised policy.
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Contact</h2>

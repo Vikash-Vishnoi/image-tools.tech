@@ -5,23 +5,23 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("disclaimer");
 
 export const metadata: Metadata = {
-  title: "Disclaimer — Image Tools Output Responsibility & Limits",
+  title: "Disclaimer — Image Tools | Tool Output and Liability Notice",
   description:
-    "Read the Image Tools disclaimer about output accuracy, platform acceptance, third-party services, and your responsibility to verify file requirements before submission.",
+    "Read the Image Tools disclaimer regarding output accuracy, portal acceptance, and limitation of liability for browser-based image conversion and compression tools.",
   keywords: [
     "image tools disclaimer",
-    "output accuracy disclaimer",
-    "no guarantee image converter",
-    "file upload disclaimer",
-    "browser tool limitations",
+    "tool output disclaimer",
+    "portal acceptance disclaimer",
+    "image conversion liability notice",
+    "browser tool limitations"
   ],
   alternates: {
     canonical: "/disclaimer",
   },
   openGraph: {
-    title: "Disclaimer — Image Tools Output Responsibility & Limits",
+    title: "Disclaimer — Image Tools | Tool Output and Liability Notice",
     description:
-      "Read the Image Tools disclaimer about output accuracy, platform acceptance, third-party services, and your responsibility to verify file requirements before submission.",
+      "Read the Image Tools disclaimer regarding output accuracy, portal acceptance, and limitation of liability for browser-based image conversion and compression tools.",
     type: "website",
     locale: "en_IN",
     siteName: "Image Tools",
@@ -38,9 +38,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Disclaimer — Image Tools Output Responsibility & Limits",
+    title: "Disclaimer — Image Tools | Tool Output and Liability Notice",
     description:
-      "Read the Image Tools disclaimer about output accuracy, platform acceptance, third-party services, and your responsibility to verify file requirements before submission.",
+      "Read the Image Tools disclaimer regarding output accuracy, portal acceptance, and limitation of liability for browser-based image conversion and compression tools.",
     images: [OG_IMAGE],
   },
 };
@@ -51,24 +51,32 @@ export default function DisclaimerPage() {
       <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Disclaimer</h1>
       <p className="mt-2 text-xs text-[#8b8175]">Last updated: April 6, 2026</p>
 
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Quick Summary</h2>
       <p className="mt-4 text-sm leading-7 text-[#6b6760]">
+        Image Tools provides free, browser-based image utilities. Files are processed locally on
+        your device and are never uploaded to our servers. However, we cannot guarantee that output
+        files will be accepted by any third-party portal or platform. You are responsible for
+        verifying dimensions, size, format, and DPI before submission.
+      </p>
+
+      <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">General Use</h2>
+      <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Image Tools provides a suite of free, browser-based utilities to convert, compress, resize,
-        and transform image files. These tools are offered for general informational and productivity
-        purposes only and come with no warranty, express or implied.
+        and transform image files for general productivity use. The service is provided without
+        warranty, express or implied.
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        By using our tools, you acknowledge and agree that you are solely responsible for reviewing
-        the output for quality, accuracy, and compliance with the requirements of any government
-        portal, job application, social media platform, or other third-party service.
+        By using these tools, you agree that you are solely responsible for reviewing output quality,
+        accuracy, and compliance for any destination system, including government portals, employer
+        upload forms, social platforms, and business workflows.
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">No Guarantee of Acceptance</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        While our tools are designed to meet common specifications for popular platforms and
-        government portals, we do not and cannot guarantee that output files will be accepted by any
-        external system. Upload rules, compression limits, dimension requirements, and validation
-        checks are subject to change at any time at the discretion of the third-party platform
-        — without notice to us or to you.
+        While our tools are designed around commonly published specifications, we do not and cannot
+        guarantee that output files will be accepted by any external system. Upload rules,
+        compression limits, dimension requirements, and validation behavior are controlled by
+        third-party platforms and may change at any time.
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Before submitting any file to a portal or application system, always verify the exact
@@ -77,7 +85,7 @@ export default function DisclaimerPage() {
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">
-        Content and Tool Accuracy
+        Tool and Content Accuracy
       </h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         The tools, presets, and guidance published on this website are provided for convenience and
@@ -88,7 +96,7 @@ export default function DisclaimerPage() {
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Image processing results may vary depending on your browser version, device capabilities,
-        source image quality, and network conditions. It is your responsibility to verify that any
+        source image quality, and available memory. It is your responsibility to verify that any
         output file meets all necessary specifications before use.
       </p>
 
