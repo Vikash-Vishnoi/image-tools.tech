@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+/* Syne (self-hosted) */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: optional;
+  src: url(/fonts/syne-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: optional;
+  src: url(/fonts/syne-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --cream: #f7f3ec;
   --ink: #1c1a14;
@@ -16,6 +35,7 @@
   --muted: #6b6760;
   --surface: #fffdf9;
   --font-jetbrains-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-syne: Syne;
 
   --background: var(--cream);
   --foreground: var(--ink);
@@ -225,78 +245,85 @@ body {
 @media (max-width: 767px) {
 }
 
+.deferred-content {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 320px;
+}
+
 .faq-section {
-  margin: 3rem 0 2rem;
-  width: 100%;
+  border: 1px solid var(--sand);
+  background: white;
+  border-radius: 24px;
+  padding: 24px;
+}
+
+@media (min-width: 640px) {
+  .faq-section {
+    padding: 28px;
+  }
 }
 
 .faq-section .faq-heading {
-  font-size: 20px;
+  font-size: 1.5rem;
+  line-height: 2rem;
   font-weight: 700;
-  color: var(--ink, #1c1a14);
-  margin-bottom: 1.25rem;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .faq-section .faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
 }
 
 .faq-section .faq-item {
-  border: 1px solid #d4cfc4;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #fff;
-  transition: border-color 0.15s;
-}
-
-.faq-section .faq-item[open] {
-  border-color: #e8672a;
+  border: 1px solid var(--sand);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px;
 }
 
 .faq-section .faq-question {
-  width: 100%;
+  cursor: pointer;
+  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #1c1a14;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  line-height: 1.5;
-  font-family: inherit;
-  list-style: none;
+  font-size: 0.95rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .faq-section .faq-question::-webkit-details-marker {
   display: none;
 }
 
-.faq-section .faq-question > span:first-child {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.faq-section .faq-question::marker {
+  content: "";
 }
 
-.faq-section .faq-question:hover {
-  background: #f7f3ec;
+.faq-section .faq-question:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+  border-radius: 12px;
 }
 
 .faq-section .faq-icon {
-  font-size: 18px;
-  font-weight: 300;
-  color: #e8672a;
-  flex-shrink: 0;
-  line-height: 1;
-  transition: transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--sand);
+  background: var(--ember-bg);
+  color: var(--ink);
+  font-weight: 900;
+  transition: transform 0.18s ease;
 }
 
 .faq-section .faq-item[open] .faq-icon {
@@ -304,37 +331,12 @@ body {
 }
 
 .faq-section .faq-answer {
-  padding: 0 18px 16px;
-  font-size: 14px;
-  color: #3d3a30;
-  line-height: 1.7;
-  border-top: 1px solid #ede8df;
-  padding-top: 12px;
-  margin-top: 0;
+  margin-top: 12px;
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+  color: var(--muted);
 }
 
 .faq-section .faq-answer p {
   margin: 0;
-}
-
-@media (min-width: 640px) {
-  .faq-section .faq-heading {
-    font-size: 22px;
-  }
-
-  .faq-section .faq-question {
-    padding: 14px 18px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .faq-section .faq-question > span:first-child {
-    overflow: visible;
-    text-overflow: unset;
-    white-space: normal;
-  }
-
-  .faq-section .faq-icon {
-    font-size: 20px;
-  }
 }

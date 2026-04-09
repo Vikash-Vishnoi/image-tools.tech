@@ -1,19 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Syne } from "next/font/google";
 import { DeferredAnalytics } from "../components/DeferredAnalytics";
 import { DeferredFooterStyles } from "@/components/DeferredFooterStyles";
 import SiteHeader from "@/components/SiteHeader";
 import { getOgSvgPath } from "@/lib/seo";
 import "./globals.css";
-
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  preload: true,
-  display: "optional",
-  fallback: ["Segoe UI", "Arial", "sans-serif"],
-});
 
 const SITE_TITLE = "Image Tools — Free Image Converter";
 const SITE_DESCRIPTION =
@@ -194,7 +185,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${syne.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="site-body min-h-full flex flex-col bg-background text-foreground">
         <script

@@ -800,17 +800,24 @@ export function ToolPageShell({
       {children}
       <div className={`mx-auto w-full max-w-6xl px-4 ${footerPaddingClassName} sm:px-6 lg:px-8`}>
         {continueToTools.length > 0 ? (
-          <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+          <section
+            className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
+            aria-labelledby="related-tools-heading"
+          >
             <div className="flex items-end justify-between gap-3">
-              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Continue to...</h2>
+              <h2
+                id="related-tools-heading"
+                className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]"
+              >
+                Related tools
+              </h2>
               <span className="text-xs text-[#6b6760] [font-family:var(--font-jetbrains-mono),monospace]">
-                {continueToTools.length} routes
+                {continueToTools.length} tools
               </span>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {continueToTools.map((nextTool) => {
-                const isHubRoute = nextTool.slug === hubTool.slug;
                 const Icon = getToolIcon(nextTool.slug);
 
                 return (
@@ -825,12 +832,7 @@ export function ToolPageShell({
                         <Icon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
-                        {isHubRoute ? (
-                          <span className="inline-flex rounded-full border border-[#edcfbe] bg-[#fff3ed] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a34a24]">
-                            Hub
-                          </span>
-                        ) : null}
-                        <span className={`block truncate text-sm font-bold leading-6 text-[#1c1a14] ${isHubRoute ? "mt-1" : ""}`}>
+                        <span className="block truncate text-sm font-bold leading-6 text-[#1c1a14]">
                           {nextTool.title.split("—")[0].trim()}
                         </span>
                       </span>

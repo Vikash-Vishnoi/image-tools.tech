@@ -460,6 +460,12 @@ export function CompressImageClient({
               </div>
             </div>
 
+            <div className="mt-5 flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-[#ede8df]" />
+              <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#6b6760]">OR</span>
+              <span className="h-px flex-1 bg-[#ede8df]" />
+            </div>
+
             <div className="mt-5 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
               <div className="text-sm font-medium">Quality</div>
               <div className="mt-2 text-sm text-[#6b6760]">{qualityPercent}%</div>
@@ -486,7 +492,7 @@ export function CompressImageClient({
             </div>
 
             <div className="mt-5 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
-              <div className="text-sm font-medium">Dimensions</div>
+              <div className="text-sm font-medium">Dimensions (Optional)</div>
               <div className="mt-1 text-xs text-[#6b6760]">
                 Choose a preset or select Custom.
               </div>
