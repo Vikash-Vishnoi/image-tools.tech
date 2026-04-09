@@ -2,6 +2,8 @@
 const isProd = process.env.NODE_ENV === 'production'
 
 const nextConfig = {
+  // Explicitly pin tracing root to the frontend app to avoid lockfile inference warnings on deploy.
+  outputFileTracingRoot: __dirname,
   images: { formats: ['image/avif', 'image/webp'] },
   compress: true,
   poweredByHeader: false,

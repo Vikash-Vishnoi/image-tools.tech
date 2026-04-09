@@ -40,4 +40,6 @@ Recommended setup:
 	- `NEXT_PUBLIC_GA_ID` (optional)
 	- `NEXT_PUBLIC_GOOGLE_VERIFICATION` (optional)
 	- `NEXT_PUBLIC_TWITTER_CREATOR` (optional)
+	- `NEXT_PUBLIC_SCHEMA_RATING_VALUE` (optional, use a real rating between 1 and 5)
+	- `NEXT_PUBLIC_SCHEMA_RATING_COUNT` (optional, use the real number of ratings)
 

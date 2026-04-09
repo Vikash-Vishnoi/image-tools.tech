@@ -1,4 +1,5 @@
 import { getToolFaqs, getToolFeatureList, getToolHowTo, type ToolDefinition } from "@/lib/seo";
+import { getConfiguredAggregateRating } from "@/lib/structuredData";
 
 export type ToolSchemaProps = {
   tool: ToolDefinition;
@@ -13,6 +14,7 @@ export function ToolSchema({ tool }: ToolSchemaProps) {
   const absoluteUrl = `${siteUrl.replace(/\/$/, "")}${tool.path}`;
   const howTo = getToolHowTo(tool);
   const featureList = getToolFeatureList(tool);
+  const aggregateRating = getConfiguredAggregateRating();
 
   const webAppJsonLd = {
     "@context": "https://schema.org",
@@ -30,6 +32,7 @@ export function ToolSchema({ tool }: ToolSchemaProps) {
     },
     featureList,
     isAccessibleForFree: true,
+    ...(aggregateRating ? { aggregateRating } : {}),
   };
 
   const faqs = getToolFaqs(tool);

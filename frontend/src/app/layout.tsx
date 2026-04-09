@@ -5,6 +5,7 @@ import { DeferredAnalytics } from "../components/DeferredAnalytics";
 import { DeferredFooterStyles } from "@/components/DeferredFooterStyles";
 import SiteHeader from "@/components/SiteHeader";
 import { getOgSvgPath } from "@/lib/seo";
+import { getConfiguredAggregateRating } from "@/lib/structuredData";
 import "./globals.css";
 
 const syne = Syne({
@@ -102,6 +103,7 @@ export default function RootLayout({
       ? TWITTER_CREATOR
       : undefined;
   const organizationSameAs = twitterProfile ? [twitterProfile] : [];
+  const aggregateRating = getConfiguredAggregateRating();
 
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -150,6 +152,7 @@ export default function RootLayout({
     ],
     inLanguage: ["en", "hi"],
     countryOfOrigin: "IN",
+    ...(aggregateRating ? { aggregateRating } : {}),
   };
 
   const siteNavigationJsonLd = {
