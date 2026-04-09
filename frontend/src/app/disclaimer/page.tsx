@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Read the Image Tools disclaimer about output accuracy, platform acceptance, third-party services, and your responsibility to verify file requirements before submission.",
     type: "website",
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     url: "/disclaimer",
     images: [

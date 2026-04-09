@@ -6,6 +6,8 @@ import {
   resizeTo200kbFAQs,
 } from "@/lib/faqData";
 
+const TWITTER_CREATOR = process.env.NEXT_PUBLIC_TWITTER_CREATOR ?? "@imagetoolstech";
+
 export type FaqItem = {
   question: string;
   answer: string;
@@ -2739,7 +2741,7 @@ export function generateToolMetadata(tool: ToolDefinition): Metadata {
       description,
       type: "website",
       url: canonicalPath,
-      locale: "en",
+      locale: "en_IN",
       siteName: "Image Tools",
       images: [
         {
@@ -2755,6 +2757,7 @@ export function generateToolMetadata(tool: ToolDefinition): Metadata {
       card: "summary_large_image",
       title,
       description,
+      creator: TWITTER_CREATOR,
       images: [ogImage],
     },
   };

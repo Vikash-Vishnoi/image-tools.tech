@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Share your feedback about Image Tools, report bugs, and suggest new converters or presets to help us improve speed, quality, and usability for everyone.",
     type: "website",
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     url: "/feedback",
     images: [

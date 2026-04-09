@@ -17,10 +17,18 @@ export type ToolPageComparisonTable = {
   rows: ToolPageComparisonRow[];
 };
 
+export type ToolPageLongFormSection = {
+  heading: string;
+  intro: string;
+  bullets: [string, ...string[]];
+  closing?: string;
+};
+
 export type ToolPageShellContentOverride = {
   commonUseCasesIntro?: string;
   privacyParagraphs?: [string, ...string[]];
   comparisonTable?: ToolPageComparisonTable;
+  longFormSection?: ToolPageLongFormSection;
   troubleshootingIntro?: string;
   troubleshootingBullets?: [string, ...string[]];
 };
@@ -59,6 +67,20 @@ export const TOOL_PAGE_SHELL_OVERRIDES: Record<string, ToolPageShellContentOverr
           right: "Legacy apps may not decode AVIF reliably",
         },
       ],
+    },
+    longFormSection: {
+      heading: "How to choose the right output format before conversion",
+      intro:
+        "Most upload failures happen before conversion quality becomes a problem. The bigger blocker is usually format mismatch, transparency loss, or an extension that your destination does not validate correctly.",
+      bullets: [
+        "Always read the destination rule first. If it explicitly asks for JPG or PNG, convert to that format instead of assuming WebP or AVIF will be accepted.",
+        "If your source includes logos, signatures, stickers, or UI overlays with transparent areas, avoid JPG output because transparency is flattened into a solid background.",
+        "For text-heavy images like invoices, scorecards, and scanned forms, compare one JPG and one PNG sample at 100 percent zoom before running a full batch.",
+        "When sharing files across mixed devices, keep two final variants: one compatibility-safe JPG and one optimized format such as WebP or AVIF for size savings.",
+        "In bulk conversion workflows, lock one output format and naming pattern for the whole batch so reviewers do not reject files due to mixed extensions.",
+      ],
+      closing:
+        "This pre-conversion format check usually saves more time than quality tweaking because it prevents avoidable retry loops on strict portals.",
     },
     troubleshootingIntro:
       "If conversion succeeds but the destination still rejects the file, use this format-specific escalation flow.",
@@ -103,6 +125,20 @@ export const TOOL_PAGE_SHELL_OVERRIDES: Record<string, ToolPageShellContentOverr
         },
       ],
     },
+    longFormSection: {
+      heading: "PDF page export checks that reduce rejection risk",
+      intro:
+        "PDF to image conversion is usually accepted when each page is clear, correctly oriented, and safely below upload limits. Rejections often come from exporting everything at once without checking per-page quality and size behavior.",
+      bullets: [
+        "Export only the pages you need first. Converting an entire document creates unnecessary files and increases the chance of uploading the wrong page.",
+        "Use PNG for pages with tiny text, stamps, or signatures, then switch to JPG only when you need lower size and readability still looks clean.",
+        "If a page is rejected for size, lower quality for that page only instead of degrading all pages in the document set.",
+        "Check rotation after export. A 90-degree mismatch can fail manual review even when format and file size are technically correct.",
+        "Name files in sequence like doc-page-01 and doc-page-02 so multi-slot uploads stay consistent and audit-friendly.",
+      ],
+      closing:
+        "Treat every page as a separate deliverable and your approval rate usually improves faster than with global quality changes.",
+    },
     troubleshootingIntro:
       "If exported pages still fail checks, isolate whether the blocker is clarity, format, or file size.",
     troubleshootingBullets: [
@@ -145,6 +181,20 @@ export const TOOL_PAGE_SHELL_OVERRIDES: Record<string, ToolPageShellContentOverr
           right: "Low-light details may soften slightly",
         },
       ],
+    },
+    longFormSection: {
+      heading: "Build a submission-ready PDF without last-minute edits",
+      intro:
+        "Image to PDF workflows fail mostly because of page order mistakes, inconsistent framing, and oversized output. A small preflight pass helps you avoid regenerating the same document multiple times.",
+      bullets: [
+        "Arrange files in final order before export. Government and HR systems often reject uploads when front and back pages are swapped.",
+        "Use one consistent page mode for the entire document to avoid visual jumps between pages during manual verification.",
+        "Check that critical fields such as names, document numbers, and signatures are readable at normal zoom before downloading.",
+        "If size is high, remove duplicate captures first, then lower image quality in small steps instead of one aggressive drop.",
+        "Keep one master PDF and one compressed fallback copy so you can respond quickly when a portal has variable size enforcement.",
+      ],
+      closing:
+        "A clean image-to-PDF pipeline is less about conversion speed and more about predictable page quality, sequence, and submission safety.",
     },
     troubleshootingIntro:
       "If the generated PDF is rejected, debug in this order: size, framing, then page sequence.",
@@ -189,6 +239,20 @@ export const TOOL_PAGE_SHELL_OVERRIDES: Record<string, ToolPageShellContentOverr
         },
       ],
     },
+    longFormSection: {
+      heading: "Resize strategy for strict dimension-based approvals",
+      intro:
+        "Passing dimension checks is not only about entering width and height once. Portals also evaluate crop quality, aspect ratio accuracy, and final readability after resize.",
+      bullets: [
+        "When destination rules provide exact pixels, use those values directly instead of converting from mm or cm to avoid hidden rounding differences.",
+        "Run presets as a starting point, then fine-tune custom dimensions if your portal validates with strict per-pixel tolerance.",
+        "Preview face framing, signature strokes, and text edges after resize because stretched or over-cropped outputs are common rejection triggers.",
+        "If your file passes dimension checks but still fails, verify post-resize file size because many systems combine both validations.",
+        "Store approved resize variants by use case, for example passport, Aadhaar, and social, so repeat uploads do not require fresh trial-and-error.",
+      ],
+      closing:
+        "Reliable resizing comes from a repeatable process: exact dimensions first, visual review second, and final size confirmation last.",
+    },
     troubleshootingIntro:
       "If resized files are still rejected, verify unit conversion and crop boundaries before another export.",
     troubleshootingBullets: [
@@ -231,6 +295,20 @@ export const TOOL_PAGE_SHELL_OVERRIDES: Record<string, ToolPageShellContentOverr
           right: "Use small quality steps to avoid gradient banding",
         },
       ],
+    },
+    longFormSection: {
+      heading: "Compression workflow for strict portal size limits",
+      intro:
+        "Compression succeeds faster when you treat size reduction as a controlled workflow instead of repeatedly lowering quality at random. The goal is passing size rules while preserving enough clarity for manual review.",
+      bullets: [
+        "Start with target-size mode when a portal has a hard cap such as 100KB or 200KB, because this gives predictable iteration steps.",
+        "Reduce in small increments and inspect the result each time; big quality jumps often destroy text edges and face detail before size goals are reached.",
+        "If compression alone cannot hit the limit, slightly reduce dimensions from the original source and then recompress instead of reusing an already degraded output.",
+        "Confirm the accepted extension list after compression, since some portals allow JPG and PNG but reject WebP or AVIF even at valid file sizes.",
+        "Keep one approved file named with format and size, for example final-jpg-184kb, so urgent reuploads are instant and error-free.",
+      ],
+      closing:
+        "This step-by-step compression flow improves approval rates and avoids the quality collapse that usually comes from repeated blind retries.",
     },
     troubleshootingIntro:
       "If compressed output still fails, tune by target size and format acceptance instead of random retries.",

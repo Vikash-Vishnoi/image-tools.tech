@@ -21,7 +21,10 @@ import {
   getToolWidgetGroup,
   type ToolDefinition,
 } from "@/lib/seo";
-import { TOOL_PAGE_SHELL_OVERRIDES } from "@/lib/toolPageShellContent";
+import {
+  TOOL_PAGE_SHELL_OVERRIDES,
+  type ToolPageLongFormSection,
+} from "@/lib/toolPageShellContent";
 
 export type ToolPageShellProps = {
   tool: ToolDefinition;
@@ -588,6 +591,144 @@ function getDefaultTroubleshootingContent(tool: ToolDefinition): Troubleshooting
   };
 }
 
+function getDefaultLongFormSection(tool: ToolDefinition): ToolPageLongFormSection {
+  const slug = tool.slug;
+  const routeTitle = getPrimaryRouteTitle(tool);
+  const routeTitleLower = routeTitle.toLowerCase();
+
+  const conversionMatch = slug.match(/^([a-z0-9]+)-to-(jpg|png|webp|avif)$/);
+  if (conversionMatch) {
+    const sourceLabel = getFormatLabel(conversionMatch[1]);
+    const targetLabel = getFormatLabel(conversionMatch[2]);
+
+    return {
+      heading: `${routeTitle} approval guide`,
+      intro:
+        `Reliable ${routeTitleLower} output depends on three checks: format acceptance, visual integrity, and safe size margin. Running these checks before upload usually avoids repeated rejection loops.`,
+      bullets: [
+        `Verify that the destination explicitly accepts ${targetLabel} extension and MIME type before converting your full batch.`,
+        `Convert from original ${sourceLabel} files each time so previously compressed artifacts are not carried into the new output.`,
+        targetLabel === "JPG"
+          ? `If the source ${sourceLabel} has transparency, compare JPG and PNG outputs because flattened backgrounds can break logo and signature use cases.`
+          : `Review text edges and overlays after ${sourceLabel} to ${targetLabel} conversion at 100 percent zoom before final download.`,
+        `Keep one high-quality ${targetLabel} export for archive use and one optimized version for strict upload limits.`,
+        `Use clear naming such as destination-format-version so reviewers always upload the right converted file first.`,
+      ],
+      closing:
+        `This ${routeTitleLower} checklist reduces avoidable retries and keeps quality decisions predictable under deadline pressure.`,
+    };
+  }
+
+  if (slug === "image-converter") {
+    return {
+      heading: "Image converter workflow guide",
+      intro:
+        "Universal conversion works best when you decide target format by destination rules first, then optimize size and visual quality as a second step.",
+      bullets: [
+        "Group files by final destination so each batch uses one output format rather than mixing JPG, PNG, and WebP unnecessarily.",
+        "For text-heavy graphics or signatures, validate PNG or high-quality WebP before committing to JPG output.",
+        "When compatibility is uncertain, generate a fallback JPG copy along with your optimized format variant.",
+        "Check both extension and metadata in strict portal workflows where renamed files can still be rejected.",
+        "Keep a reusable naming convention for converted files to prevent stale uploads during revision cycles.",
+      ],
+      closing:
+        "A format-first strategy keeps conversion decisions consistent and reduces last-mile submission failures.",
+    };
+  }
+
+  if (slug === "image-to-pdf" || slug.endsWith("-to-pdf")) {
+    const sourceToken = slug === "image-to-pdf" ? "image" : slug.replace("-to-pdf", "");
+    const sourceLabel = getFormatLabel(sourceToken);
+
+    return {
+      heading: `${routeTitle} submission guide`,
+      intro:
+        `Strong ${routeTitleLower} output is mostly about page order, readability, and controlled file size. A short preflight review prevents most PDF rejection cycles.`,
+      bullets: [
+        `Arrange ${sourceLabel} inputs in final document order before generation so front/back and annex pages do not get swapped.`,
+        "Use one page mode consistently across the file to avoid mixed framing that looks unprofessional in manual review.",
+        "Inspect text fields, signatures, and seals at normal zoom before download instead of relying only on thumbnails.",
+        "If file size is high, remove duplicate pages first and then reduce quality in small steps.",
+        "Keep one approved PDF copy and one lightweight fallback copy for portals with variable size behavior.",
+      ],
+      closing:
+        `Treat ${routeTitleLower} as a document assembly workflow, not only a conversion step, and approval rates improve quickly.`,
+    };
+  }
+
+  if (slug === "pdf-to-image" || slug.startsWith("pdf-to-")) {
+    const targetToken = slug === "pdf-to-image" ? "image" : slug.replace("pdf-to-", "");
+    const targetLabel = getFormatLabel(targetToken);
+
+    return {
+      heading: `${routeTitle} extraction guide`,
+      intro:
+        `Most ${routeTitleLower} issues are caused by exporting unnecessary pages, using the wrong output quality, or missing per-page upload constraints.`,
+      bullets: [
+        `Extract only required pages first so ${targetLabel} outputs stay lightweight and easier to map to upload slots.`,
+        "Raise quality for text-heavy pages before changing format, because clarity failures often appear before size failures.",
+        `Validate that ${targetLabel} is accepted by the destination to avoid perfect exports that fail extension checks.`,
+        "Name outputs with page numbers to keep sequence intact during multi-file submissions.",
+        "Store one reviewed export set as a backup to avoid reconverting the same PDF repeatedly.",
+      ],
+      closing:
+        `A page-by-page approach keeps ${routeTitleLower} results more predictable than bulk export with generic defaults.`,
+    };
+  }
+
+  if (slug.startsWith("compress-")) {
+    const formatToken = slug.replace("compress-", "");
+    const formatLabel = formatToken === "image" ? "mixed image" : getFormatLabel(formatToken);
+
+    return {
+      heading: `${routeTitle} quality-size guide`,
+      intro:
+        `Successful ${routeTitleLower} output comes from controlled iteration, not extreme one-step reduction. Preserve readability while moving steadily below hard size caps.`,
+      bullets: [
+        `Start from original ${formatLabel} files and avoid recompressing previously compressed outputs.`,
+        "Use target-size mode for strict limits, then move in small increments to identify the practical threshold.",
+        "Check readability at 100 percent zoom after each pass, especially for faces, signatures, and document text.",
+        "If compression alone fails, combine slight dimension reduction with a fresh compression pass.",
+        "Save passing files with format and size in the filename for instant reuse in future submissions.",
+      ],
+      closing:
+        `This method keeps ${routeTitleLower} outputs compliant without collapsing useful detail.`,
+    };
+  }
+
+  if (slug.startsWith("resize-")) {
+    return {
+      heading: `${routeTitle} dimension accuracy guide`,
+      intro:
+        `Consistent ${routeTitleLower} approval requires exact dimensions, clean crop framing, and a final size check before upload.`,
+      bullets: [
+        "Enter the destination width and height exactly as published and avoid silent rounding between units.",
+        "Use presets as a baseline, then fine-tune custom values when portal validation is strict.",
+        "Review crop output for clipped text, signatures, or face boundaries before exporting the final file.",
+        "When using mm or cm instructions, confirm pixel equivalents with the intended DPI assumption.",
+        "Perform one final KB check after resizing because many systems validate size and dimensions together.",
+      ],
+      closing:
+        `A repeatable ${routeTitleLower} checklist reduces rejection cycles more effectively than trial-and-error resizing.`,
+    };
+  }
+
+  return {
+    heading: `${routeTitle} execution guide`,
+    intro:
+      `Use a structured ${routeTitleLower} workflow: confirm destination requirements, export from original sources, and validate quality before upload.`,
+    bullets: [
+      "Capture current destination rules for format, dimensions, and size before you begin processing.",
+      "Apply one major change at a time so the cause of success or failure remains clear.",
+      "Validate visual quality at full zoom instead of relying on thumbnail previews.",
+      "Keep one approved output and one fallback variant to handle validator inconsistencies.",
+      "Archive your accepted settings so repeat tasks can be completed quickly with fewer retries.",
+    ],
+    closing:
+      `This process keeps ${routeTitleLower} outputs consistent, review-ready, and faster to re-submit when required.`,
+  };
+}
+
 function getToolIcon(slug: string): LucideIcon {
   if (slug === "image-converter") return RefreshCw;
   if (slug.includes("-to-pdf") || slug === "image-to-pdf") return FileText;
@@ -632,6 +773,7 @@ export function ToolPageShell({
   const defaultPrivacyParagraphs = getDefaultPrivacyParagraphs(tool);
   const defaultComparison = getDefaultComparisonContent(tool);
   const defaultTroubleshooting = getDefaultTroubleshootingContent(tool);
+  const defaultLongFormSection = getDefaultLongFormSection(tool);
   const commonUseCasesIntro =
     contentOverride?.commonUseCasesIntro ??
     defaultCommonUseCasesIntro;
@@ -650,6 +792,7 @@ export function ToolPageShell({
     defaultComparison.intro;
   const comparisonHeaders = contentOverride?.comparisonTable?.headers ?? defaultComparison.headers;
   const comparisonRows = contentOverride?.comparisonTable?.rows ?? defaultComparison.rows;
+  const longFormSection = contentOverride?.longFormSection ?? defaultLongFormSection;
 
   return (
     <>
@@ -783,6 +926,21 @@ export function ToolPageShell({
             </table>
           </div>
         </section>
+
+        {longFormSection ? (
+          <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+            <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{longFormSection.heading}</h2>
+            <p className="mt-3 text-sm leading-7 text-[#6b6760]">{longFormSection.intro}</p>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
+              {longFormSection.bullets.map((bullet, index) => (
+                <li key={`${tool.slug}-longform-${index}`}>{bullet}</li>
+              ))}
+            </ul>
+            {longFormSection.closing ? (
+              <p className="mt-3 text-sm leading-7 text-[#6b6760]">{longFormSection.closing}</p>
+            ) : null}
+          </section>
+        ) : null}
 
         <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Still getting upload errors?</h2>

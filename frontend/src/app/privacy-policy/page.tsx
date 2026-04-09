@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Learn how Image Tools protects your data with browser-first processing, minimal analytics, no cookie tracking, and transparent privacy practices for free image utilities.",
     type: "website",
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     url: "/privacy-policy",
     images: [

@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: NORMALIZED_SITE_URL,
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     images: [
       {

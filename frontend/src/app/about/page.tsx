@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Learn what Image Tools does, why we built privacy-first browser utilities, and how people use our free image converters for daily upload and sharing tasks.",
     type: "website",
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     url: "/about",
     images: [

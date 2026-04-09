@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Read the terms for using Image Tools, including acceptable use, output responsibility, service limitations, intellectual property, and governing law for our free browser-based image utilities.",
     type: "website",
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     url: "/terms",
     images: [

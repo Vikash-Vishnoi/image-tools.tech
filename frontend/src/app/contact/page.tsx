@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Get in touch with the Image Tools team for support, partnership inquiries, or other questions. We are here to help you with our free image utilities.",
     type: "website",
-    locale: "en",
+    locale: "en_IN",
     siteName: "Image Tools",
     url: "/contact",
     images: [
