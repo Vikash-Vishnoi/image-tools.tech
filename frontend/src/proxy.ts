@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const FALLBACK_CANONICAL_HOST = "image-tools.tech";
-const RENDER_HOST_SUFFIX = ".onrender.com";
 
 function getCanonicalHost(): string {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -32,15 +31,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (!requestHost.endsWith(RENDER_HOST_SUFFIX)) {
-    return NextResponse.next();
-  }
-
   const canonicalHost = getCanonicalHost();
+
+  // Already on canonical host — continue normally
   if (requestHost === canonicalHost) {
     return NextResponse.next();
   }
 
+  // Redirect any non-canonical host (Vercel .vercel.app, Render .onrender.com, etc.)
   const redirectUrl = request.nextUrl.clone();
   redirectUrl.protocol = "https:";
   redirectUrl.host = canonicalHost;
@@ -49,5 +47,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|fonts/|og/|deferred-footer.css).*)"],
 };
