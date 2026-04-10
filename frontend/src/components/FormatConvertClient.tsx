@@ -375,7 +375,7 @@ export function FormatConvertClient({
                     return (
                       <li
                         key={`${out.filename}-${out.blob.size}-${index}`}
-                        className="flex items-center justify-between gap-3 px-4 py-3"
+                        className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0">
                           <div className="truncate text-sm font-semibold">{out.filename}</div>
@@ -393,7 +393,7 @@ export function FormatConvertClient({
                             ) : null}
                           </div>
                         </div>
-                        <div className="shrink-0 flex items-center gap-2">
+                        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
                           <button
                             type="button"
                             className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cfc4] bg-white px-3 py-1.5 text-xs font-medium transition hover:bg-[#f7f3ec]"

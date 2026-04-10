@@ -15,11 +15,19 @@ const HEADER_DROPDOWNS: HeaderDropdown[] = [
   {
     key: "convert",
     label: "Convert",
-    isActive: (pathname) =>
-      pathname.startsWith("/image-converter") ||
-      pathname.includes("-to-") ||
-      pathname.startsWith("/heic") ||
-      pathname.startsWith("/heif"),
+    isActive: (pathname) => {
+      if (pathname.startsWith("/resize")) return false;
+      if (pathname.includes("pdf")) return false;
+      if (pathname.startsWith("/blog")) return false;
+      if (pathname.startsWith("/og")) return false;
+
+      return (
+        pathname.startsWith("/image-converter") ||
+        pathname.startsWith("/heic") ||
+        pathname.startsWith("/heif") ||
+        (pathname.includes("-to-") && pathname.split("/").length === 2)
+      );
+    },
     links: [
       { label: "Image Converter", href: "/image-converter" },
       { label: "PNG to JPG", href: "/png-to-jpg" },
@@ -104,7 +112,10 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [isMobilePdfOpen, setIsMobilePdfOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mobileMenuPanelRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -118,15 +129,41 @@ export default function SiteHeader() {
   useEffect(() => {
     if (!openDropdown) return;
 
-    const onPointerDown = (event: MouseEvent) => {
+    const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (navRef.current?.contains(target)) return;
       setOpenDropdown(null);
     };
 
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [openDropdown]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (mobileMenuButtonRef.current?.contains(target)) return;
+      if (mobileMenuPanelRef.current?.contains(target)) return;
+      setIsMobileMenuOpen(false);
+      setIsMobilePdfOpen(false);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        setIsMobilePdfOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   const isDesktopViewport = () =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
@@ -156,6 +193,7 @@ export default function SiteHeader() {
           prefetch={false}
           onClick={() => {
             setIsMobileMenuOpen(false);
+            setIsMobilePdfOpen(false);
             setOpenDropdown(null);
           }}
         >
@@ -170,6 +208,7 @@ export default function SiteHeader() {
             prefetch={false}
             onClick={() => {
               setIsMobileMenuOpen(false);
+              setIsMobilePdfOpen(false);
               setOpenDropdown(null);
             }}
             className={`site-nav-link ${pathname === "/" ? "active" : ""}`}
@@ -230,6 +269,7 @@ export default function SiteHeader() {
             prefetch={false}
             onClick={() => {
               setIsMobileMenuOpen(false);
+              setIsMobilePdfOpen(false);
               setOpenDropdown(null);
             }}
             className={`site-nav-link ${pathname === "/blog" || pathname.startsWith("/blog/") ? "active" : ""}`}
@@ -243,6 +283,7 @@ export default function SiteHeader() {
             prefetch={false}
             onClick={() => {
               setIsMobileMenuOpen(false);
+              setIsMobilePdfOpen(false);
               setOpenDropdown(null);
             }}
             className={`site-nav-link ${pathname === "/about" ? "active" : ""}`}
@@ -258,6 +299,7 @@ export default function SiteHeader() {
           prefetch={false}
           onClick={() => {
             setIsMobileMenuOpen(false);
+            setIsMobilePdfOpen(false);
             setOpenDropdown(null);
           }}
         >
@@ -268,7 +310,12 @@ export default function SiteHeader() {
           <button
             type="button"
             className="site-mobile-menu-btn"
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            ref={mobileMenuButtonRef}
+            onClick={() => {
+              setIsMobileMenuOpen((prev) => !prev);
+              setIsMobilePdfOpen(false);
+              setOpenDropdown(null);
+            }}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-main-nav"
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -283,43 +330,99 @@ export default function SiteHeader() {
         className={`site-mobile-menu ${isMobileMenuOpen ? "open" : ""}`}
       >
         {isMobileMenuOpen ? (
-          <div className="site-mobile-menu-inner mx-auto w-full max-w-7xl px-3 sm:px-5">
+          <div
+            ref={mobileMenuPanelRef}
+            className="site-mobile-menu-inner mx-auto w-full max-w-7xl px-3 sm:px-5"
+          >
             <Link
               href="/"
               prefetch={false}
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsMobilePdfOpen(false);
+              }}
               className={`site-mobile-link ${pathname === "/" ? "active" : ""}`}
               aria-current={pathname === "/" ? "page" : undefined}
             >
               Home
             </Link>
 
-            {HEADER_DROPDOWNS.map((group) => (
-              <div key={group.key} className="mt-2">
-                <div className="px-1 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#6b6760]">
-                  {group.label}
-                </div>
-                <div className="space-y-1">
-                  {group.links.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      prefetch={false}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={`site-mobile-link ${pathname === link.href ? "active" : ""}`}
-                      aria-current={pathname === link.href ? "page" : undefined}
+            {HEADER_DROPDOWNS.map((group) => {
+              if (group.key === "pdf") {
+                return (
+                  <div key={group.key} className="mt-2">
+                    <button
+                      type="button"
+                      className={
+                        `site-mobile-link flex w-full items-center justify-between gap-3 ${
+                          group.isActive(pathname) ? "active" : ""
+                        }`
+                      }
+                      aria-expanded={isMobilePdfOpen}
+                      aria-controls="mobile-group-pdf"
+                      onClick={() => setIsMobilePdfOpen((prev) => !prev)}
                     >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
+                      <span className="font-bold">{group.label}</span>
+                      <ChevronDownIcon
+                        className={
+                          "h-4 w-4 shrink-0 " +
+                          (isMobilePdfOpen ? "rotate-180" : "rotate-0")
+                        }
+                      />
+                    </button>
+
+                    <div
+                      id="mobile-group-pdf"
+                      className={
+                        "mt-2 space-y-1 pl-2 " + (isMobilePdfOpen ? "block" : "hidden")
+                      }
+                    >
+                      {group.links.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          prefetch={false}
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            setIsMobilePdfOpen(false);
+                          }}
+                          className={`site-mobile-link ${pathname === link.href ? "active" : ""}`}
+                          aria-current={pathname === link.href ? "page" : undefined}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              const primaryLink = group.links[0];
+              if (!primaryLink) return null;
+              return (
+                <Link
+                  key={group.key}
+                  href={primaryLink.href}
+                  prefetch={false}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setIsMobilePdfOpen(false);
+                  }}
+                  className={`site-mobile-link ${group.isActive(pathname) ? "active" : ""}`}
+                  aria-current={pathname === primaryLink.href ? "page" : undefined}
+                >
+                  {group.label}
+                </Link>
+              );
+            })}
 
             <Link
               href="/blog"
               prefetch={false}
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsMobilePdfOpen(false);
+              }}
               className={`site-mobile-link ${pathname === "/blog" || pathname.startsWith("/blog/") ? "active" : ""}`}
               aria-current={pathname === "/blog" || pathname.startsWith("/blog/") ? "page" : undefined}
             >
@@ -329,7 +432,10 @@ export default function SiteHeader() {
             <Link
               href="/about"
               prefetch={false}
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsMobilePdfOpen(false);
+              }}
               className={`site-mobile-link ${pathname === "/about" ? "active" : ""}`}
               aria-current={pathname === "/about" ? "page" : undefined}
             >
@@ -340,7 +446,10 @@ export default function SiteHeader() {
               href="/#all-tools"
               className="site-mobile-link site-mobile-link-cta"
               prefetch={false}
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsMobilePdfOpen(false);
+              }}
             >
               All tools
             </Link>

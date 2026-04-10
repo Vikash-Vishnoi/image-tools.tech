@@ -280,7 +280,7 @@ export function ImageToPdfClient({
             <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-[#fffdf9]">
               {previews.map(({ file, url }, index) => (
                 <li key={`${file.name}-${file.size}-${index}`} className="px-4 py-3">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0 flex items-center gap-3">
                       <button
                         type="button"
@@ -307,7 +307,7 @@ export function ImageToPdfClient({
                         </div>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end">
                       <button
                         type="button"
                         disabled={index === 0}
@@ -415,12 +415,12 @@ export function ImageToPdfClient({
               <div className="mt-6">
                 <div className="text-sm font-bold">Downloads</div>
                 <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-[#fffdf9]">
-                  <li className="flex items-center justify-between gap-3 px-4 py-3">
+                  <li className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">{conversion.outputs[0].filename}</div>
                       <div className="text-xs text-[#6b6760]">PDF · {formatFileSize(conversion.outputs[0].blob.size)}</div>
                     </div>
-                    <div className="shrink-0 flex items-center gap-2">
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
                       <button
                         type="button"
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cfc4] bg-white px-3 py-1.5 text-xs font-medium transition hover:bg-[#f7f3ec]"

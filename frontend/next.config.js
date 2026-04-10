@@ -21,6 +21,7 @@ const nextConfig = {
         const filePath = typeof plugin.filePath === 'string' ? plugin.filePath : ''
         return !filePath.includes('polyfill-nomodule')
       })
+
     }
 
     return config

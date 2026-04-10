@@ -536,7 +536,7 @@ export function CompressImageClient({
                     Lock aspect ratio
                   </label>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block">
                     <div className="text-xs text-[#6b6760]">Width</div>
                     <input
@@ -621,7 +621,7 @@ export function CompressImageClient({
                     />
                   </label>
 
-                  <div className="col-span-2 mt-1 text-xs text-[#6b6760]">
+                  <div className="mt-1 text-xs text-[#6b6760] sm:col-span-2">
                     Starts from original image size. Compression preserves aspect ratio.
                   </div>
                   </div>
@@ -740,12 +740,15 @@ export function CompressImageClient({
 
                     <ul className="divide-y divide-[#d4cfc4] overflow-hidden rounded-xl border border-[#d4cfc4] bg-white">
                       {conversion.outputs.map((out, index) => (
-                        <li key={`${out.filename}-${out.blob.size}-${index}`} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                        <li
+                          key={`${out.filename}-${out.blob.size}-${index}`}
+                          className="flex flex-col items-start gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                        >
                           <div className="min-w-0">
                             <div className="truncate text-sm font-semibold">{out.filename}</div>
                             <div className="text-xs text-[#6b6760]">{formatFileSize(out.blob.size)}</div>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
                             <button
                               type="button"
                               className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cfc4] bg-white px-3 py-1.5 text-xs font-medium transition hover:bg-[#f7f3ec]"

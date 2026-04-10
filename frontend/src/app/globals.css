@@ -183,7 +183,10 @@ body {
 }
 
 .site-mobile-menu.open {
-  max-height: 360px;
+  max-height: calc(100vh - 62px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   border-top-color: var(--sand);
 }
 

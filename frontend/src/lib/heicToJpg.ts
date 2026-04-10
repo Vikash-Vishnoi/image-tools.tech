@@ -181,8 +181,11 @@ async function encodeAvifFromBlob(args: {
   if (!ctx) throw new Error("Canvas is not supported in this browser");
 
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const { encode } = await import("@jsquash/avif");
-  const buffer = await encode(imageData, { quality: Math.round(clamp(quality, 0, 1) * 100) });
+  const { encodeAvifSingleThread } = await import("@/lib/avifEncodeSingleThread");
+  const buffer = await encodeAvifSingleThread({
+    imageData,
+    quality: Math.round(clamp(quality, 0, 1) * 100),
+  });
 
   if (decoded instanceof ImageBitmap) decoded.close();
   return new Blob([buffer], { type: "image/avif" });

@@ -185,7 +185,7 @@ async function decodeToCanvas(args: {
       return await blobToCanvas({ blob: pngBlob, fillWhite, signal });
     }
 
-    const { decode } = await import("@jsquash/avif");
+    const { default: decode } = await import("@jsquash/avif/decode");
     const imageData = await decode(await file.arrayBuffer());
     if (!imageData) {
       throw new Error("Failed to decode AVIF image");
@@ -251,14 +251,17 @@ export async function convertImageFiles(args: {
       let blob: Blob;
 
       if (to === "avif") {
-        const { encode } = await import("@jsquash/avif");
+        const { encodeAvifSingleThread } = await import("@/lib/avifEncodeSingleThread");
 
         const canvas = await decodeToCanvas({ file, fillWhite: false, signal });
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Canvas not supported");
 
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const buffer = await encode(imageData, { quality: clamp(qualityPercent, 0, 100) });
+        const buffer = await encodeAvifSingleThread({
+          imageData,
+          quality: clamp(qualityPercent, 0, 100),
+        });
         blob = new Blob([buffer], { type: outMime });
       } else {
         const quality = clamp(qualityPercent / 100, 0.5, 1);

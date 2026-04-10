@@ -271,7 +271,7 @@ export function PdfToImageClient({
 
             {conversion.outputs.length > 0 ? (
               <div ref={downloadsRef} className="mt-6">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-sm font-bold">
                     Downloads ({conversion.outputs.length} files · {formatFileSize(totalOutputBytes)})
                   </div>
@@ -294,7 +294,7 @@ export function PdfToImageClient({
                   {conversion.outputs.map((out, index) => (
                     <li
                       key={`${out.filename}-${out.blob.size}-${index}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3"
+                      className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">{out.filename}</div>
