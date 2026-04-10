@@ -33,7 +33,6 @@ module.exports = {
   generateRobotsTxt: true,
   robotsTxtOptions: {
     policies: [{ userAgent: '*', allow: '/' }],
-    additionalSitemaps: [`${SITE_URL}/sitemap.xml`],
   },
   changefreq: 'monthly',
   priority: 0.8,
