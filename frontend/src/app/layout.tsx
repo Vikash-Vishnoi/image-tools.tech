@@ -13,6 +13,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://image-tools.tech";
 const NORMALIZED_SITE_URL = SITE_URL.replace(/\/$/, "");
 const TWITTER_CREATOR = process.env.NEXT_PUBLIC_TWITTER_CREATOR ?? "@imagetoolstech";
 const HOME_OG_IMAGE = getOgSvgPath("home");
+const GRAIN_OVERLAY_STYLE = {
+  backgroundImage:
+    `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E")`,
+} as const;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -187,6 +191,15 @@ export default function RootLayout({
       suppressHydrationWarning
       className="h-full antialiased"
     >
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/syne-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="site-body min-h-full flex flex-col bg-background text-foreground">
         <script
           id="schema-website"
@@ -209,7 +222,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }}
         />
 
-        <div aria-hidden className="grain-overlay" />
+        <div aria-hidden className="grain-overlay" style={GRAIN_OVERLAY_STYLE} />
 
         <SiteHeader />
 

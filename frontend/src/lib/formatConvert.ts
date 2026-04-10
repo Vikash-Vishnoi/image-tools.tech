@@ -14,21 +14,6 @@ function stripExtension(fileName: string): string {
   return fileName.slice(0, lastDot);
 }
 
-export function formatLabel(format: RasterFormat): string {
-  switch (format) {
-    case "jpg":
-      return "JPG";
-    case "png":
-      return "PNG";
-    case "webp":
-      return "WebP";
-    case "avif":
-      return "AVIF";
-    default:
-      return format;
-  }
-}
-
 export function formatMimeType(format: RasterFormat): string {
   switch (format) {
     case "jpg":
@@ -39,19 +24,6 @@ export function formatMimeType(format: RasterFormat): string {
       return "image/webp";
     case "avif":
       return "image/avif";
-  }
-}
-
-export function formatExtensions(format: RasterFormat): string[] {
-  switch (format) {
-    case "jpg":
-      return [".jpg", ".jpeg", "image/jpeg"];
-    case "png":
-      return [".png", "image/png"];
-    case "webp":
-      return [".webp", "image/webp"];
-    case "avif":
-      return [".avif", "image/avif"];
   }
 }
 

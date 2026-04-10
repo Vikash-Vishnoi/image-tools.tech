@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
-import { FormatConvertClient } from "@/components/FormatConvertClient";
+import { DeferredFormatConvertClient } from "@/components/DeferredFormatConvertClient";
 import { ToolPageShell } from "@/components/ToolPageShell";
 import { getH1FromMetadataTitle } from "@/lib/metadataTitle";
 import { generateToolMetadata, getTool } from "@/lib/seo";
@@ -23,7 +23,7 @@ export function createFormatToolPage(slug: FormatToolPageSlug): {
   function Page() {
     return (
       <ToolPageShell tool={tool} showFaq>
-        <FormatConvertClient
+        <DeferredFormatConvertClient
           from={config.from}
           to={config.to}
           title={alignedTitle}
