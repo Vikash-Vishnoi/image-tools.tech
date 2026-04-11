@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { DeferredAnalytics } from "../components/DeferredAnalytics";
 import { DeferredFooterStyles } from "@/components/DeferredFooterStyles";
 import SiteHeader from "@/components/SiteHeader";
@@ -303,6 +304,7 @@ export default function RootLayout({
         {hasValidGaId ? (
           <DeferredAnalytics gaId={gaId} />
         ) : null}
+        <SpeedInsights />
       </body>
     </html>
   );
