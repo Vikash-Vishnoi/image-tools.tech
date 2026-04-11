@@ -1,17 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const FALLBACK_CANONICAL_HOST = "image-tools.tech";
-
-function getCanonicalHost(): string {
+function getCanonicalHost(): string | null {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) {
-    return FALLBACK_CANONICAL_HOST;
+    return null;
   }
 
   try {
     return new URL(siteUrl).host.toLowerCase();
   } catch {
-    return FALLBACK_CANONICAL_HOST;
+    return null;
   }
 }
 
@@ -32,6 +30,11 @@ export function proxy(request: NextRequest) {
   }
 
   const canonicalHost = getCanonicalHost();
+
+  // If no explicit canonical host is configured, do not force redirects.
+  if (!canonicalHost) {
+    return NextResponse.next();
+  }
 
   // Already on canonical host — continue normally
   if (requestHost === canonicalHost) {
