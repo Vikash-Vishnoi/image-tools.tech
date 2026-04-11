@@ -4,6 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { DeferredAnalytics } from "../components/DeferredAnalytics";
 import { DeferredFooterStyles } from "@/components/DeferredFooterStyles";
+import { RouteTransitionProgress } from "@/components/RouteTransitionProgress";
 import SiteHeader from "@/components/SiteHeader";
 import { getOgSvgPath } from "@/lib/seo";
 import "./globals.css";
@@ -203,6 +204,7 @@ export default function RootLayout({
         />
       </head>
       <body className="site-body min-h-full flex flex-col bg-background text-foreground">
+        <RouteTransitionProgress />
         <script
           id="schema-website"
           type="application/ld+json"

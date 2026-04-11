@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type HeaderDropdown = {
   key: string;
@@ -110,6 +110,7 @@ function CloseIcon({ className }: HeaderIconProps) {
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isMobilePdfOpen, setIsMobilePdfOpen] = useState(false);
@@ -117,6 +118,18 @@ export default function SiteHeader() {
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileMenuPanelRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const prefetchedRoutesRef = useRef<Set<string>>(new Set());
+
+  const prefetchRoutes = useCallback(
+    (hrefs: string[]) => {
+      hrefs.forEach((href) => {
+        if (prefetchedRoutesRef.current.has(href)) return;
+        prefetchedRoutesRef.current.add(href);
+        router.prefetch(href);
+      });
+    },
+    [router]
+  );
 
   useEffect(() => {
     return () => {
@@ -224,6 +237,7 @@ export default function SiteHeader() {
               onMouseEnter={() => {
                 if (!isDesktopViewport()) return;
                 clearCloseTimer();
+                prefetchRoutes(group.links.map((link) => link.href));
                 setOpenDropdown(group.key);
               }}
               onMouseLeave={() => {
@@ -234,9 +248,10 @@ export default function SiteHeader() {
               <button
                 type="button"
                 className={`site-nav-link inline-flex items-center gap-1 ${group.isActive(pathname) ? "active" : ""}`}
-                onClick={() =>
-                  setOpenDropdown((prev) => (prev === group.key ? null : group.key))
-                }
+                onClick={() => {
+                  prefetchRoutes(group.links.map((link) => link.href));
+                  setOpenDropdown((prev) => (prev === group.key ? null : group.key));
+                }}
                 aria-expanded={openDropdown === group.key}
                 aria-haspopup="menu"
               >
@@ -360,7 +375,10 @@ export default function SiteHeader() {
                       }
                       aria-expanded={isMobilePdfOpen}
                       aria-controls="mobile-group-pdf"
-                      onClick={() => setIsMobilePdfOpen((prev) => !prev)}
+                      onClick={() => {
+                        prefetchRoutes(group.links.map((link) => link.href));
+                        setIsMobilePdfOpen((prev) => !prev);
+                      }}
                     >
                       <span className="font-bold">{group.label}</span>
                       <ChevronDownIcon

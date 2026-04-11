@@ -9,6 +9,7 @@ import {
   Shrink,
   Smartphone,
 } from "lucide-react";
+import { ContinueToolsPrefetch } from "@/components/ContinueToolsPrefetch";
 import { ToolFaqSection } from "@/components/ToolFaqSection";
 import { ToolSchema } from "@/components/ToolSchema";
 import { BLOG_POSTS } from "@/lib/blog";
@@ -804,6 +805,8 @@ export function ToolPageShell({
             className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
             aria-labelledby="related-tools-heading"
           >
+            <ContinueToolsPrefetch hrefs={continueToTools.map((nextTool) => nextTool.path)} />
+
             <div className="flex items-end justify-between gap-3">
               <h2
                 id="related-tools-heading"
@@ -965,7 +968,7 @@ export function ToolPageShell({
                 <Link
                   key={guide.slug}
                   href={`/blog/${guide.slug}`}
-                  prefetch={false}
+                  prefetch
                   className="rounded-2xl border border-[#d4cfc4] bg-[#fffdf9] p-4 transition hover:-translate-y-0.5 hover:border-[#e8672a] hover:shadow-[0_8px_24px_rgba(28,26,20,0.08)]"
                 >
                   <h3 className="text-sm font-bold leading-6 text-[#1c1a14]">{guide.title}</h3>
@@ -978,7 +981,7 @@ export function ToolPageShell({
               Browse all practical walkthroughs in the{" "}
               <Link
                 href="/blog"
-                prefetch={false}
+                prefetch
                 className="font-semibold text-[#1c1a14] underline-offset-2 hover:text-[#c75322] hover:underline"
               >
                 Image Tools blog
