@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { TOOLS, generateToolMetadata, type ToolDefinition } from "@/lib/seo";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 const STATIC_PAGE_COPY: Record<string, { title: string; description: string }> = {
   home: {
