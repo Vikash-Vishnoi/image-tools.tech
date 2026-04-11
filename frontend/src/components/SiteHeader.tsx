@@ -190,7 +190,7 @@ export default function SiteHeader() {
           href="/"
           className="site-logo"
           aria-label="image.tools home"
-          prefetch={false}
+          prefetch
           onClick={() => {
             setIsMobileMenuOpen(false);
             setIsMobilePdfOpen(false);
@@ -205,7 +205,7 @@ export default function SiteHeader() {
         <div className="site-nav-links flex items-center gap-2" aria-label="Primary">
           <Link
             href="/"
-            prefetch={false}
+            prefetch
             onClick={() => {
               setIsMobileMenuOpen(false);
               setIsMobilePdfOpen(false);
@@ -250,7 +250,7 @@ export default function SiteHeader() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      prefetch={false}
+                      prefetch
                       className={`block rounded-lg px-3 py-2 text-sm font-semibold text-[#1c1a14] transition hover:bg-[#fff7f2] ${
                         pathname === link.href ? "bg-[#fff7f2] text-[#e8672a]" : ""
                       }`}
@@ -266,7 +266,7 @@ export default function SiteHeader() {
 
           <Link
             href="/blog"
-            prefetch={false}
+            prefetch
             onClick={() => {
               setIsMobileMenuOpen(false);
               setIsMobilePdfOpen(false);
@@ -280,7 +280,7 @@ export default function SiteHeader() {
 
           <Link
             href="/about"
-            prefetch={false}
+            prefetch
             onClick={() => {
               setIsMobileMenuOpen(false);
               setIsMobilePdfOpen(false);
@@ -336,7 +336,7 @@ export default function SiteHeader() {
           >
             <Link
               href="/"
-              prefetch={false}
+              prefetch
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setIsMobilePdfOpen(false);
@@ -381,7 +381,7 @@ export default function SiteHeader() {
                         <Link
                           key={link.href}
                           href={link.href}
-                          prefetch={false}
+                          prefetch
                           onClick={() => {
                             setIsMobileMenuOpen(false);
                             setIsMobilePdfOpen(false);
@@ -403,7 +403,7 @@ export default function SiteHeader() {
                 <Link
                   key={group.key}
                   href={primaryLink.href}
-                  prefetch={false}
+                  prefetch
                   onClick={() => {
                     setIsMobileMenuOpen(false);
                     setIsMobilePdfOpen(false);
@@ -418,7 +418,7 @@ export default function SiteHeader() {
 
             <Link
               href="/blog"
-              prefetch={false}
+              prefetch
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setIsMobilePdfOpen(false);
@@ -431,7 +431,7 @@ export default function SiteHeader() {
 
             <Link
               href="/about"
-              prefetch={false}
+              prefetch
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setIsMobilePdfOpen(false);
