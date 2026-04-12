@@ -32,24 +32,9 @@ type Preset = {
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
-function isHeicLike(file: File): boolean {
-  const lowerName = file.name.toLowerCase();
-  const lowerType = file.type.toLowerCase();
-  return (
-    lowerName.endsWith(".heic") ||
-    lowerName.endsWith(".heif") ||
-    lowerType === "image/heic" ||
-    lowerType === "image/heif"
-  );
-}
-
 // Pre-warm resize libs only after user intent (file selection).
-function prewarmResizeLibs(options?: { includeHeic?: boolean }) {
+function prewarmResizeLibs() {
   import("@/lib/resizeImageRuntime").catch(() => {});
-  import("@/lib/encodeWorker").catch(() => {});
-  if (options?.includeHeic) {
-    import("@/lib/heicDecode").catch(() => {});
-  }
 }
 
 const RemoveButton = dynamic(
@@ -134,7 +119,7 @@ export function ResizeImageClient({
   const prewarmOnIntent = (files: File[]) => {
     if (hasPrewarmedRef.current) return;
     hasPrewarmedRef.current = true;
-    prewarmResizeLibs({ includeHeic: files.some(isHeicLike) });
+    if (files.length > 0) prewarmResizeLibs();
   };
 
   const presets = useMemo<Preset[]>(() => {

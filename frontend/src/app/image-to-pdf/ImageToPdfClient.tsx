@@ -21,24 +21,10 @@ export type ImageToPdfClientProps = {
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
-function isHeicLike(file: File): boolean {
-  const lowerName = file.name.toLowerCase();
-  const lowerType = file.type.toLowerCase();
-  return (
-    lowerName.endsWith(".heic") ||
-    lowerName.endsWith(".heif") ||
-    lowerType === "image/heic" ||
-    lowerType === "image/heif"
-  );
-}
-
 // Pre-warm conversion libs only after user intent (file selection), keeping
 // initial route work lighter while preserving fast first conversion.
-function prewarmPdfLibs(options?: { includeHeic?: boolean }) {
+function prewarmPdfLibs() {
   import("@/lib/imageToPdfRuntime").catch(() => {});
-  if (options?.includeHeic) {
-    import("@/lib/heicDecode").catch(() => {});
-  }
 }
 
 const RemoveButton = dynamic(
@@ -142,7 +128,7 @@ export function ImageToPdfClient({
   const prewarmOnIntent = (files: File[]) => {
     if (hasPrewarmedRef.current) return;
     hasPrewarmedRef.current = true;
-    prewarmPdfLibs({ includeHeic: files.some(isHeicLike) });
+    if (files.length > 0) prewarmPdfLibs();
   };
 
   useEffect(() => {
