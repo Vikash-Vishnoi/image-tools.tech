@@ -17,20 +17,24 @@ function runWhenIdle(work: () => void): () => void {
     return () => {};
   }
 
-  if ("requestIdleCallback" in window) {
-    const id = (window as typeof window & {
-      requestIdleCallback: (cb: IdleRequestCallback, options?: IdleRequestOptions) => number;
-      cancelIdleCallback: (id: number) => void;
-    }).requestIdleCallback(() => work(), { timeout: 1800 });
+  const browser = window as Window & {
+    requestIdleCallback?: (cb: IdleRequestCallback, options?: IdleRequestOptions) => number;
+    cancelIdleCallback?: (id: number) => void;
+  };
+
+  if (typeof browser.requestIdleCallback === "function") {
+    const id = browser.requestIdleCallback(() => work(), { timeout: 1800 });
 
     return () => {
-      (window as typeof window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(id);
+      if (typeof browser.cancelIdleCallback === "function") {
+        browser.cancelIdleCallback(id);
+      }
     };
   }
 
-  const timeoutId = window.setTimeout(work, 900);
+  const timeoutId = globalThis.setTimeout(work, 900);
   return () => {
-    window.clearTimeout(timeoutId);
+    globalThis.clearTimeout(timeoutId);
   };
 }
 
