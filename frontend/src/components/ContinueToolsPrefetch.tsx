@@ -9,6 +9,30 @@ type ContinueToolsPrefetchProps = {
 };
 
 const prefetchedRoutes = new Set<string>();
+const PREFETCH_LIMIT = 4;
+
+function runWhenIdle(work: () => void): () => void {
+  if (typeof window === "undefined") {
+    work();
+    return () => {};
+  }
+
+  if ("requestIdleCallback" in window) {
+    const id = (window as typeof window & {
+      requestIdleCallback: (cb: IdleRequestCallback, options?: IdleRequestOptions) => number;
+      cancelIdleCallback: (id: number) => void;
+    }).requestIdleCallback(() => work(), { timeout: 1800 });
+
+    return () => {
+      (window as typeof window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(id);
+    };
+  }
+
+  const timeoutId = window.setTimeout(work, 900);
+  return () => {
+    window.clearTimeout(timeoutId);
+  };
+}
 
 function normalizeUniqueHrefs(hrefs: string[]): string[] {
   return Array.from(
@@ -34,17 +58,24 @@ export function ContinueToolsPrefetch({
     const element = triggerRef.current;
     if (!element) return;
 
+    const hrefsToPrefetch = normalizedHrefs.slice(0, PREFETCH_LIMIT);
+    let cancelIdleWork: (() => void) | null = null;
+
     const prefetchAll = () => {
-      normalizedHrefs.forEach((href) => {
-        if (prefetchedRoutes.has(href)) return;
-        prefetchedRoutes.add(href);
-        router.prefetch(href);
+      cancelIdleWork = runWhenIdle(() => {
+        hrefsToPrefetch.forEach((href) => {
+          if (prefetchedRoutes.has(href)) return;
+          prefetchedRoutes.add(href);
+          router.prefetch(href);
+        });
       });
     };
 
     if (typeof IntersectionObserver === "undefined") {
       prefetchAll();
-      return;
+      return () => {
+        cancelIdleWork?.();
+      };
     }
 
     const observer = new IntersectionObserver(
@@ -60,6 +91,7 @@ export function ContinueToolsPrefetch({
 
     return () => {
       observer.disconnect();
+      cancelIdleWork?.();
     };
   }, [normalizedHrefs, rootMargin, router]);
 

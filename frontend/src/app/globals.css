@@ -322,6 +322,11 @@ body {
   font-size: 0.85rem;
 }
 
+.tool-shell-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: 820px;
+}
+
 @media (max-width: 767px) {
   .footer-top {
     flex-direction: column;

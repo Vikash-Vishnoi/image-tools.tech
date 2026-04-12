@@ -802,7 +802,7 @@ export function ToolPageShell({
       <div className={`mx-auto w-full max-w-6xl px-4 ${footerPaddingClassName} sm:px-6 lg:px-8`}>
         {continueToTools.length > 0 ? (
           <section
-            className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
+            className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
             aria-labelledby="related-tools-heading"
           >
             <ContinueToolsPrefetch hrefs={continueToTools.map((nextTool) => nextTool.path)} />
@@ -854,7 +854,7 @@ export function ToolPageShell({
         ) : null}
 
         <section
-          className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
+          className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
           aria-labelledby={`${tool.slug}-howto-heading`}
         >
           <h2
@@ -882,7 +882,7 @@ export function ToolPageShell({
           </ol>
         </section>
 
-        <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+        <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Common use cases</h2>
           <p className="mt-3 text-sm leading-7 text-[#6b6760]">{commonUseCasesIntro}</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
@@ -894,7 +894,7 @@ export function ToolPageShell({
 
         <section
           role="note"
-          className="privacy-note mt-6 rounded-3xl border border-[#f0c7b0] bg-[#fff7f2] p-6 sm:p-7"
+          className="tool-shell-offscreen privacy-note mt-6 rounded-3xl border border-[#f0c7b0] bg-[#fff7f2] p-6 sm:p-7"
         >
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Privacy and on-device processing</h2>
           {privacyParagraphs.map((paragraph, index) => (
@@ -904,7 +904,7 @@ export function ToolPageShell({
           ))}
         </section>
 
-        <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+        <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{comparisonTitle}</h2>
           <p className="mt-3 text-sm leading-7 text-[#6b6760]">{comparisonIntro}</p>
           <div className="mt-4 overflow-x-auto">
@@ -933,7 +933,7 @@ export function ToolPageShell({
         </section>
 
         {longFormSection ? (
-          <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+          <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{longFormSection.heading}</h2>
             <p className="mt-3 text-sm leading-7 text-[#6b6760]">{longFormSection.intro}</p>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
@@ -947,7 +947,7 @@ export function ToolPageShell({
           </section>
         ) : null}
 
-        <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+        <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Still getting upload errors?</h2>
           <p className="mt-3 text-sm leading-7 text-[#6b6760]">{troubleshootingIntro}</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
@@ -957,7 +957,7 @@ export function ToolPageShell({
           </ul>
         </section>
 
-        <section className="mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
+        <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Guides for this workflow</h2>
           <p className="mt-3 text-sm leading-7 text-[#6b6760]">
             Read one focused guide before final upload to avoid common rejection mistakes.
@@ -992,7 +992,7 @@ export function ToolPageShell({
         </section>
 
         {showFaq ? (
-          <div className="mt-16 sm:mt-10">
+          <div className="tool-shell-offscreen mt-16 sm:mt-10">
             <ToolFaqSection faqs={faqs} heading={tool.faqHeading} />
           </div>
         ) : null}
