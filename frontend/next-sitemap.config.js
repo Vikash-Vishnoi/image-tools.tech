@@ -1,12 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 const SITE_URL = 'https://image-tools.tech';
 
-const HIGH_INTENT_TOOL_PATHS = new Set([
-  '/resize-passport-photo',
-  '/resize-aadhar-photo',
-  '/heic-to-jpg',
-]);
-
 function getOgImageForPath(path) {
   if (path === '/') {
     return `${SITE_URL}/og/home.png`;
@@ -35,8 +29,8 @@ module.exports = {
   robotsTxtOptions: {
     policies: [{ userAgent: '*', allow: '/' }],
   },
-  changefreq: 'monthly',
-  priority: 0.8,
+  changefreq: 'weekly',
+  autoLastmod: false,
   sitemapSize: 7000,
   exclude: [
     '/icon.png',
@@ -50,46 +44,11 @@ module.exports = {
     '/window.png',
   ],
   transform: async (config, path) => {
-    const isHome = path === '/';
-    const isPolicyPage =
-      path === '/privacy-policy' || path === '/terms' || path === '/disclaimer';
-    const isFeedbackPage = path === '/feedback';
-    const isBlogIndex = path === '/blog';
-    const isBlogPost = path.startsWith('/blog/');
-    const isHighIntentTool = HIGH_INTENT_TOOL_PATHS.has(path);
-    const isCoreTool =
-      path === '/image-converter' ||
-      path === '/compress-image' ||
-      path === '/resize-image' ||
-      path === '/image-to-pdf' ||
-      path === '/pdf-to-image';
-
     const ogImage = getOgImageForPath(path);
 
     return {
       loc: path,
-      changefreq:
-        isHome || isCoreTool || isHighIntentTool || isBlogIndex
-          ? 'weekly'
-          : isBlogPost
-            ? 'monthly'
-            : isPolicyPage || isFeedbackPage
-              ? 'yearly'
-              : 'monthly',
-      priority: isHome
-        ? 1.0
-        : isHighIntentTool
-          ? 0.95
-        : isCoreTool
-          ? 0.9
-          : isBlogIndex
-            ? 0.9
-            : isBlogPost
-              ? 0.8
-              : isPolicyPage || isFeedbackPage
-                ? 0.3
-                : 0.8,
-      lastmod: config.autoLastmod ? new Date().toISOString() : undefined,
+      changefreq: 'weekly',
       alternateRefs: config.alternateRefs ?? [],
       images: ogImage ? [{ loc: new URL(ogImage) }] : undefined,
     };
