@@ -1,5 +1,4 @@
 /** @type {import('next').NextConfig} */
-const isProd = process.env.NODE_ENV === 'production'
 
 const nextConfig = {
   experimental: {
@@ -25,40 +24,28 @@ const nextConfig = {
     return config
   },
   async headers() {
-    const scriptSrc = [
-      "'self'",
-      "'unsafe-inline'",
-      "'wasm-unsafe-eval'",
-      ...(isProd ? [] : ["'unsafe-eval'"]),
-      'https://www.googletagmanager.com',
-      'https://www.google-analytics.com',
-    ].join(' ')
-
-    const csp = [
-      "default-src 'self'",
-      "base-uri 'self'",
-      "frame-ancestors 'none'",
-      "object-src 'none'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self' data: https://fonts.gstatic.com",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      `script-src ${scriptSrc}`,
-      "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com",
-      "form-action 'self'",
-      'upgrade-insecure-requests',
-    ].join('; ')
-
     return [
       {
         source: '/:path*',
         headers: [
-          { key: 'Content-Security-Policy', value: csp },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+      {
+        // Long-term cache for the static pdfjs worker — it only changes on pdfjs-dist upgrades,
+        // which require a fresh deploy. stale-while-revalidate lets Edge CDNs refresh in background.
+        source: '/pdf.worker.min.mjs',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, stale-while-revalidate=86400',
+          },
+          { key: 'Content-Type', value: 'text/javascript' },
         ],
       },
     ]

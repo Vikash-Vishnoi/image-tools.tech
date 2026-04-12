@@ -1,5 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const isProd = process.env.NODE_ENV === "production";
+
+function generateCspNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+
+  return btoa(binary);
+}
+
+function buildCsp(nonce: string): string {
+  const scriptSrc = [
+    "'self'",
+    `'nonce-${nonce}'`,
+    "'wasm-unsafe-eval'",
+    ...(isProd ? [] : ["'unsafe-eval'"]),
+    "https://www.googletagmanager.com",
+    "https://www.google-analytics.com",
+    "https://va.vercel-scripts.com",
+  ].join(" ");
+
+  const connectSrc = [
+    "'self'",
+    "https://www.google-analytics.com",
+    "https://region1.google-analytics.com",
+    "https://www.googletagmanager.com",
+    "https://vitals.vercel-insights.com",
+  ].join(" ");
+
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    `script-src ${scriptSrc}`,
+    `connect-src ${connectSrc}`,
+    "form-action 'self'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+}
+
 function getCanonicalHost(): string | null {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) {
@@ -24,29 +72,34 @@ function isLocalHost(host: string): boolean {
 
 export function proxy(request: NextRequest) {
   const requestHost = getRequestHost(request);
-
-  if (!requestHost || isLocalHost(requestHost)) {
-    return NextResponse.next();
-  }
-
   const canonicalHost = getCanonicalHost();
 
-  // If no explicit canonical host is configured, do not force redirects.
-  if (!canonicalHost) {
-    return NextResponse.next();
-  }
-
-  // Already on canonical host — continue normally
-  if (requestHost === canonicalHost) {
-    return NextResponse.next();
-  }
-
   // Redirect any non-canonical host (Vercel .vercel.app, Render .onrender.com, etc.)
-  const redirectUrl = request.nextUrl.clone();
-  redirectUrl.protocol = "https:";
-  redirectUrl.host = canonicalHost;
+  // when explicit canonical host is configured.
+  if (
+    requestHost &&
+    !isLocalHost(requestHost) &&
+    canonicalHost &&
+    requestHost !== canonicalHost
+  ) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.protocol = "https:";
+    redirectUrl.host = canonicalHost;
+    return NextResponse.redirect(redirectUrl, 301);
+  }
 
-  return NextResponse.redirect(redirectUrl, 301);
+  const nonce = generateCspNonce();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  response.headers.set("Content-Security-Policy", buildCsp(nonce));
+  return response;
 }
 
 export const config = {
