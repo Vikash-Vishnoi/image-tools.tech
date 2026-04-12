@@ -21,6 +21,26 @@ export type ImageToPdfClientProps = {
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
+function isHeicLike(file: File): boolean {
+  const lowerName = file.name.toLowerCase();
+  const lowerType = file.type.toLowerCase();
+  return (
+    lowerName.endsWith(".heic") ||
+    lowerName.endsWith(".heif") ||
+    lowerType === "image/heic" ||
+    lowerType === "image/heif"
+  );
+}
+
+// Pre-warm conversion libs only after user intent (file selection), keeping
+// initial route work lighter while preserving fast first conversion.
+function prewarmPdfLibs(options?: { includeHeic?: boolean }) {
+  import("@/lib/imageToPdfRuntime").catch(() => {});
+  if (options?.includeHeic) {
+    import("@/lib/heicDecode").catch(() => {});
+  }
+}
+
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
   { ssr: false }
@@ -57,6 +77,7 @@ export function ImageToPdfClient({
   const conversion = useConversion();
   const autoDownloadKeyRef = useRef<string>("");
   const previewUrlByFileRef = useRef<Map<File, string>>(new Map());
+  const hasPrewarmedRef = useRef<boolean>(false);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
@@ -117,6 +138,12 @@ export function ImageToPdfClient({
     },
     [conversion.inputFiles]
   );
+
+  const prewarmOnIntent = (files: File[]) => {
+    if (hasPrewarmedRef.current) return;
+    hasPrewarmedRef.current = true;
+    prewarmPdfLibs({ includeHeic: files.some(isHeicLike) });
+  };
 
   useEffect(() => {
     const previewMap = previewUrlByFileRef.current;
@@ -188,7 +215,9 @@ export function ImageToPdfClient({
           maxSizeBytes={MAX_SIZE_BYTES}
           onFiles={(files) => {
             const merged = [...conversion.inputFiles, ...files];
-            conversion.setInputFiles(merged.slice(0, 30));
+            const nextFiles = merged.slice(0, 30);
+            prewarmOnIntent(nextFiles);
+            conversion.setInputFiles(nextFiles);
             onUpload();
           }}
         />

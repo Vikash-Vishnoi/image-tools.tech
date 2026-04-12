@@ -11,6 +11,24 @@ import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 const MAX_WIDTH_DEFAULT = 1920;
+
+// Pre-warm the HEIC decoder (libheif WASM) so it is cached before
+// the user uploads a HEIC file. Fire-and-forget; errors are swallowed.
+function prewarmHeic() {
+  import("@/lib/heicDecode").catch(() => {});
+}
+
+function isHeicLike(file: File): boolean {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return (
+    name.endsWith(".heic") ||
+    name.endsWith(".heif") ||
+    type === "image/heic" ||
+    type === "image/heif"
+  );
+}
+
 type PresetKey =
   | "passport-standard"
   | "aadhar"
@@ -78,14 +96,6 @@ async function getImageDimensions(file: File): Promise<{ width: number; height: 
   }
 }
 
-function isHeicLike(file: File): boolean {
-  const name = file.name.toLowerCase();
-  if (name.endsWith(".heic") || name.endsWith(".heif")) return true;
-
-  const type = file.type.toLowerCase();
-  return type === "image/heic" || type === "image/heif";
-}
-
 async function normalizeCompressInputFile(args: {
   file: File;
   signal: AbortSignal;
@@ -94,22 +104,10 @@ async function normalizeCompressInputFile(args: {
   if (!isHeicLike(file)) return file;
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-  const { default: heic2any } = await import("heic2any");
-  const converted = await heic2any({
-    blob: file,
-    toType: "image/png",
-  });
-
-  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-
-  const blob = Array.isArray(converted) ? converted[0] : converted;
-  if (!(blob instanceof Blob)) {
-    throw new Error(`Could not convert HEIC file: ${file.name}`);
-  }
-
-  const baseName = file.name.replace(/\.(heic|heif)$/i, "") || "image";
-  return new File([blob], `${baseName}.png`, { type: "image/png" });
+  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
+  return decodeHeicToPngFile(file, signal);
 }
+
 
 function toPercentReduction(beforeBytes: number, afterBytes: number): number {
   if (beforeBytes <= 0) return 0;
@@ -147,6 +145,7 @@ export function CompressImageClient({
   const [customHeightInput, setCustomHeightInput] = useState<string>(String(MAX_WIDTH_DEFAULT));
   const [lockAspect, setLockAspect] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
+  const hasPrewarmedHeicRef = useRef<boolean>(false);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
 
   const accept = useMemo(
@@ -305,6 +304,13 @@ export function CompressImageClient({
   const reductionPercent =
     afterBytes > 0 ? toPercentReduction(beforeBytes, afterBytes) : 0;
 
+  const prewarmHeicOnIntent = (files: File[]) => {
+    if (hasPrewarmedHeicRef.current) return;
+    if (!files.some(isHeicLike)) return;
+    hasPrewarmedHeicRef.current = true;
+    prewarmHeic();
+  };
+
   useEffect(() => {
     const file = conversion.inputFiles[0];
     if (!file) return;
@@ -359,6 +365,7 @@ export function CompressImageClient({
               maxFiles={1}
               maxSizeBytes={MAX_SIZE_BYTES}
               onFiles={(files) => {
+                prewarmHeicOnIntent(files);
                 conversion.setInputFiles(files);
                 onUpload();
               }}
@@ -411,6 +418,7 @@ export function CompressImageClient({
                     const nextFile = e.currentTarget.files?.[0] ?? null;
                     e.currentTarget.value = "";
                     if (!nextFile || nextFile.size > MAX_SIZE_BYTES) return;
+                    prewarmHeicOnIntent([nextFile]);
                     conversion.setInputFiles([nextFile]);
                     onUpload();
                   }}
@@ -655,7 +663,7 @@ export function CompressImageClient({
                               options: {
                                 targetBytes: Math.round(parsedTargetSizeKb * 1024),
                                 maxWidth,
-                                maxIterations: 14,
+                                maxIterations: 8,
                               },
                               signal,
                               onProgress,

@@ -32,6 +32,26 @@ type Preset = {
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
+function isHeicLike(file: File): boolean {
+  const lowerName = file.name.toLowerCase();
+  const lowerType = file.type.toLowerCase();
+  return (
+    lowerName.endsWith(".heic") ||
+    lowerName.endsWith(".heif") ||
+    lowerType === "image/heic" ||
+    lowerType === "image/heif"
+  );
+}
+
+// Pre-warm resize libs only after user intent (file selection).
+function prewarmResizeLibs(options?: { includeHeic?: boolean }) {
+  import("@/lib/resizeImageRuntime").catch(() => {});
+  import("@/lib/encodeWorker").catch(() => {});
+  if (options?.includeHeic) {
+    import("@/lib/heicDecode").catch(() => {});
+  }
+}
+
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
   { ssr: false }
@@ -107,8 +127,15 @@ export function ResizeImageClient({
   const conversion = useConversion();
   const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const hasPrewarmedRef = useRef<boolean>(false);
   const probedFirstFileKeyRef = useRef<string>("");
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
+
+  const prewarmOnIntent = (files: File[]) => {
+    if (hasPrewarmedRef.current) return;
+    hasPrewarmedRef.current = true;
+    prewarmResizeLibs({ includeHeic: files.some(isHeicLike) });
+  };
 
   const presets = useMemo<Preset[]>(() => {
     const dpi = 300;
@@ -351,7 +378,9 @@ export function ResizeImageClient({
               maxSizeBytes={MAX_SIZE_BYTES}
               onFiles={(files) => {
                 const merged = [...conversion.inputFiles, ...files];
-                conversion.setInputFiles(merged.slice(0, 20));
+                const nextFiles = merged.slice(0, 20);
+                prewarmOnIntent(nextFiles);
+                conversion.setInputFiles(nextFiles);
                 onUpload();
               }}
             />
@@ -419,6 +448,7 @@ export function ResizeImageClient({
 
                     const merged = [...conversion.inputFiles, ...allowed];
                     const capped = merged.slice(0, 20);
+                    prewarmOnIntent(capped);
                     conversion.setInputFiles(capped);
                     onUpload();
                   }}

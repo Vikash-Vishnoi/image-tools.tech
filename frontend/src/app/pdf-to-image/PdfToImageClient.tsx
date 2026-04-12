@@ -20,6 +20,11 @@ export type PdfToImageClientProps = {
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
+// Pre-warm pdfjs after user intent (file selection) instead of on mount.
+function prewarmPdfToImageLibs() {
+  import("@/lib/pdfToImageRuntime").catch(() => {});
+}
+
 function formatLabel(format: OutputFormat): string {
   if (format === "jpg") return "JPG";
   if (format === "png") return "PNG";
@@ -47,12 +52,19 @@ export function PdfToImageClient({
 
   const runStepRef = useRef<HTMLDivElement | null>(null);
   const downloadsRef = useRef<HTMLDivElement | null>(null);
+  const hasPrewarmedRef = useRef<boolean>(false);
 
   const accept = useMemo(() => ["application/pdf", ".pdf"], []);
   const totalOutputBytes = useMemo(
     () => conversion.outputs.reduce((sum, out) => sum + out.blob.size, 0),
     [conversion.outputs]
   );
+
+  const prewarmOnIntent = () => {
+    if (hasPrewarmedRef.current) return;
+    hasPrewarmedRef.current = true;
+    prewarmPdfToImageLibs();
+  };
 
   const shouldAutoScroll = () =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
@@ -94,6 +106,7 @@ export function PdfToImageClient({
             maxFiles={1}
             maxSizeBytes={MAX_SIZE_BYTES}
             onFiles={(files) => {
+              prewarmOnIntent();
               conversion.setInputFiles(files.slice(0, 1));
               if (shouldAutoScroll()) {
                 onUpload();
