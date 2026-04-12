@@ -3,7 +3,6 @@ import Link from "next/link";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { DeferredAnalytics } from "../components/DeferredAnalytics";
-import { DeferredFooterStyles } from "@/components/DeferredFooterStyles";
 import { RouteTransitionProgress } from "@/components/RouteTransitionProgress";
 import SiteHeader from "@/components/SiteHeader";
 import { getOgSvgPath } from "@/lib/seo";
@@ -233,7 +232,6 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
 
         <footer className="site-footer mt-14">
-          <DeferredFooterStyles />
           <div className="mx-auto w-full max-w-7xl px-3 py-10 sm:px-5 lg:px-6">
             <div className="footer-top">
               <div>

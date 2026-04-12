@@ -50,5 +50,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|fonts/|og/|deferred-footer.css).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|fonts/|og/).*)"],
 };
