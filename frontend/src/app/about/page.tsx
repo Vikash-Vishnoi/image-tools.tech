@@ -64,6 +64,12 @@ const aboutPageJsonLd = {
     "@type": "Organization",
     name: "Image Tools",
     url: "https://image-tools.tech",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://image-tools.tech/icon-192x192.png",
+      width: 192,
+      height: 192,
+    },
     founder: {
       "@type": "Person",
       name: "Vikash Vishnoi",

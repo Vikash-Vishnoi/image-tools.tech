@@ -733,7 +733,9 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
       name: "Image Tools",
       logo: {
         "@type": "ImageObject",
-        url: `${NORMALIZED_SITE_URL}/icon.png`,
+        url: `${NORMALIZED_SITE_URL}/icon-192x192.png`,
+        width: 192,
+        height: 192,
       },
     },
     mainEntityOfPage: canonicalUrl,

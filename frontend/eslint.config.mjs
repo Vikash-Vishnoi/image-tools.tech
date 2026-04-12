@@ -18,6 +18,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated perf reports (not source code):
+    "reports/**",
+    "lighthouse-reports/**",
   ]),
 ]);
 

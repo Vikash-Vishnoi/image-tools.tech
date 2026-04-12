@@ -56,6 +56,17 @@ export const metadata: Metadata = {
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
   },
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico"],
+  },
   openGraph: {
     type: "website",
     title: SITE_TITLE,
@@ -105,14 +116,25 @@ export default async function RootLayout({
       ? TWITTER_CREATOR
       : undefined;
   const organizationSameAs = twitterProfile ? [twitterProfile] : [];
+  const organizationLogoUrl = `${NORMALIZED_SITE_URL}/icon-192x192.png`;
+  const organizationLogoJsonLd = {
+    "@type": "ImageObject",
+    url: organizationLogoUrl,
+    width: 192,
+    height: 192,
+  };
 
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Image Tools",
+    "@id": `${NORMALIZED_SITE_URL}#website`,
     url: NORMALIZED_SITE_URL,
     description: "Free image converter tools",
     inLanguage: "en-IN",
+    publisher: {
+      "@id": `${NORMALIZED_SITE_URL}#organization`,
+    },
     potentialAction: {
       "@type": "SearchAction",
       target: `${NORMALIZED_SITE_URL}/image-converter?q={search_term_string}`,
@@ -123,10 +145,12 @@ export default async function RootLayout({
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${NORMALIZED_SITE_URL}#organization`,
     name: "Image Tools",
     url: NORMALIZED_SITE_URL,
-    logo: `${NORMALIZED_SITE_URL}/icon.png`,
-    sameAs: organizationSameAs,
+    logo: organizationLogoJsonLd,
+    image: organizationLogoUrl,
+    ...(organizationSameAs.length > 0 ? { sameAs: organizationSameAs } : {}),
   };
 
   const webApplicationJsonLd = {
