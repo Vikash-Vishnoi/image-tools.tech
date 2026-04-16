@@ -41,10 +41,10 @@ yarn-error.log*
 next-env.d.ts
 
 # seo audit artifacts and scripts
-audit-artifacts/
-seo/
-operations/
-checklist.md
+/audit-artifacts/
+/seo/
+/operations/
+/checklist.md
 /linkedin banner aand thumbnail artifacts
 /linkedin-banner.png
 image-tools.tech-Crawl-stats-2026-04-14/
