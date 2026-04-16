@@ -33,21 +33,8 @@ async function normalizeResizeInputFile(args: {
   if (!isHeicLike(file)) return file;
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-  const { default: heic2any } = await import("heic2any");
-  const converted = await heic2any({
-    blob: file,
-    toType: "image/png",
-  });
-
-  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-
-  const blob = Array.isArray(converted) ? converted[0] : converted;
-  if (!(blob instanceof Blob)) {
-    throw new Error(`Could not convert HEIC file: ${file.name}`);
-  }
-
-  const baseName = file.name.replace(/\.(heic|heif)$/i, "") || "image";
-  return new File([blob], `${baseName}.png`, { type: "image/png" });
+  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
+  return decodeHeicToPngFile(file, signal);
 }
 
 export async function runResizeConversion({
@@ -79,7 +66,7 @@ export async function runResizeConversion({
         height,
         targetBytes: Math.round(targetKb * 1024),
         signal,
-        maxIterations: 12,
+        maxIterations: 8,
         onProgress: (percent) => {
           const done = i + percent / 100;
           onProgress(Math.round((done / total) * 100));

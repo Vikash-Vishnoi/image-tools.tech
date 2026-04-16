@@ -4,6 +4,7 @@ export {};
 
 type WorkerRequest = {
   type: "run";
+  jobId: number;
   payload: {
     file: File;
     width: number;
@@ -13,45 +14,23 @@ type WorkerRequest = {
   };
 };
 
-type WorkerProgress = {
-  type: "progress";
-  percent: number;
-};
-
-type WorkerDone = {
-  type: "done";
-  blob: Blob;
-  chosenQuality: number;
-  metTarget: boolean;
-};
-
-type WorkerError = {
-  type: "error";
-  message: string;
-};
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
+import { clamp } from "@/lib/workerUtils";
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   if (!message || message.type !== "run") return;
 
-  try {
-    const { file, width, height, targetBytes, maxIterations } = message.payload;
+  const { jobId, payload } = message;
+  const { file, width, height, targetBytes, maxIterations } = payload;
 
+  try {
     const bitmap = await createImageBitmap(file);
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext("2d");
 
     if (!ctx) {
       bitmap.close();
-      const errorMessage: WorkerError = {
-        type: "error",
-        message: "Canvas is not supported in this browser",
-      };
-      self.postMessage(errorMessage);
+      self.postMessage({ type: "error", jobId, message: "Canvas is not supported in this browser" });
       return;
     }
 
@@ -88,44 +67,35 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         hi = mid;
       }
 
-      const progressMessage: WorkerProgress = {
+      self.postMessage({
         type: "progress",
+        jobId,
         percent: Math.round(((i + 1) / maxIterations) * 100),
-      };
-      self.postMessage(progressMessage);
+      });
     }
 
     const finalBlob = bestBlob ?? smallestBlob;
     const chosenQuality = clamp(bestBlob ? bestQuality : smallestQuality, 0.05, 0.98);
 
     if (!finalBlob) {
-      const errorMessage: WorkerError = {
-        type: "error",
-        message: "Failed to encode resized image",
-      };
-      self.postMessage(errorMessage);
+      self.postMessage({ type: "error", jobId, message: "Failed to encode resized image" });
       return;
     }
 
-    const doneMessage: WorkerDone = {
+    self.postMessage({
       type: "done",
-      blob: finalBlob,
-      chosenQuality,
-      metTarget: finalBlob.size <= targetBytes,
-    };
-    self.postMessage(doneMessage);
+      jobId,
+      result: {
+        blob: finalBlob,
+        chosenQuality,
+        metTarget: finalBlob.size <= targetBytes,
+      },
+    });
   } catch (caught) {
-    const message =
-      caught instanceof Error
-        ? caught.message
-        : typeof caught === "string"
-          ? caught
-          : "Resize failed";
-
-    const errorMessage: WorkerError = {
-      type: "error",
-      message,
-    };
-    self.postMessage(errorMessage);
+    const msg =
+      caught instanceof Error ? caught.message :
+      typeof caught === "string" ? caught :
+      "Resize failed";
+    self.postMessage({ type: "error", jobId, message: msg });
   }
 };

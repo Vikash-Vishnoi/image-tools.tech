@@ -12,9 +12,10 @@ import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 const MAX_WIDTH_DEFAULT = 1920;
 
-// Pre-warm HEIC conversion library on user intent.
+// Pre-warm HEIC decoder on mount so the libheif WASM is cached before
+// the user uploads a HEIC file. Fire-and-forget.
 function prewarmHeic() {
-  import("heic2any").catch(() => {});
+  import("@/lib/heicDecode").catch(() => {});
 }
 
 function isHeicLike(file: File): boolean {
@@ -103,21 +104,8 @@ async function normalizeCompressInputFile(args: {
   if (!isHeicLike(file)) return file;
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-  const { default: heic2any } = await import("heic2any");
-  const converted = await heic2any({
-    blob: file,
-    toType: "image/png",
-  });
-
-  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-
-  const blob = Array.isArray(converted) ? converted[0] : converted;
-  if (!(blob instanceof Blob)) {
-    throw new Error(`Could not convert HEIC file: ${file.name}`);
-  }
-
-  const baseName = file.name.replace(/\.(heic|heif)$/i, "") || "image";
-  return new File([blob], `${baseName}.png`, { type: "image/png" });
+  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
+  return decodeHeicToPngFile(file, signal);
 }
 
 

@@ -24,23 +24,7 @@ export type CompressToTargetOutput = CompressedOutput & {
   targetBytes: number;
 };
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
-function extFromMime(mime: string): string {
-  if (mime === "image/jpeg") return "jpg";
-  if (mime === "image/png") return "png";
-  if (mime === "image/webp") return "webp";
-  return "bin";
-}
-
-function replaceExt(filename: string, ext: string): string {
-  const trimmed = filename.trim() || `image.${ext}`;
-  const dot = trimmed.lastIndexOf(".");
-  if (dot > 0) return trimmed.slice(0, dot + 1) + ext;
-  return `${trimmed}.${ext}`;
-}
+import { clamp, extFromMime, replaceExt } from "@/lib/imageEngineUtils";
 
 async function decodeImage(file: File, signal: AbortSignal): Promise<ImageBitmap | HTMLImageElement> {
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
@@ -247,81 +231,35 @@ async function compressImageToTargetBytesWorker(args: {
 
   const targetBytes = Math.max(1024, Math.round(options.targetBytes));
   const maxWidth = clamp(Math.round(options.maxWidth), 320, 30000);
-  const maxIterations = Math.max(6, Math.min(24, Math.round(options.maxIterations ?? 14)));
+  const maxIterations = Math.max(6, Math.min(24, Math.round(options.maxIterations ?? 8)));
   const minQuality = clamp(options.minQuality ?? 0.2, 0.05, 0.95);
   const maxQuality = clamp(options.maxQuality ?? 0.95, minQuality, 0.98);
 
-  const worker = new Worker(new URL("./compressImageTarget.worker.ts", import.meta.url));
+  const { getWorkerPool } = await import("@/lib/workerPool");
+  type CompressResult = { blob: Blob; chosenQuality: number; metTarget: boolean };
 
-  return await new Promise<CompressToTargetOutput>((resolve, reject) => {
-    const cleanup = () => {
-      worker.onmessage = null;
-      worker.onerror = null;
-      signal.removeEventListener("abort", onAbort);
-      worker.terminate();
-    };
+  const pool = getWorkerPool<object, CompressResult>(
+    new URL("./compressImageTarget.worker.ts", import.meta.url)
+  );
 
-    const onAbort = () => {
-      cleanup();
-      reject(new DOMException("Aborted", "AbortError"));
-    };
+  const data = await pool.run(
+    { file, targetBytes, maxWidth, maxIterations, minQuality, maxQuality },
+    { signal, onProgress }
+  );
 
-    signal.addEventListener("abort", onAbort, { once: true });
+  const filename = replaceExt(file.name, extFromMime("image/jpeg"));
+  const outFile = new File([data.blob], filename, { type: "image/jpeg" });
 
-    worker.onmessage = (event: MessageEvent) => {
-      const data = event.data as
-        | { type: "progress"; percent: number }
-        | { type: "done"; blob: Blob; chosenQuality: number; metTarget: boolean }
-        | { type: "error"; message: string };
-
-      if (!data || typeof data !== "object" || !("type" in data)) return;
-
-      if (data.type === "progress") {
-        const percent = Number.isFinite(data.percent) ? clamp(Math.round(data.percent), 0, 100) : 0;
-        onProgress?.(percent);
-        return;
-      }
-
-      if (data.type === "error") {
-        cleanup();
-        reject(new Error(data.message || "Compression failed"));
-        return;
-      }
-
-      if (data.type === "done") {
-        const filename = replaceExt(file.name, extFromMime("image/jpeg"));
-        const outFile = new File([data.blob], filename, { type: "image/jpeg" });
-
-        cleanup();
-        resolve({
-          file: outFile,
-          originalBytes: file.size,
-          compressedBytes: outFile.size,
-          metTarget: data.metTarget,
-          chosenQuality: clamp(data.chosenQuality, 0.05, 0.98),
-          targetBytes,
-        });
-      }
-    };
-
-    worker.onerror = (event) => {
-      cleanup();
-      reject(new Error(event.message || "Compression failed"));
-    };
-
-    worker.postMessage({
-      type: "run",
-      payload: {
-        file,
-        targetBytes,
-        maxWidth,
-        maxIterations,
-        minQuality,
-        maxQuality,
-      },
-    });
-  });
+  return {
+    file: outFile,
+    originalBytes: file.size,
+    compressedBytes: outFile.size,
+    metTarget: data.metTarget,
+    chosenQuality: clamp(data.chosenQuality, 0.05, 0.98),
+    targetBytes,
+  };
 }
+
 
 async function compressImageToTargetBytesMain(args: {
   file: File;
@@ -335,7 +273,7 @@ async function compressImageToTargetBytesMain(args: {
 
   const targetBytes = Math.max(1024, Math.round(options.targetBytes));
   const maxWidth = clamp(Math.round(options.maxWidth), 320, 30000);
-  const maxIterations = Math.max(6, Math.min(24, Math.round(options.maxIterations ?? 14)));
+  const maxIterations = Math.max(6, Math.min(24, Math.round(options.maxIterations ?? 8)));
   const minQuality = clamp(options.minQuality ?? 0.2, 0.05, 0.95);
   const maxQuality = clamp(options.maxQuality ?? 0.95, minQuality, 0.98);
 

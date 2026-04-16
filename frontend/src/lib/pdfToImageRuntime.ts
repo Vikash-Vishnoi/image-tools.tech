@@ -9,10 +9,7 @@ type PdfToImageRuntimeArgs = {
   onProgress: (percent: number) => void;
 };
 
-function stripExtension(name: string): string {
-  const idx = name.lastIndexOf(".");
-  return idx > 0 ? name.slice(0, idx) : name;
-}
+import { clamp, stripExtension } from "@/lib/imageEngineUtils";
 
 function mimeForFormat(format: PdfToImageOutputFormat): string {
   if (format === "png") return "image/png";
@@ -28,10 +25,6 @@ function extForFormat(format: PdfToImageOutputFormat): string {
 
 function supportsQuality(format: PdfToImageOutputFormat): boolean {
   return format === "jpg" || format === "webp" || format === "avif";
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
 }
 
 async function canvasToBlob(args: {
@@ -67,7 +60,9 @@ export async function convertPdfToImagesRuntime({
   if (signal.aborted) throw new Error("Conversion cancelled");
 
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  // Use the statically served worker from /public so the browser can cache it
+  // independently with a long TTL. Avoids webpack runtime URL resolution overhead.
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
   const bytes = await file.arrayBuffer();
   const loadingTask = pdfjs.getDocument({ data: bytes });

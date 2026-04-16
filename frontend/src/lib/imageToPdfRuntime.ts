@@ -9,10 +9,7 @@ type BuildPdfRuntimeArgs = {
   onProgress: (percent: number) => void;
 };
 
-function stripExtension(name: string): string {
-  const idx = name.lastIndexOf(".");
-  return idx > 0 ? name.slice(0, idx) : name;
-}
+import { stripExtension } from "@/lib/imageEngineUtils";
 
 function isHeicLike(file: File): boolean {
   const name = file.name.toLowerCase();
@@ -29,23 +26,10 @@ async function convertHeicToPngFile(args: {
   const { file, signal } = args;
   if (signal.aborted) throw new Error("PDF conversion cancelled");
 
-  const { default: heic2any } = await import("heic2any");
-  const converted = await heic2any({
-    blob: file,
-    toType: "image/png",
-  });
-
-  if (signal.aborted) throw new Error("PDF conversion cancelled");
-
-  const blob = Array.isArray(converted) ? converted[0] : converted;
-  if (!(blob instanceof Blob)) {
-    throw new Error(`Could not convert HEIC file: ${file.name}`);
-  }
-
-  return new File([blob], `${stripExtension(file.name)}.png`, {
-    type: "image/png",
-  });
+  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
+  return decodeHeicToPngFile(file, signal);
 }
+
 
 function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

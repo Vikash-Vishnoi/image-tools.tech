@@ -3,34 +3,6 @@ type FAQEntry = {
   answer: string;
 };
 
-export const compressImageFAQs: FAQEntry[] = [
-  {
-    question: "How do I compress an image for WhatsApp?",
-    answer:
-      "Upload your image, select the WhatsApp preset (reduces size to under 1MB), and click Compress. The file processes entirely in your browser - nothing is uploaded to any server. Download the compressed image and send it on WhatsApp directly.",
-  },
-  {
-    question: "Will my image lose quality after compression?",
-    answer:
-      "At quality settings of 75-85%, the difference is invisible to the human eye for most photos. You can preview the compressed image before downloading. For government forms where you need under 200KB, a quality of 55-65% is usually acceptable.",
-  },
-  {
-    question: "What is the maximum file size I can compress?",
-    answer:
-      "Up to 50MB per image. Since all processing happens in your browser, there are no server-side limits. However, very large files (above 20MB) may take a few seconds longer depending on your device speed.",
-  },
-  {
-    question: "Which image formats can I compress?",
-    answer:
-      "JPG, JPEG, PNG, WebP, AVIF, and HEIC/HEIF are all supported. For HEIC files from iPhones, the tool automatically converts and compresses in one step.",
-  },
-  {
-    question: "Is my image safe? Does it get uploaded to your server?",
-    answer:
-      "Your image never leaves your device. All compression happens using JavaScript directly in your browser. No file is sent to any server. This makes the tool completely private - safe for ID photos, documents, and personal images.",
-  },
-];
-
 export const resizePassportPhotoFAQs: FAQEntry[] = [
   {
     question: "What is the standard passport photo size?",
@@ -84,34 +56,6 @@ export const resizeAadharPhotoFAQs: FAQEntry[] = [
     question: "Is this tool different from the passport photo resizer?",
     answer:
       "Yes. Passport photos are 35x45mm (portrait orientation), while Aadhaar photos are 35x35mm (square). Using the wrong size may cause your application to be rejected. This tool uses the correct 35x35mm Aadhaar dimensions automatically.",
-  },
-];
-
-export const jpgToPdfFAQs: FAQEntry[] = [
-  {
-    question: "How do I convert a JPG photo to PDF for a government form?",
-    answer:
-      "Upload your JPG photo, click Convert to PDF, and download the PDF. The tool combines your images into a single PDF file, which is the accepted format for most government portals including UPSC, SSC, bank exams, and state government applications.",
-  },
-  {
-    question: "Can I combine multiple JPG images into one PDF?",
-    answer:
-      "Yes. You can upload multiple JPG images and they will be merged into a single PDF - one image per page. This is useful for submitting multiple documents (photo + signature + certificates) as a single PDF file.",
-  },
-  {
-    question: "Will the PDF have a watermark?",
-    answer:
-      "No watermark at all. The converted PDF is clean and ready to submit. This tool is completely free and does not add any watermarks, logos, or branding to your output file.",
-  },
-  {
-    question: "What is the maximum JPG file size I can convert to PDF?",
-    answer:
-      "Up to 50MB per image. All conversion happens in your browser - no upload to any server, so there are no server-side file size restrictions. Larger images may take a few extra seconds to process.",
-  },
-  {
-    question: "Does JPG to PDF work on mobile phones?",
-    answer:
-      "Yes. The tool works on Android and iPhone browsers including Chrome, Safari, and Firefox. You can upload directly from your phone gallery, convert to PDF, and download - no app installation needed.",
   },
 ];
 

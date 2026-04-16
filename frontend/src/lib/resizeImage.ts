@@ -21,29 +21,13 @@ export type ResizeToTargetResult = ResizeResult & {
   targetBytes: number;
 };
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
+import { clamp, extFromMime, replaceExt } from "@/lib/imageEngineUtils";
 
 function assertPositiveInt(value: number, label: string): number {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`${label} must be a positive number`);
   }
   return Math.round(value);
-}
-
-function extFromMime(mime: string): string {
-  if (mime === "image/jpeg") return "jpg";
-  if (mime === "image/webp") return "webp";
-  if (mime === "image/png") return "png";
-  return "bin";
-}
-
-function replaceExt(filename: string, ext: string): string {
-  const trimmed = filename.trim() || `image.${ext}`;
-  const dot = trimmed.lastIndexOf(".");
-  if (dot > 0) return trimmed.slice(0, dot + 1) + ext;
-  return `${trimmed}.${ext}`;
 }
 
 async function decodeImage(file: File, signal: AbortSignal): Promise<ImageBitmap | HTMLImageElement> {
@@ -187,43 +171,30 @@ export async function resizeImage(args: {
   const height = assertPositiveInt(options.height, "Height");
 
   const outputType = options.outputType ?? "image/jpeg";
-  const quality = options.quality;
-  const enhanceDownscale = options.enhanceDownscale ?? false;
+  const quality = outputType === "image/png" ? undefined : (options.quality ?? 1);
   const sharpenAmount = options.sharpenAmount ?? 0.4;
 
-  const source = await decodeImage(file, signal);
-  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+  const { getWorkerPool } = await import("@/lib/workerPool");
+  const pool = getWorkerPool<object, { blob: Blob }>(
+    new URL("./encodeWorker.ts", import.meta.url)
+  );
 
-  const srcDims = sourceDimensions(source);
-
-  const canvas = drawToCanvas({ source, width, height });
-
-  const downscaleRatio = Math.max(srcDims.width / width, srcDims.height / height);
-  if (enhanceDownscale && downscaleRatio > 1.2) {
-    applySharpen(canvas, sharpenAmount);
-  }
-
-  const blob = await canvasToBlob({
-    canvas,
-    mimeType: outputType,
-    quality,
-    signal,
-  });
-
-  if (source instanceof ImageBitmap) {
-    source.close();
-  }
+  const data = await pool.run(
+    { op: "resize", file, width, height, mimeType: outputType, quality, sharpenAmount },
+    { signal }
+  );
 
   const filename = replaceExt(file.name, extFromMime(outputType));
 
   return {
-    blob,
+    blob: data.blob,
     filename,
     mimeType: outputType,
     originalBytes: file.size,
-    resizedBytes: blob.size,
+    resizedBytes: data.blob.size,
   };
 }
+
 
 export async function resizeImageToTargetBytes(args: {
   file: File;
@@ -266,7 +237,7 @@ async function resizeImageToTargetBytesWorker(args: {
     height,
     targetBytes,
     signal,
-    maxIterations = 12,
+    maxIterations = 8,
     onProgress,
   } = args;
 
@@ -274,76 +245,31 @@ async function resizeImageToTargetBytesWorker(args: {
   const h = assertPositiveInt(height, "Height");
   const target = assertPositiveInt(targetBytes, "Target size");
 
-  const worker = new Worker(new URL("./resizeImageTarget.worker.ts", import.meta.url));
+  const { getWorkerPool } = await import("@/lib/workerPool");
+  type ResizeResult = { blob: Blob; chosenQuality: number; metTarget: boolean };
 
-  return await new Promise<ResizeToTargetResult>((resolve, reject) => {
-    const cleanup = () => {
-      worker.onmessage = null;
-      worker.onerror = null;
-      signal.removeEventListener("abort", onAbort);
-      worker.terminate();
-    };
+  const pool = getWorkerPool<object, ResizeResult>(
+    new URL("./resizeImageTarget.worker.ts", import.meta.url)
+  );
 
-    const onAbort = () => {
-      cleanup();
-      reject(new DOMException("Aborted", "AbortError"));
-    };
+  const data = await pool.run(
+    { file, width: w, height: h, targetBytes: target, maxIterations },
+    { signal, onProgress }
+  );
 
-    signal.addEventListener("abort", onAbort, { once: true });
-
-    worker.onmessage = (event: MessageEvent) => {
-      const data = event.data as
-        | { type: "progress"; percent: number }
-        | { type: "done"; blob: Blob; chosenQuality: number; metTarget: boolean }
-        | { type: "error"; message: string };
-
-      if (!data || typeof data !== "object" || !("type" in data)) return;
-
-      if (data.type === "progress") {
-        const percent = Number.isFinite(data.percent) ? clamp(Math.round(data.percent), 0, 100) : 0;
-        onProgress?.(percent);
-        return;
-      }
-
-      if (data.type === "error") {
-        cleanup();
-        reject(new Error(data.message || "Resize failed"));
-        return;
-      }
-
-      if (data.type === "done") {
-        const filename = replaceExt(file.name, "jpg");
-        cleanup();
-        resolve({
-          blob: data.blob,
-          filename,
-          mimeType: "image/jpeg",
-          originalBytes: file.size,
-          resizedBytes: data.blob.size,
-          chosenQuality: clamp(data.chosenQuality, 0.05, 0.98),
-          metTarget: data.metTarget,
-          targetBytes: target,
-        });
-      }
-    };
-
-    worker.onerror = (event) => {
-      cleanup();
-      reject(new Error(event.message || "Resize failed"));
-    };
-
-    worker.postMessage({
-      type: "run",
-      payload: {
-        file,
-        width: w,
-        height: h,
-        targetBytes: target,
-        maxIterations,
-      },
-    });
-  });
+  const filename = replaceExt(file.name, "jpg");
+  return {
+    blob: data.blob,
+    filename,
+    mimeType: "image/jpeg",
+    originalBytes: file.size,
+    resizedBytes: data.blob.size,
+    chosenQuality: clamp(data.chosenQuality, 0.05, 0.98),
+    metTarget: data.metTarget,
+    targetBytes: target,
+  };
 }
+
 
 async function resizeImageToTargetBytesMain(args: {
   file: File;
@@ -360,7 +286,7 @@ async function resizeImageToTargetBytesMain(args: {
     height,
     targetBytes,
     signal,
-    maxIterations = 12,
+    maxIterations = 8,
     onProgress,
   } = args;
 

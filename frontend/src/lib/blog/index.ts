@@ -21,14 +21,6 @@ import { post as post_resize_signature_under_20kb_50kb_100kb } from "./resize-si
 
 export type { BlogFaq, BlogLink, BlogPhase, BlogPost, BlogProfile, BlogSection } from "./types";
 
-export const BLOG_PHASE_LABELS: Record<BlogPhase, string> = {
-  1: "Phase 1 - Highest intent and fastest wins",
-  2: "Phase 2 - Supporting commercial and evergreen intent",
-  3: "Phase 3 - Authority and comparison coverage",
-};
-
-export const BLOG_PHASES: readonly BlogPhase[] = [1, 2, 3] as const;
-
 // Duplicate-intent variants like HEIF/HEIC and JPEG/JPG are intentionally collapsed
 // into one canonical post per intent to avoid keyword cannibalization.
 export const BLOG_POSTS: readonly BlogPost[] = [
@@ -55,8 +47,4 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 
 export function getBlogPost(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((post) => post.slug === slug);
-}
-
-export function getBlogPostsByPhase(phase: BlogPhase): BlogPost[] {
-  return BLOG_POSTS.filter((post) => post.phase === phase);
 }
