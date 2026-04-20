@@ -8,13 +8,20 @@
  *   ↑ ~50–100 ms OS-thread startup cost each time, plus GC pressure.
  *
  * Solution:
- *   One persistent Worker per URL, kept alive across conversions.
+ *   One persistent Worker per script key, kept alive across conversions.
  *   Each job is tagged with a unique jobId so progress + result messages
  *   from concurrent or sequential runs can be correctly demultiplexed.
  *
  * Usage:
- *   const pool = getWorkerPool(new URL("./myWorker.ts", import.meta.url));
+ *   const pool = getWorkerPool("my-worker", () =>
+ *     new Worker(new URL("./myWorker.ts", import.meta.url))
+ *   );
  *   const result = await pool.run(payload, { signal, onProgress });
+ *
+ * Important:
+ *   Keep `new Worker(new URL(...))` inside the factory so webpack can treat it
+ *   as a Worker entrypoint. Passing only a URL object can emit raw `.ts` assets
+ *   that browsers refuse to execute due MIME checks.
  *
  * The workers themselves must:
  *   1. Echo `jobId` on every message they post back.
@@ -39,19 +46,21 @@ type IncomingMessage<TResult> =
   | { type: "done"; jobId: number; result: TResult }
   | { type: "error"; jobId: number; message: string };
 
+type WorkerFactory = () => Worker;
+
 class WorkerPool<TPayload, TResult> {
   private worker: Worker | null = null;
   private nextJobId = 1;
   private pending = new Map<number, PendingJob<TResult>>();
-  private readonly workerUrl: URL;
+  private readonly createWorker: WorkerFactory;
 
-  constructor(workerUrl: URL) {
-    this.workerUrl = workerUrl;
+  constructor(createWorker: WorkerFactory) {
+    this.createWorker = createWorker;
   }
 
   private getWorker(): Worker {
     if (!this.worker) {
-      this.worker = new Worker(this.workerUrl);
+      this.worker = this.createWorker();
 
       this.worker.onmessage = (event: MessageEvent<IncomingMessage<TResult>>) => {
         const msg = event.data;
@@ -76,8 +85,11 @@ class WorkerPool<TPayload, TResult> {
         }
       };
 
-      this.worker.onerror = (event) => {
-        const err = new Error(event.message || "Worker crashed");
+      this.worker.onerror = (event: ErrorEvent) => {
+        const location = event.filename
+          ? ` at ${event.filename}:${event.lineno}:${event.colno}`
+          : "";
+        const err = new Error((event.message || "Worker crashed") + location);
         // Reject every pending job and restart the worker on next use.
         for (const job of this.pending.values()) {
           job.signal.removeEventListener("abort", job.onAbort);
@@ -123,13 +135,18 @@ class WorkerPool<TPayload, TResult> {
   }
 }
 
-/** Module-level singletons — one pool per worker script URL. */
+/** Module-level singletons — one pool per worker script key. */
 const _pools = new Map<string, WorkerPool<unknown, unknown>>();
 
-export function getWorkerPool<TPayload, TResult>(workerUrl: URL): WorkerPool<TPayload, TResult> {
-  const key = workerUrl.href;
-  if (!_pools.has(key)) {
-    _pools.set(key, new WorkerPool<TPayload, TResult>(workerUrl) as unknown as WorkerPool<unknown, unknown>);
+export function getWorkerPool<TPayload, TResult>(
+  poolId: string,
+  createWorker: WorkerFactory
+): WorkerPool<TPayload, TResult> {
+  if (!_pools.has(poolId)) {
+    _pools.set(
+      poolId,
+      new WorkerPool<TPayload, TResult>(createWorker) as unknown as WorkerPool<unknown, unknown>
+    );
   }
-  return _pools.get(key) as unknown as WorkerPool<TPayload, TResult>;
+  return _pools.get(poolId) as unknown as WorkerPool<TPayload, TResult>;
 }

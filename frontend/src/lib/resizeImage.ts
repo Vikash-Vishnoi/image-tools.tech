@@ -176,7 +176,8 @@ export async function resizeImage(args: {
 
   const { getWorkerPool } = await import("@/lib/workerPool");
   const pool = getWorkerPool<object, { blob: Blob }>(
-    new URL("./encodeWorker.ts", import.meta.url)
+    "encode-worker",
+    () => new Worker(new URL("./encodeWorker.ts", import.meta.url))
   );
 
   const data = await pool.run(
@@ -249,7 +250,8 @@ async function resizeImageToTargetBytesWorker(args: {
   type ResizeResult = { blob: Blob; chosenQuality: number; metTarget: boolean };
 
   const pool = getWorkerPool<object, ResizeResult>(
-    new URL("./resizeImageTarget.worker.ts", import.meta.url)
+    "resize-image-target",
+    () => new Worker(new URL("./resizeImageTarget.worker.ts", import.meta.url))
   );
 
   const data = await pool.run(

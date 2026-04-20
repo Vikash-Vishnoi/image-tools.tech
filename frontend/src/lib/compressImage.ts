@@ -239,7 +239,8 @@ async function compressImageToTargetBytesWorker(args: {
   type CompressResult = { blob: Blob; chosenQuality: number; metTarget: boolean };
 
   const pool = getWorkerPool<object, CompressResult>(
-    new URL("./compressImageTarget.worker.ts", import.meta.url)
+    "compress-image-target",
+    () => new Worker(new URL("./compressImageTarget.worker.ts", import.meta.url))
   );
 
   const data = await pool.run(

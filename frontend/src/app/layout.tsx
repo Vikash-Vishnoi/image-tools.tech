@@ -334,7 +334,7 @@ export default async function RootLayout({
         </footer>
 
         {hasValidGaId ? (
-          <DeferredAnalytics gaId={gaId} />
+          <DeferredAnalytics gaId={gaId} nonce={nonce} />
         ) : null}
         <SpeedInsights />
         <Analytics />

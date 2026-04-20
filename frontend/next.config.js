@@ -52,6 +52,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: '/blog/compress-image-to-200kb', destination: '/blog/how-to-compress-image-under-200kb', permanent: true },
       { source: '/jpeg-to-pdf', destination: '/jpg-to-pdf', permanent: true },
       { source: '/compress-jpeg', destination: '/compress-jpg', permanent: true },
       { source: '/resize-jpeg', destination: '/resize-jpg', permanent: true },

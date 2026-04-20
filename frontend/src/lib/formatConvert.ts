@@ -52,7 +52,8 @@ export async function convertImageFiles(args: {
 
   const { getWorkerPool } = await import("@/lib/workerPool");
   const pool = getWorkerPool<object, { blob: Blob }>(
-    new URL("./encodeWorker.ts", import.meta.url)
+    "encode-worker",
+    () => new Worker(new URL("./encodeWorker.ts", import.meta.url))
   );
 
   const outputs: FormatConvertOutput[] = [];

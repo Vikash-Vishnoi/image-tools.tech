@@ -12,9 +12,10 @@ const HAS_ANALYTICS_FALLBACK_DELAY =
 
 export type DeferredAnalyticsProps = {
   gaId: string;
+  nonce?: string;
 };
 
-export function DeferredAnalytics({ gaId }: DeferredAnalyticsProps) {
+export function DeferredAnalytics({ gaId, nonce }: DeferredAnalyticsProps) {
   const [isEnabled, setIsEnabled] = useState(false);
 
   useEffect(() => {
@@ -58,8 +59,9 @@ export function DeferredAnalytics({ gaId }: DeferredAnalyticsProps) {
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
         strategy="afterInteractive"
+        nonce={nonce}
       />
-      <Script id="ga-gtag" strategy="afterInteractive">
+      <Script id="ga-gtag" strategy="afterInteractive" nonce={nonce}>
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());

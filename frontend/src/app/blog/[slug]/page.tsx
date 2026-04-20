@@ -30,6 +30,9 @@ const META_TITLE_MAX = 60;
 const META_DESCRIPTION_MIN = 140;
 const META_DESCRIPTION_MAX = 165;
 const DEFAULT_FAQ_COUNT = 6;
+
+export const dynamicParams = false;
+
 const BLOG_H1_OVERRIDES: Record<string, string> = {
   "image-to-pdf-without-losing-quality": "High Quality Image to PDF: Convert Without Losing Clarity",
   "reduce-image-size-without-losing-quality": "Compress Image Without Losing Quality: Practical Settings",
