@@ -6,7 +6,7 @@ import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
-import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
+import { formatFileSize } from "@/lib/utils";
 
 type PresetKey =
   | "passport-standard"
@@ -31,11 +31,6 @@ type Preset = {
 };
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
-
-// Pre-warm resize libs only after user intent (file selection).
-function prewarmResizeLibs() {
-  import("@/lib/resizeImageRuntime").catch(() => {});
-}
 
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
@@ -112,15 +107,10 @@ export function ResizeImageClient({
   const conversion = useConversion();
   const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
-  const hasPrewarmedRef = useRef<boolean>(false);
   const probedFirstFileKeyRef = useRef<string>("");
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
-
-  const prewarmOnIntent = (files: File[]) => {
-    if (hasPrewarmedRef.current) return;
-    hasPrewarmedRef.current = true;
-    if (files.length > 0) prewarmResizeLibs();
-  };
+  const resizeNotice =
+    "Resize runs on the backend soon. This page keeps the responsive UI ready for integration.";
 
   const presets = useMemo<Preset[]>(() => {
     const dpi = 300;

@@ -172,27 +172,33 @@ export async function resizeImage(args: {
 
   const outputType = options.outputType ?? "image/jpeg";
   const quality = outputType === "image/png" ? undefined : (options.quality ?? 1);
+  const enhanceDownscale = options.enhanceDownscale ?? true;
   const sharpenAmount = options.sharpenAmount ?? 0.4;
 
-  const { getWorkerPool } = await import("@/lib/workerPool");
-  const pool = getWorkerPool<object, { blob: Blob }>(
-    "encode-worker",
-    () => new Worker(new URL("./encodeWorker.ts", import.meta.url))
-  );
+  const source = await decodeImage(file, signal);
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-  const data = await pool.run(
-    { op: "resize", file, width, height, mimeType: outputType, quality, sharpenAmount },
-    { signal }
-  );
+  const { width: srcW, height: srcH } = sourceDimensions(source);
+  const downscaleRatio = Math.max(srcW / width, srcH / height);
 
+  const canvas = drawToCanvas({ source, width, height });
+  if (source instanceof ImageBitmap) {
+    source.close();
+  }
+
+  if (enhanceDownscale && downscaleRatio > 1.2) {
+    applySharpen(canvas, sharpenAmount);
+  }
+
+  const blob = await canvasToBlob({ canvas, mimeType: outputType, quality, signal });
   const filename = replaceExt(file.name, extFromMime(outputType));
 
   return {
-    blob: data.blob,
+    blob,
     filename,
     mimeType: outputType,
     originalBytes: file.size,
-    resizedBytes: data.blob.size,
+    resizedBytes: blob.size,
   };
 }
 
