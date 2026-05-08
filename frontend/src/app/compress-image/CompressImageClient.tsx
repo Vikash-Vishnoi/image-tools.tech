@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
-import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { formatFileSize } from "@/lib/utils";
 
@@ -79,8 +78,6 @@ async function getImageDimensions(file: File): Promise<{ width: number; height: 
   }
 }
 
-const compressionNotice =
-  "Compression runs on the backend soon. This page keeps the responsive UI ready for integration.";
 
 function getDisplayHeading(title: string): string {
   const normalized = title.trim();
@@ -93,13 +90,13 @@ function getDisplayHeading(title: string): string {
 
 export function CompressImageClient({
   title = "Compress Image",
-  description = "Reduce image file size in your browser-no uploads.",
+  description = "Reduce image file size with backend-ready controls.",
   inputLabel = "Upload an image",
   accept: acceptProp,
   uploadHelperText,
 }: CompressImageClientProps = {}) {
-  const conversion = useConversion();
-  const hasInputFile = conversion.inputFiles.length > 0;
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
+  const hasInputFile = inputFiles.length > 0;
   const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
   const [qualityPercent, setQualityPercent] = useState<number>(80);
@@ -113,6 +110,7 @@ export function CompressImageClient({
   const [lockAspect, setLockAspect] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
+  const canSubmit = inputFiles.length > 0;
 
   const accept = useMemo(
     () =>
@@ -246,7 +244,7 @@ export function CompressImageClient({
   const usesExactTargetSize = parsedTargetSizeKb !== null;
 
   useEffect(() => {
-    const file = conversion.inputFiles[0];
+    const file = inputFiles[0];
     if (!file) return;
 
     let cancelled = false;
@@ -269,14 +267,14 @@ export function CompressImageClient({
     return () => {
       cancelled = true;
     };
-  }, [conversion.inputFiles]);
+  }, [inputFiles]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Backend compression coming soon
+          Backend compression in progress · UI ready
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {headingTitle}
@@ -299,7 +297,7 @@ export function CompressImageClient({
               maxFiles={1}
               maxSizeBytes={MAX_SIZE_BYTES}
               onFiles={(files) => {
-                conversion.setInputFiles(files);
+                setInputFiles(files);
                 onUpload();
               }}
             />
@@ -311,7 +309,7 @@ export function CompressImageClient({
                   type="button"
                   className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                   onClick={() => {
-                    conversion.reset();
+                    setInputFiles([]);
                     resetUploadFlow();
                   }}
                 >
@@ -322,12 +320,12 @@ export function CompressImageClient({
               <ul className="mt-3 divide-y divide-[#ede8df] overflow-hidden rounded-xl border border-[#d4cfc4] bg-white">
                 <li className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">{conversion.inputFiles[0]?.name}</div>
-                    <div className="text-xs text-[#6b6760]">{formatFileSize(conversion.inputFiles[0]!.size)}</div>
+                    <div className="truncate text-sm font-semibold">{inputFiles[0]?.name}</div>
+                    <div className="text-xs text-[#6b6760]">{formatFileSize(inputFiles[0]!.size)}</div>
                   </div>
                   <RemoveButton
                     onClick={() => {
-                      conversion.setInputFiles([]);
+                      setInputFiles([]);
                       resetUploadFlow();
                     }}
                   />
@@ -351,7 +349,7 @@ export function CompressImageClient({
                     const nextFile = e.currentTarget.files?.[0] ?? null;
                     e.currentTarget.value = "";
                     if (!nextFile || nextFile.size > MAX_SIZE_BYTES) return;
-                    conversion.setInputFiles([nextFile]);
+                    setInputFiles([nextFile]);
                     onUpload();
                   }}
                 />
@@ -581,14 +579,14 @@ export function CompressImageClient({
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
-                    disabled
-                    className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white opacity-60"
+                    disabled={!canSubmit}
+                    className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Compression disabled
+                    Compress
                   </button>
                 </div>
-                <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4 text-center text-sm text-[#6b6760]">
-                  {compressionNotice}
+                <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
+                  Compression runs on the backend once it is connected. Your selections are ready for the API.
                 </div>
             </div>
           </div>

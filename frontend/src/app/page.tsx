@@ -14,18 +14,18 @@ import {
 } from "lucide-react";
 import { TOOLS, getOgSvgPath } from "@/lib/seo";
 
-const HOME_TITLE = "Image Tools — Free Image Converter, Compressor & Resize | No Upload";
+const HOME_TITLE = "Image Tools — Free Image Converter, Compressor & Resize";
 const HOME_DESCRIPTION =
-  "Free browser-based image tools for India — convert JPG, PNG, HEIC, WebP, compress for WhatsApp, resize for passport and Aadhaar, and convert image to PDF. No upload. Works on Android and iPhone.";
+  "Fast image tools for India — convert JPG, PNG, HEIC, WebP, compress for WhatsApp, resize for passport and Aadhaar, and convert image to PDF. Works on Android and iPhone.";
 const HOME_OG_IMAGE = getOgSvgPath("home");
 const HOME_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://image-tools.tech";
 const NORMALIZED_HOME_SITE_URL = HOME_SITE_URL.replace(/\/$/, "");
 
 const HOME_FAQ_ITEMS = [
   {
-    question: "Does Image Tools upload my files to a server?",
+    question: "How does Image Tools process files?",
     answer:
-      "No. All image processing runs in your browser. Your files never leave your device and are never transmitted to any server.",
+      "Files are processed when you run a tool, and outputs are provided for download. Review results before sharing or uploading.",
   },
   {
     question: "Is Image Tools completely free?",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     "heic to jpg",
     "resize passport photo aadhaar",
     "image to pdf",
-    "no upload image tools",
+    "image tools online",
   ],
   alternates: {
     canonical: "/",
@@ -154,8 +154,8 @@ function getToolCategory(slug: string): ToolCategory {
 
 export default function Home() {
   const trustPills = [
-    { label: "100% Private", icon: Lock },
-    { label: "Instant conversion", icon: Zap },
+    { label: "Secure handling", icon: Lock },
+    { label: "Fast processing", icon: Zap },
     { label: "Unlimited free", icon: Infinity },
     { label: "Works on mobile", icon: Smartphone },
   ] as const;
@@ -164,7 +164,7 @@ export default function Home() {
     {
       title: "Image Converter (Online & Free)",
       description:
-        "Convert JPG, PNG, WebP, and AVIF formats in seconds, directly in your browser.",
+        "Convert JPG, PNG, WebP, and AVIF formats in seconds.",
       badge: "Most searched",
       meta: "JPG to PNG, PNG to JPG",
       icon: "converter" as const,
@@ -173,8 +173,8 @@ export default function Home() {
     {
       title: "Image Compressor (Reduce KB)",
       description:
-        "Compress JPG, PNG, and WebP images online without noticeable quality loss.",
-      badge: "No upload",
+        "Compress JPG, PNG, and WebP images without noticeable quality loss.",
+      badge: "Fast",
       meta: "Compress image to 200KB",
       icon: "compress" as const,
       href: "/compress-image",
@@ -191,7 +191,7 @@ export default function Home() {
     {
       title: "Image to PDF Converter",
       description:
-        "Convert multiple JPG, PNG, or WebP files into a single PDF online.",
+        "Convert multiple JPG, PNG, or WebP files into a single PDF.",
       badge: "PDF",
       meta: "Merge images to PDF",
       icon: "imagePdf" as const,
@@ -200,7 +200,7 @@ export default function Home() {
     {
       title: "PDF to Image",
       description:
-        "Convert PDF pages to JPG, PNG, or WebP images quickly in your browser.",
+        "Convert PDF pages to JPG, PNG, or WebP images quickly.",
       badge: "PDF",
       meta: "Extract pages as images",
       icon: "pdfImage" as const,
@@ -248,8 +248,8 @@ export default function Home() {
       step: "03",
       title: "Download instantly",
       description:
-        "Get the converted or optimized file right away, fully on your device.",
-      detail: "Private by default",
+        "Download outputs after processing completes.",
+      detail: "Review outputs",
     },
   ] as const;
 
@@ -296,7 +296,7 @@ export default function Home() {
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">
             ✦
           </span>
-          Free forever · No sign-up · Private by default
+          Free forever · No sign-up · Fast workflow
         </div>
 
         <h1 className="relative z-10 mt-6 text-balance text-4xl font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-6xl">
@@ -304,7 +304,7 @@ export default function Home() {
           <span className="block text-[#e8672a]">Instantly.</span>
         </h1>
         <p className="relative z-10 mt-3 text-lg italic text-[#6b6760] [font-family:Georgia,'Times New Roman',serif]">
-          Your files never leave your device.
+          Your settings are ready for processing.
         </p>
 
         <div className="relative z-10 mt-7 flex flex-wrap items-center justify-center gap-2">
@@ -329,12 +329,11 @@ export default function Home() {
         style={{ contentVisibility: "auto", containIntrinsicSize: "240px" }}
       >
         <p className="text-sm leading-7 text-[#4f4a42] sm:text-base">
-          Image Tools is a free collection of 52+ browser-based utilities for converting,
-          compressing, resizing, and transforming images, built specifically for everyday Indian
-          digital workflows. Convert iPhone HEIC photos to JPG for WhatsApp, compress images under
-          200KB for government portals like UIDAI and income tax, resize photos to passport and
-          Aadhaar dimensions, or bundle images into submission-ready PDFs. Every tool runs entirely
-          in your browser. Your files never leave your device. No account required. Works on
+          Image Tools is a free collection of 52+ web-based utilities for converting, compressing,
+          resizing, and transforming images, built specifically for everyday Indian digital
+          workflows. Convert iPhone HEIC photos to JPG for WhatsApp, compress images under 200KB
+          for government portals like UIDAI and income tax, resize photos to passport and Aadhaar
+          dimensions, or bundle images into submission-ready PDFs. No account required. Works on
           Android and iPhone.
         </p>
       </section>
@@ -457,9 +456,9 @@ export default function Home() {
           </div>
           <div className="flex flex-col items-center text-center">
             <div className="text-3xl text-[#f0c744] [font-family:var(--font-jetbrains-mono),monospace]">
-              0 bytes
+              Ready
             </div>
-            <div className="mt-1 text-xs uppercase tracking-[0.08em] text-[#f7f3ec]/55">Uploaded</div>
+            <div className="mt-1 text-xs uppercase tracking-[0.08em] text-[#f7f3ec]/55">Processing</div>
           </div>
           <div className="flex flex-col items-center text-center">
             <div className="text-3xl text-[#f0c744] [font-family:var(--font-jetbrains-mono),monospace]">

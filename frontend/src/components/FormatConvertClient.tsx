@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
-import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import type { RasterFormat } from "@/lib/formatConvert";
 import { formatFileSize } from "@/lib/utils";
@@ -52,8 +51,8 @@ export function FormatConvertClient({
   inputLabel,
   allowOutputSourceFormat = false,
 }: FormatConvertClientProps) {
-  const conversion = useConversion();
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
 
   const outputOptions = useMemo<RasterFormat[]>(
     () =>
@@ -66,8 +65,6 @@ export function FormatConvertClient({
   const [qualityPercent, setQualityPercent] = useState<number>(100);
   const [fillWhiteForJpg, setFillWhiteForJpg] = useState<boolean>(true);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
-  const conversionNotice =
-    "Conversion runs on the backend soon. This page keeps the responsive UI ready for integration.";
 
   const accept = useMemo(() => {
     const baseTypes = [
@@ -91,6 +88,8 @@ export function FormatConvertClient({
   const acceptAttr = useMemo(() => accept.join(","), [accept]);
   const qualitySafe = useMemo(() => clamp(qualityPercent, 50, 100), [qualityPercent]);
 
+  const canSubmit = inputFiles.length > 0;
+
   useEffect(() => {
     setOutputFormat(to);
   }, [to]);
@@ -105,7 +104,7 @@ export function FormatConvertClient({
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Backend conversion coming soon
+          Backend conversion in progress · UI ready
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -118,12 +117,12 @@ export function FormatConvertClient({
       <section
         className={
           "mt-8 rounded-2xl border border-[#d4cfc4] bg-white p-5 shadow-[0_4px_24px_rgba(28,26,20,0.06)] sm:p-6 " +
-          (conversion.inputFiles.length > 0 ? "pb-24 sm:pb-6" : "")
+          (inputFiles.length > 0 ? "pb-24 sm:pb-6" : "")
         }
       >
         <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 1</div>
 
-        {conversion.inputFiles.length === 0 ? (
+        {inputFiles.length === 0 ? (
           <FileUploader
             label={inputLabel ?? "Upload images"}
             helperText={`Max file size ${formatFileSize(MAX_SIZE_BYTES)} each. Paste from clipboard also works.`}
@@ -132,7 +131,7 @@ export function FormatConvertClient({
             maxFiles={20}
             maxSizeBytes={MAX_SIZE_BYTES}
             onFiles={(files) => {
-              conversion.setInputFiles(files);
+              setInputFiles(files);
               onUpload();
             }}
           />
@@ -144,7 +143,7 @@ export function FormatConvertClient({
                 type="button"
                 className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                 onClick={() => {
-                  conversion.reset();
+                  setInputFiles([]);
                   resetUploadFlow();
                 }}
               >
@@ -153,11 +152,11 @@ export function FormatConvertClient({
             </div>
 
             <div className="mt-2 text-xs text-[#6b6760]">
-              {conversion.inputFiles.length} file{conversion.inputFiles.length > 1 ? "s" : ""}
+              {inputFiles.length} file{inputFiles.length > 1 ? "s" : ""}
             </div>
 
             <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-white">
-              {conversion.inputFiles.map((file, index) => (
+              {inputFiles.map((file, index) => (
                 <li key={`${file.name}-${file.size}-${index}`} className="px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -169,8 +168,8 @@ export function FormatConvertClient({
                     <RemoveButton
                       compact
                       onClick={() => {
-                        const nextFiles = conversion.inputFiles.filter((_, fileIndex) => fileIndex !== index);
-                        conversion.setInputFiles(nextFiles);
+                        const nextFiles = inputFiles.filter((_, fileIndex) => fileIndex !== index);
+                        setInputFiles(nextFiles);
                         if (nextFiles.length === 0) {
                           resetUploadFlow();
                         }
@@ -203,8 +202,8 @@ export function FormatConvertClient({
                   const allowed = pickedFiles.filter((file) => file.size <= MAX_SIZE_BYTES);
                   if (allowed.length === 0) return;
 
-                  const merged = [...conversion.inputFiles, ...allowed];
-                  conversion.setInputFiles(merged.slice(0, 20));
+                  const merged = [...inputFiles, ...allowed];
+                  setInputFiles(merged.slice(0, 20));
                   onUpload();
                 }}
               />
@@ -212,7 +211,7 @@ export function FormatConvertClient({
           </div>
         )}
 
-        {conversion.inputFiles.length > 0 ? (
+        {inputFiles.length > 0 ? (
         <div ref={optionsRef} className="mb-5 mt-6">
           <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div>
           <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
@@ -269,40 +268,40 @@ export function FormatConvertClient({
         </div>
         ) : null}
 
-        {conversion.inputFiles.length > 0 ? (
+        {inputFiles.length > 0 ? (
           <div className="mt-6">
             <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 3</div>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                disabled
-                className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white opacity-60"
+                disabled={!canSubmit}
+                className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Conversion disabled
+                Convert to {formatLabel(outputFormat)}
               </button>
             </div>
 
-            <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4 text-center text-sm text-[#6b6760]">
-              {conversionNotice}
+            <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
+              Conversion runs on the backend once it is connected. This page keeps the same layout and settings for now.
             </div>
           </div>
         ) : null}
       </section>
 
-      {conversion.inputFiles.length > 0 ? (
+      {inputFiles.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#d4cfc4] bg-[rgba(255,253,249,0.96)] p-3 backdrop-blur sm:hidden">
           <div className="mx-auto flex w-full max-w-6xl items-center gap-3">
             <div className="min-w-0 flex-1 text-xs font-semibold text-[#6b6760]">
-              {conversion.inputFiles.length} file{conversion.inputFiles.length > 1 ? "s" : ""} ready
+              {inputFiles.length} file{inputFiles.length > 1 ? "s" : ""} ready
             </div>
 
             <button
               type="button"
-              disabled
-              className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-4 py-2 text-sm font-semibold text-white opacity-60"
+              disabled={!canSubmit}
+              className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Conversion disabled
+              Convert
             </button>
           </div>
         </div>
