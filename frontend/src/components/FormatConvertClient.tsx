@@ -1,13 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
-import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import type { RasterFormat } from "@/lib/formatConvert";
-import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
+import { formatFileSize } from "@/lib/utils";
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
@@ -18,11 +17,6 @@ const RemoveButton = dynamic(
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
-}
-
-function toPercentChange(beforeBytes: number, afterBytes: number): number {
-  if (beforeBytes <= 0) return 0;
-  return Math.round(((beforeBytes - afterBytes) / beforeBytes) * 100);
 }
 
 function formatLabel(format: RasterFormat): string {
@@ -57,8 +51,8 @@ export function FormatConvertClient({
   inputLabel,
   allowOutputSourceFormat = false,
 }: FormatConvertClientProps) {
-  const conversion = useConversion();
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
 
   const outputOptions = useMemo<RasterFormat[]>(
     () =>
@@ -70,7 +64,6 @@ export function FormatConvertClient({
   const [outputFormat, setOutputFormat] = useState<RasterFormat>(to);
   const [qualityPercent, setQualityPercent] = useState<number>(100);
   const [fillWhiteForJpg, setFillWhiteForJpg] = useState<boolean>(true);
-  const autoDownloadKeyRef = useRef<string>("");
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
 
   const accept = useMemo(() => {
@@ -95,27 +88,7 @@ export function FormatConvertClient({
   const acceptAttr = useMemo(() => accept.join(","), [accept]);
   const qualitySafe = useMemo(() => clamp(qualityPercent, 50, 100), [qualityPercent]);
 
-  const runConversion = useCallback(async () => {
-    await conversion.run(async ({ files, signal, onProgress }) => {
-      const { convertImageFiles } = await import("@/lib/formatConvert");
-      const outputs = await convertImageFiles({
-        files,
-        to: outputFormat,
-        qualityPercent: qualitySafe,
-        fillJpgWhite: fillWhiteForJpg,
-        signal,
-        onProgress,
-      });
-
-      return outputs.map((o) => ({
-        blob: o.blob,
-        filename: o.filename,
-        mimeType: o.mimeType,
-        originalBytes: o.originalBytes,
-        originalName: o.originalName,
-      }));
-    });
-  }, [conversion, fillWhiteForJpg, outputFormat, qualitySafe]);
+  const canSubmit = inputFiles.length > 0;
 
   useEffect(() => {
     setOutputFormat(to);
@@ -126,30 +99,12 @@ export function FormatConvertClient({
     setOutputFormat(outputOptions[0] ?? to);
   }, [outputFormat, outputOptions, to]);
 
-  useEffect(() => {
-    if (conversion.status !== "success") return;
-    if (conversion.outputs.length === 0) return;
-
-    const key = conversion.outputs
-      .map((o) => `${o.filename}:${o.blob.size}:${o.mimeType}`)
-      .join("|");
-
-    if (!key || autoDownloadKeyRef.current === key) return;
-    autoDownloadKeyRef.current = key;
-
-    conversion.outputs.forEach((out, index) => {
-      window.setTimeout(() => {
-        downloadBlob(out.blob, out.filename);
-      }, index * 250);
-    });
-  }, [conversion.outputs, conversion.status]);
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Browser-only conversion · private by default
+          Backend conversion in progress · UI ready
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -162,12 +117,12 @@ export function FormatConvertClient({
       <section
         className={
           "mt-8 rounded-2xl border border-[#d4cfc4] bg-white p-5 shadow-[0_4px_24px_rgba(28,26,20,0.06)] sm:p-6 " +
-          (conversion.inputFiles.length > 0 ? "pb-24 sm:pb-6" : "")
+          (inputFiles.length > 0 ? "pb-24 sm:pb-6" : "")
         }
       >
         <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 1</div>
 
-        {conversion.inputFiles.length === 0 ? (
+        {inputFiles.length === 0 ? (
           <FileUploader
             label={inputLabel ?? "Upload images"}
             helperText={`Max file size ${formatFileSize(MAX_SIZE_BYTES)} each. Paste from clipboard also works.`}
@@ -176,7 +131,7 @@ export function FormatConvertClient({
             maxFiles={20}
             maxSizeBytes={MAX_SIZE_BYTES}
             onFiles={(files) => {
-              conversion.setInputFiles(files);
+              setInputFiles(files);
               onUpload();
             }}
           />
@@ -188,7 +143,7 @@ export function FormatConvertClient({
                 type="button"
                 className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                 onClick={() => {
-                  conversion.reset();
+                  setInputFiles([]);
                   resetUploadFlow();
                 }}
               >
@@ -197,11 +152,11 @@ export function FormatConvertClient({
             </div>
 
             <div className="mt-2 text-xs text-[#6b6760]">
-              {conversion.inputFiles.length} file{conversion.inputFiles.length > 1 ? "s" : ""}
+              {inputFiles.length} file{inputFiles.length > 1 ? "s" : ""}
             </div>
 
             <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-white">
-              {conversion.inputFiles.map((file, index) => (
+              {inputFiles.map((file, index) => (
                 <li key={`${file.name}-${file.size}-${index}`} className="px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -213,8 +168,8 @@ export function FormatConvertClient({
                     <RemoveButton
                       compact
                       onClick={() => {
-                        const nextFiles = conversion.inputFiles.filter((_, fileIndex) => fileIndex !== index);
-                        conversion.setInputFiles(nextFiles);
+                        const nextFiles = inputFiles.filter((_, fileIndex) => fileIndex !== index);
+                        setInputFiles(nextFiles);
                         if (nextFiles.length === 0) {
                           resetUploadFlow();
                         }
@@ -247,8 +202,8 @@ export function FormatConvertClient({
                   const allowed = pickedFiles.filter((file) => file.size <= MAX_SIZE_BYTES);
                   if (allowed.length === 0) return;
 
-                  const merged = [...conversion.inputFiles, ...allowed];
-                  conversion.setInputFiles(merged.slice(0, 20));
+                  const merged = [...inputFiles, ...allowed];
+                  setInputFiles(merged.slice(0, 20));
                   onUpload();
                 }}
               />
@@ -256,7 +211,7 @@ export function FormatConvertClient({
           </div>
         )}
 
-        {conversion.inputFiles.length > 0 ? (
+        {inputFiles.length > 0 ? (
         <div ref={optionsRef} className="mb-5 mt-6">
           <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div>
           <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
@@ -313,150 +268,41 @@ export function FormatConvertClient({
         </div>
         ) : null}
 
-        {conversion.inputFiles.length > 0 ? (
+        {inputFiles.length > 0 ? (
           <div className="mt-6">
             <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 3</div>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                disabled={!conversion.canRun}
-                onClick={runConversion}
+                disabled={!canSubmit}
                 className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Convert to {formatLabel(outputFormat)}
               </button>
-
-              {conversion.status === "running" ? (
-                <button
-                  type="button"
-                  onClick={() => conversion.cancel()}
-                  className="inline-flex items-center justify-center rounded-full border border-[#d4cfc4] px-7 py-3.5 text-lg font-medium transition hover:bg-[#f7f3ec]"
-                >
-                  Cancel
-                </button>
-              ) : null}
-
-              <div className="text-sm text-[#6b6760]">
-                {conversion.status === "running"
-                  ? `Converting… ${conversion.progress}%`
-                  : conversion.status === "success"
-                    ? "Done"
-                    : null}
-              </div>
             </div>
 
-            {conversion.status === "running" ? (
-              <div className="mt-4">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#ede8df]">
-                  <div
-                    className="h-full bg-[#e8672a] transition-[width]"
-                    style={{ width: `${conversion.progress}%` }}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            {conversion.error ? (
-              <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-                {conversion.error}
-              </div>
-            ) : null}
-
-            {conversion.outputs.length > 0 ? (
-              <div className="mt-6">
-                <div className="text-sm font-bold">Downloads</div>
-                <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-[#fffdf9]">
-                  {conversion.outputs.map((out, index) => {
-                    const before = out.originalBytes ?? 0;
-                    const after = out.blob.size;
-                    const percent = before > 0 ? toPercentChange(before, after) : 0;
-
-                    return (
-                      <li
-                        key={`${out.filename}-${out.blob.size}-${index}`}
-                        className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold">{out.filename}</div>
-                          <div className="text-xs text-[#6b6760]">
-                            {formatLabel(outputFormat)}
-                            {before > 0 ? (
-                              <>
-                                {" · "}
-                                Before {formatFileSize(before)} → After {formatFileSize(after)}
-                                {" · "}
-                                {percent >= 0
-                                  ? `${percent}% smaller`
-                                  : `${Math.abs(percent)}% larger`}
-                              </>
-                            ) : null}
-                          </div>
-                        </div>
-                        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-                          <button
-                            type="button"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cfc4] bg-white px-3 py-1.5 text-xs font-medium transition hover:bg-[#f7f3ec]"
-                            onClick={async () => {
-                              const fileToShare =
-                                out.blob instanceof File
-                                  ? out.blob
-                                  : new File([out.blob], out.filename, { type: out.mimeType });
-                              await shareFileToWhatsApp(fileToShare);
-                            }}
-                          >
-                            <span aria-hidden="true" className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#25D366] px-1 text-[10px] font-bold leading-none text-white">W</span>
-                            Share
-                          </button>
-                          <button
-                            type="button"
-                            className="rounded-full bg-[#2a7a5e] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-                            onClick={() => downloadBlob(out.blob, out.filename)}
-                          >
-                            Download
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <div className="mt-3 text-xs text-[#6b6760]">
-                  Downloads start automatically after conversion.
-                </div>
-              </div>
-            ) : null}
+            <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
+              Conversion runs on the backend once it is connected. This page keeps the same layout and settings for now.
+            </div>
           </div>
         ) : null}
       </section>
 
-      {conversion.inputFiles.length > 0 ? (
+      {inputFiles.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#d4cfc4] bg-[rgba(255,253,249,0.96)] p-3 backdrop-blur sm:hidden">
           <div className="mx-auto flex w-full max-w-6xl items-center gap-3">
             <div className="min-w-0 flex-1 text-xs font-semibold text-[#6b6760]">
-              {conversion.status === "running"
-                ? `Converting ${conversion.progress}%`
-                : `${conversion.inputFiles.length} file${conversion.inputFiles.length > 1 ? "s" : ""} ready`}
+              {inputFiles.length} file{inputFiles.length > 1 ? "s" : ""} ready
             </div>
 
-            {conversion.status === "running" ? (
-              <button
-                type="button"
-                onClick={() => conversion.cancel()}
-                className="inline-flex items-center justify-center rounded-full border border-[#d4cfc4] px-4 py-2 text-sm font-medium transition hover:bg-[#f7f3ec]"
-              >
-                Cancel
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!conversion.canRun}
-                onClick={runConversion}
-                className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Convert
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={!canSubmit}
+              className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Convert
+            </button>
           </div>
         </div>
       ) : null}

@@ -4,30 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
-import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
-import { compressImage, compressImageToTargetBytes } from "@/lib/compressImage";
-import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
+import { formatFileSize } from "@/lib/utils";
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 const MAX_WIDTH_DEFAULT = 1920;
 
-// Pre-warm HEIC decoder on mount so the libheif WASM is cached before
-// the user uploads a HEIC file. Fire-and-forget.
-function prewarmHeic() {
-  import("@/lib/heicDecode").catch(() => {});
-}
-
-function isHeicLike(file: File): boolean {
-  const name = file.name.toLowerCase();
-  const type = file.type.toLowerCase();
-  return (
-    name.endsWith(".heic") ||
-    name.endsWith(".heif") ||
-    type === "image/heic" ||
-    type === "image/heif"
-  );
-}
 
 type PresetKey =
   | "passport-standard"
@@ -96,24 +78,6 @@ async function getImageDimensions(file: File): Promise<{ width: number; height: 
   }
 }
 
-async function normalizeCompressInputFile(args: {
-  file: File;
-  signal: AbortSignal;
-}): Promise<File> {
-  const { file, signal } = args;
-  if (!isHeicLike(file)) return file;
-  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-
-  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
-  return decodeHeicToPngFile(file, signal);
-}
-
-
-function toPercentReduction(beforeBytes: number, afterBytes: number): number {
-  if (beforeBytes <= 0) return 0;
-  const reduction = ((beforeBytes - afterBytes) / beforeBytes) * 100;
-  return Math.max(0, Math.min(100, Math.round(reduction)));
-}
 
 function getDisplayHeading(title: string): string {
   const normalized = title.trim();
@@ -126,13 +90,13 @@ function getDisplayHeading(title: string): string {
 
 export function CompressImageClient({
   title = "Compress Image",
-  description = "Reduce image file size in your browser-no uploads.",
+  description = "Reduce image file size with backend-ready controls.",
   inputLabel = "Upload an image",
   accept: acceptProp,
   uploadHelperText,
 }: CompressImageClientProps = {}) {
-  const conversion = useConversion();
-  const hasInputFile = conversion.inputFiles.length > 0;
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
+  const hasInputFile = inputFiles.length > 0;
   const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
   const [qualityPercent, setQualityPercent] = useState<number>(80);
@@ -145,8 +109,8 @@ export function CompressImageClient({
   const [customHeightInput, setCustomHeightInput] = useState<string>(String(MAX_WIDTH_DEFAULT));
   const [lockAspect, setLockAspect] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
-  const hasPrewarmedHeicRef = useRef<boolean>(false);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
+  const canSubmit = inputFiles.length > 0;
 
   const accept = useMemo(
     () =>
@@ -267,8 +231,6 @@ export function CompressImageClient({
     [presetKey, presets]
   );
 
-  const quality = clamp(qualityPercent / 100, 0.05, 1);
-
   const parsedTargetSizeKb = useMemo(() => {
     const raw = targetSizeKbInput.trim();
     if (!raw) return null;
@@ -281,38 +243,8 @@ export function CompressImageClient({
 
   const usesExactTargetSize = parsedTargetSizeKb !== null;
 
-  const targetSizeMB = useMemo(() => {
-    const file = conversion.inputFiles[0];
-    if (!file) return 1;
-
-    const originalMB = file.size / (1024 * 1024);
-    const normalized = (qualityPercent - 20) / 75;
-    const ratio = 0.2 + normalized * 0.75;
-    return clamp(originalMB * ratio, 0.05, 50);
-  }, [conversion.inputFiles, qualityPercent]);
-
-  const maxWidth = useMemo(() => {
-    if (presetKey === "custom") {
-      return clamp(Math.max(Math.round(customWidth), Math.round(customHeight)), 320, 30000);
-    }
-    return clamp(Math.max(selectedPreset.width, selectedPreset.height), 320, 30000);
-  }, [customHeight, customWidth, presetKey, selectedPreset.height, selectedPreset.width]);
-
-  const beforeBytes = conversion.inputFiles[0]?.size ?? 0;
-  const afterBytes =
-    conversion.outputs.length > 0 ? conversion.outputs[0]?.blob.size ?? 0 : 0;
-  const reductionPercent =
-    afterBytes > 0 ? toPercentReduction(beforeBytes, afterBytes) : 0;
-
-  const prewarmHeicOnIntent = (files: File[]) => {
-    if (hasPrewarmedHeicRef.current) return;
-    if (!files.some(isHeicLike)) return;
-    hasPrewarmedHeicRef.current = true;
-    prewarmHeic();
-  };
-
   useEffect(() => {
-    const file = conversion.inputFiles[0];
+    const file = inputFiles[0];
     if (!file) return;
 
     let cancelled = false;
@@ -335,14 +267,14 @@ export function CompressImageClient({
     return () => {
       cancelled = true;
     };
-  }, [conversion.inputFiles]);
+  }, [inputFiles]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Fast image compression · no upload
+          Backend compression in progress · UI ready
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {headingTitle}
@@ -365,8 +297,7 @@ export function CompressImageClient({
               maxFiles={1}
               maxSizeBytes={MAX_SIZE_BYTES}
               onFiles={(files) => {
-                prewarmHeicOnIntent(files);
-                conversion.setInputFiles(files);
+                setInputFiles(files);
                 onUpload();
               }}
             />
@@ -378,7 +309,7 @@ export function CompressImageClient({
                   type="button"
                   className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                   onClick={() => {
-                    conversion.reset();
+                    setInputFiles([]);
                     resetUploadFlow();
                   }}
                 >
@@ -389,12 +320,12 @@ export function CompressImageClient({
               <ul className="mt-3 divide-y divide-[#ede8df] overflow-hidden rounded-xl border border-[#d4cfc4] bg-white">
                 <li className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">{conversion.inputFiles[0]?.name}</div>
-                    <div className="text-xs text-[#6b6760]">{formatFileSize(conversion.inputFiles[0]!.size)}</div>
+                    <div className="truncate text-sm font-semibold">{inputFiles[0]?.name}</div>
+                    <div className="text-xs text-[#6b6760]">{formatFileSize(inputFiles[0]!.size)}</div>
                   </div>
                   <RemoveButton
                     onClick={() => {
-                      conversion.setInputFiles([]);
+                      setInputFiles([]);
                       resetUploadFlow();
                     }}
                   />
@@ -418,8 +349,7 @@ export function CompressImageClient({
                     const nextFile = e.currentTarget.files?.[0] ?? null;
                     e.currentTarget.value = "";
                     if (!nextFile || nextFile.size > MAX_SIZE_BYTES) return;
-                    prewarmHeicOnIntent([nextFile]);
-                    conversion.setInputFiles([nextFile]);
+                    setInputFiles([nextFile]);
                     onUpload();
                   }}
                 />
@@ -649,143 +579,15 @@ export function CompressImageClient({
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
-                    disabled={!conversion.canRun}
-                    onClick={async () => {
-                      await conversion.run(async ({ files, signal, onProgress }) => {
-                        const sourceFile = await normalizeCompressInputFile({
-                          file: files[0]!,
-                          signal,
-                        });
-
-                        const output = usesExactTargetSize
-                          ? await compressImageToTargetBytes({
-                              file: sourceFile,
-                              options: {
-                                targetBytes: Math.round(parsedTargetSizeKb * 1024),
-                                maxWidth,
-                                maxIterations: 8,
-                              },
-                              signal,
-                              onProgress,
-                            })
-                          : await compressImage({
-                              file: sourceFile,
-                              options: {
-                                targetSizeMB,
-                                quality,
-                                maxWidth,
-                              },
-                              signal,
-                              onProgress,
-                            });
-
-                        return [
-                          {
-                            blob: output.file,
-                            filename: output.file.name,
-                            mimeType: output.file.type || "application/octet-stream",
-                          },
-                        ];
-                      });
-                    }}
+                    disabled={!canSubmit}
                     className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Compress
                   </button>
-
-                  {conversion.status === "running" ? (
-                    <button
-                      type="button"
-                      onClick={() => conversion.cancel()}
-                      className="inline-flex items-center justify-center rounded-full border border-[#d4cfc4] px-7 py-3.5 text-lg font-medium transition hover:bg-[#f7f3ec]"
-                    >
-                      Cancel
-                    </button>
-                  ) : null}
-
-                  <div className="text-sm text-[#6b6760]">
-                    {conversion.status === "running"
-                      ? `Compressing… ${conversion.progress}%`
-                      : null}
-                  </div>
                 </div>
-
-                {conversion.status === "running" ? (
-                  <div className="mt-4">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#ede8df]">
-                      <div
-                        className="h-full bg-[#e8672a] transition-[width]"
-                        style={{ width: `${conversion.progress}%` }}
-                      />
-                    </div>
-                  </div>
-                ) : null}
-
-                {conversion.error ? (
-                  <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-                    {conversion.error}
-                  </div>
-                ) : null}
-
-                {conversion.status === "success" && conversion.outputs.length > 0 ? (
-                  <div className="mt-5 space-y-3">
-                    <div className="rounded-xl border border-[#b8ddc9] bg-[#e8f5ee] p-4">
-                      <div className="text-sm font-semibold text-[var(--forest-ink)]">Result</div>
-                      <div className="mt-2 text-sm text-[var(--forest-ink)]">
-                        <span className="font-semibold text-[#1c1a14]">
-                          {formatFileSize(beforeBytes)}
-                        </span>{" "}
-                        →{" "}
-                        <span className="font-semibold text-[var(--ember-ink)]">
-                          {formatFileSize(afterBytes)}
-                        </span>{" "}
-                        ({reductionPercent}% reduction)
-                      </div>
-                      <div className="mt-2 text-sm font-semibold text-[var(--forest-ink)]">
-                        🎉 {reductionPercent}% smaller!
-                      </div>
-                    </div>
-
-                    <ul className="divide-y divide-[#d4cfc4] overflow-hidden rounded-xl border border-[#d4cfc4] bg-white">
-                      {conversion.outputs.map((out, index) => (
-                        <li
-                          key={`${out.filename}-${out.blob.size}-${index}`}
-                          className="flex flex-col items-start gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold">{out.filename}</div>
-                            <div className="text-xs text-[#6b6760]">{formatFileSize(out.blob.size)}</div>
-                          </div>
-                          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-                            <button
-                              type="button"
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cfc4] bg-white px-3 py-1.5 text-xs font-medium transition hover:bg-[#f7f3ec]"
-                              onClick={async () => {
-                                const fileToShare =
-                                  out.blob instanceof File
-                                    ? out.blob
-                                    : new File([out.blob], out.filename, { type: out.mimeType });
-                                await shareFileToWhatsApp(fileToShare);
-                              }}
-                            >
-                              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 text-[#25D366]" fill="currentColor">
-                                <path d="M20.52 3.48A11.85 11.85 0 0 0 12.08 0C5.5 0 .15 5.34.15 11.9c0 2.1.55 4.16 1.6 5.98L0 24l6.31-1.65a11.9 11.9 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.34 11.92-11.9a11.8 11.8 0 0 0-3.49-8.44Zm-8.44 18.32h-.01a9.93 9.93 0 0 1-5.06-1.39l-.36-.21-3.75.98 1-3.65-.24-.37a9.9 9.9 0 0 1-1.53-5.24c0-5.5 4.49-9.98 10-9.98 2.67 0 5.18 1.04 7.06 2.92a9.9 9.9 0 0 1 2.93 7.06c0 5.5-4.49 9.98-10.01 9.98Zm5.47-7.47c-.3-.15-1.77-.88-2.04-.98-.27-.1-.47-.15-.67.15-.2.3-.77.98-.94 1.18-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.74-1.64-2.04-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.03-1.05 2.52 0 1.48 1.08 2.92 1.23 3.12.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.71.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.03-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z" />
-                              </svg>
-                              Share
-                            </button>
-                            <button
-                              type="button"
-                              className="rounded-full bg-[#2a7a5e] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-                              onClick={() => downloadBlob(out.blob, out.filename)}
-                            >
-                              Download
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
+                <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
+                  Compression runs on the backend once it is connected. Your selections are ready for the API.
+                </div>
             </div>
           </div>
         </div>

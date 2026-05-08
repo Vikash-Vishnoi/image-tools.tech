@@ -4,10 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
-import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import type { ImageToPdfPageSize } from "@/lib/imageToPdfRuntime";
-import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
+import { formatFileSize } from "@/lib/utils";
 
 type PageSize = ImageToPdfPageSize;
 
@@ -21,11 +20,6 @@ export type ImageToPdfClientProps = {
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
-// Pre-warm conversion libs only after user intent (file selection), keeping
-// initial route work lighter while preserving fast first conversion.
-function prewarmPdfLibs() {
-  import("@/lib/imageToPdfRuntime").catch(() => {});
-}
 
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
@@ -55,17 +49,16 @@ function pageSizeLabel(size: PageSize): string {
 
 export function ImageToPdfClient({
   title = "Image to PDF Converter",
-  description = "Combine multiple images into one PDF in your browser. Files never leave your device.",
+  description = "Combine multiple images into one PDF once the backend is connected.",
   inputLabel = "Upload images",
   accept: acceptProp,
   uploadHelperText,
 }: ImageToPdfClientProps) {
-  const conversion = useConversion();
-  const autoDownloadKeyRef = useRef<string>("");
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
   const previewUrlByFileRef = useRef<Map<File, string>>(new Map());
-  const hasPrewarmedRef = useRef<boolean>(false);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const canSubmit = inputFiles.length > 0;
 
   const [pageSize, setPageSize] = useState<PageSize>("a4");
   const [marginMm, setMarginMm] = useState<number>(10);
@@ -96,16 +89,16 @@ export function ImageToPdfClient({
     `You can select multiple images (JPG, PNG, WebP, AVIF, HEIC). Max file size ${formatFileSize(MAX_SIZE_BYTES)} each (up to 30 images).`;
 
   const totalInputBytes = useMemo(
-    () => conversion.inputFiles.reduce((sum, file) => sum + file.size, 0),
-    [conversion.inputFiles]
+    () => inputFiles.reduce((sum, file) => sum + file.size, 0),
+    [inputFiles]
   );
 
   const previews = useMemo(
     () => {
-      const active = new Set(conversion.inputFiles);
+      const active = new Set(inputFiles);
       const previewMap = previewUrlByFileRef.current;
 
-      for (const file of conversion.inputFiles) {
+      for (const file of inputFiles) {
         if (!previewMap.has(file)) {
           previewMap.set(file, URL.createObjectURL(file));
         }
@@ -117,19 +110,13 @@ export function ImageToPdfClient({
         previewMap.delete(file);
       }
 
-      return conversion.inputFiles.map((file) => ({
+      return inputFiles.map((file) => ({
         file,
         url: previewMap.get(file) ?? "",
       }));
     },
-    [conversion.inputFiles]
+    [inputFiles]
   );
-
-  const prewarmOnIntent = (files: File[]) => {
-    if (hasPrewarmedRef.current) return;
-    hasPrewarmedRef.current = true;
-    if (files.length > 0) prewarmPdfLibs();
-  };
 
   useEffect(() => {
     const previewMap = previewUrlByFileRef.current;
@@ -155,30 +142,13 @@ export function ImageToPdfClient({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [previewIndex]);
 
-  useEffect(() => {
-    if (conversion.status !== "success") return;
-    if (conversion.outputs.length === 0) return;
-
-    const key = conversion.outputs
-      .map((o) => `${o.filename}:${o.blob.size}:${o.mimeType}`)
-      .join("|");
-
-    if (!key || autoDownloadKeyRef.current === key) return;
-    autoDownloadKeyRef.current = key;
-
-    conversion.outputs.forEach((out, index) => {
-      window.setTimeout(() => {
-        downloadBlob(out.blob, out.filename);
-      }, index * 250);
-    });
-  }, [conversion.outputs, conversion.status]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Browser-only conversion · private by default
+          Backend conversion in progress · UI ready
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -200,15 +170,14 @@ export function ImageToPdfClient({
           maxFiles={30}
           maxSizeBytes={MAX_SIZE_BYTES}
           onFiles={(files) => {
-            const merged = [...conversion.inputFiles, ...files];
+            const merged = [...inputFiles, ...files];
             const nextFiles = merged.slice(0, 30);
-            prewarmOnIntent(nextFiles);
-            conversion.setInputFiles(nextFiles);
+            setInputFiles(nextFiles);
             onUpload();
           }}
         />
 
-        {conversion.inputFiles.length > 0 ? (
+        {inputFiles.length > 0 ? (
           <div ref={optionsRef} className="mb-5 mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
               <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div>
@@ -273,18 +242,18 @@ export function ImageToPdfClient({
           </div>
         ) : null}
 
-        {conversion.inputFiles.length > 0 ? (
+        {inputFiles.length > 0 ? (
           <div className="mt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="text-sm font-bold">
-                Selected files: {conversion.inputFiles.length} ({formatFileSize(totalInputBytes)})
+                Selected files: {inputFiles.length} ({formatFileSize(totalInputBytes)})
               </div>
               <button
                 type="button"
                 className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                 onClick={() => {
                   setPreviewIndex(null);
-                  conversion.reset();
+                  setInputFiles([]);
                   resetUploadFlow();
                 }}
               >
@@ -327,7 +296,7 @@ export function ImageToPdfClient({
                         type="button"
                         disabled={index === 0}
                         onClick={() => {
-                          conversion.setInputFiles(swapItems(conversion.inputFiles, index, index - 1));
+                          setInputFiles(swapItems(inputFiles, index, index - 1));
                         }}
                         className="rounded-lg border border-[#d4cfc4] px-2 py-1 text-xs disabled:opacity-40"
                       >
@@ -335,9 +304,9 @@ export function ImageToPdfClient({
                       </button>
                       <button
                         type="button"
-                        disabled={index === conversion.inputFiles.length - 1}
+                        disabled={index === inputFiles.length - 1}
                         onClick={() => {
-                          conversion.setInputFiles(swapItems(conversion.inputFiles, index, index + 1));
+                          setInputFiles(swapItems(inputFiles, index, index + 1));
                         }}
                         className="rounded-lg border border-[#d4cfc4] px-2 py-1 text-xs disabled:opacity-40"
                       >
@@ -346,8 +315,8 @@ export function ImageToPdfClient({
                                 <RemoveButton
                                   compact
                                   onClick={() => {
-                                    const next = conversion.inputFiles.filter((_, i) => i !== index);
-                                    conversion.setInputFiles(next);
+                                    const next = inputFiles.filter((_, i) => i !== index);
+                                    setInputFiles(next);
                                   }}
                                 />
                     </div>
@@ -359,113 +328,15 @@ export function ImageToPdfClient({
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                disabled={!conversion.canRun}
-                onClick={async () => {
-                  await conversion.run(async ({ files, signal, onProgress }) => {
-                    const safeQuality = Math.max(0.6, Math.min(1, jpegQualityPercent / 100));
-                    const { buildPdfRuntime, derivePdfOutputBaseName } = await import("@/lib/imageToPdfRuntime");
-
-                    const pdfBlob = await buildPdfRuntime({
-                      files,
-                      pageSize,
-                      marginMm,
-                      jpegQuality: safeQuality,
-                      signal,
-                      onProgress,
-                    });
-
-                    const base = derivePdfOutputBaseName(files);
-                    return [
-                      {
-                        blob: pdfBlob,
-                        filename: `${base}-combined.pdf`,
-                        mimeType: "application/pdf",
-                        originalBytes: totalInputBytes,
-                      },
-                    ];
-                  });
-                }}
+                disabled={!canSubmit}
                 className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Convert to PDF
               </button>
-
-              {conversion.status === "running" ? (
-                <button
-                  type="button"
-                  onClick={() => conversion.cancel()}
-                  className="inline-flex items-center justify-center rounded-full border border-[#d4cfc4] px-7 py-3.5 text-lg font-medium transition hover:bg-[#f7f3ec]"
-                >
-                  Cancel
-                </button>
-              ) : null}
-
-              <div className="text-sm text-[#6b6760]">
-                {conversion.status === "running"
-                  ? `Building PDF... ${conversion.progress}%`
-                  : conversion.status === "success"
-                    ? "PDF ready"
-                    : null}
-              </div>
             </div>
-
-            {conversion.status === "running" ? (
-              <div className="mt-4">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#ede8df]">
-                  <div
-                    className="h-full bg-[#e8672a] transition-[width]"
-                    style={{ width: `${conversion.progress}%` }}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            {conversion.error ? (
-              <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-                {conversion.error}
-              </div>
-            ) : null}
-
-            {conversion.outputs[0] ? (
-              <div className="mt-6">
-                <div className="text-sm font-bold">Downloads</div>
-                <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-[#fffdf9]">
-                  <li className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold">{conversion.outputs[0].filename}</div>
-                      <div className="text-xs text-[#6b6760]">PDF · {formatFileSize(conversion.outputs[0].blob.size)}</div>
-                    </div>
-                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cfc4] bg-white px-3 py-1.5 text-xs font-medium transition hover:bg-[#f7f3ec]"
-                        onClick={async () => {
-                          const out = conversion.outputs[0];
-                          if (!out) return;
-                          const fileToShare =
-                            out.blob instanceof File
-                              ? out.blob
-                              : new File([out.blob], out.filename, { type: out.mimeType });
-                          await shareFileToWhatsApp(fileToShare);
-                        }}
-                      >
-                        <span aria-hidden="true" className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#25D366] px-1 text-[10px] font-bold leading-none text-white">W</span>
-                        Share
-                      </button>
-                      <button
-                        type="button"
-                        className="rounded-full bg-[#2a7a5e] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-                        onClick={() =>
-                          downloadBlob(conversion.outputs[0].blob, conversion.outputs[0].filename)
-                        }
-                      >
-                        Download
-                      </button>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            ) : null}
+            <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
+              PDF creation will run on the backend once it is connected. Page order and settings are ready.
+            </div>
           </div>
         ) : null}
       </section>
