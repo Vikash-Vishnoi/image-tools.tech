@@ -1,6 +1,6 @@
 import { PDFDocument, type PDFPage } from "pdf-lib";
 import type { BackendConfig } from "../config.js";
-import { badRequest, payloadTooLarge, unsupportedMediaType } from "../domain/errors.js";
+import { badRequest, payloadTooLarge } from "../domain/errors.js";
 import type {
   ConversionOutput,
   ImageFormat,
@@ -10,8 +10,9 @@ import type {
   UploadedFile,
 } from "../domain/types.js";
 import { replaceExtension, sanitizeFilename, stripExtension } from "../utils/filenames.js";
-import { extensionForFormat, looksLikeImage, looksLikePdf, mimeForFormat } from "../utils/mime.js";
+import { extensionForFormat, mimeForFormat } from "../utils/mime.js";
 import { encodeImageBuffer } from "./image.js";
+import { assertImageInput, assertOutputLimit, assertPdfInput } from "./validation.js";
 
 type PageBox = {
   width: number;
@@ -27,26 +28,6 @@ const PAGE_BOXES: Record<Exclude<PdfPageSize, "image-fit">, PageBox> = {
   letter: { width: 612, height: 792 },
   legal: { width: 612, height: 1008 },
 };
-
-function assertImageInput(file: UploadedFile): void {
-  if (looksLikeImage(file.buffer) || file.mimeType.toLowerCase().startsWith("image/")) return;
-  throw unsupportedMediaType(`Unsupported image input: ${file.filename}`);
-}
-
-function assertPdfInput(file: UploadedFile): void {
-  if (looksLikePdf(file.buffer) || file.mimeType.toLowerCase() === "application/pdf") return;
-  throw unsupportedMediaType(`Unsupported PDF input: ${file.filename}`);
-}
-
-function assertOutputLimit(output: Buffer, config: BackendConfig, filename: string): void {
-  if (output.length > config.maxOutputBytes) {
-    throw payloadTooLarge("Processed output is larger than allowed", {
-      filename,
-      outputBytes: output.length,
-      maxOutputBytes: config.maxOutputBytes,
-    });
-  }
-}
 
 function drawImageFit(page: PDFPage, image: { width: number; height: number }, box: PageBox, marginPoints: number) {
   const usableWidth = Math.max(1, box.width - marginPoints * 2);
@@ -118,8 +99,6 @@ export async function processImagesToPdf(args: {
       filename,
       mimeType: "application/pdf",
       body: bytes,
-      originalName: files[0]?.filename,
-      originalBytes: files.reduce((total, file) => total + file.buffer.length, 0),
     },
   ];
 }
@@ -238,8 +217,6 @@ export async function processPdfToImages(args: {
         filename,
         mimeType: mimeForFormat(operation.outputFormat),
         body,
-        originalName: file.filename,
-        originalBytes: file.buffer.length,
       });
     }
 

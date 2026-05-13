@@ -37,16 +37,16 @@ export async function processConversion(args: {
   enforceCommonLimits(files, config);
 
   if (operation.kind === "format" || operation.kind === "compress" || operation.kind === "resize") {
-    return await processImageFiles({ files, operation, config });
+    return processImageFiles({ files, operation, config });
   }
 
   if (operation.kind === "image-to-pdf") {
-    return await processImagesToPdf({ files, operation, config });
+    return processImagesToPdf({ files, operation, config });
   }
 
   if (files.length !== 1) {
     throw badRequest("pdf-to-image accepts exactly one PDF file");
   }
 
-  return await processPdfToImages({ file: files[0]!, operation, config });
+  return processPdfToImages({ file: files[0]!, operation, config });
 }

@@ -8,18 +8,14 @@ import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { runBackendConversion } from "@/lib/backendConversion";
 import type { RasterFormat } from "@/lib/formatConvert";
+import { clamp } from "@/lib/imageEngineUtils";
+import { MAX_BACKEND_FILE_BYTES } from "@/lib/conversionUi";
 import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
-
-const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
   { ssr: false }
 );
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
 
 function formatLabel(format: RasterFormat): string {
   switch (format) {
@@ -149,11 +145,11 @@ export function FormatConvertClient({
         {conversion.inputFiles.length === 0 ? (
           <FileUploader
             label={inputLabel ?? "Upload images"}
-            helperText={`Max file size ${formatFileSize(MAX_SIZE_BYTES)} each. Paste from clipboard also works.`}
+            helperText={`Max file size ${formatFileSize(MAX_BACKEND_FILE_BYTES)} each. Paste from clipboard also works.`}
             accept={accept}
             multiple
             maxFiles={20}
-            maxSizeBytes={MAX_SIZE_BYTES}
+            maxSizeBytes={MAX_BACKEND_FILE_BYTES}
             onFiles={(files) => {
               conversion.setInputFiles(files);
               onUpload();
@@ -221,7 +217,7 @@ export function FormatConvertClient({
                   event.currentTarget.value = "";
                   if (pickedFiles.length === 0) return;
 
-                  const allowed = pickedFiles.filter((file) => file.size <= MAX_SIZE_BYTES);
+                  const allowed = pickedFiles.filter((file) => file.size <= MAX_BACKEND_FILE_BYTES);
                   if (allowed.length === 0) return;
 
                   const merged = [...conversion.inputFiles, ...allowed];

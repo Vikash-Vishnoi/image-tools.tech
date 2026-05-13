@@ -1,6 +1,6 @@
 import sharp, { type Sharp } from "sharp";
 import type { BackendConfig } from "../config.js";
-import { badRequest, payloadTooLarge, unsupportedMediaType } from "../domain/errors.js";
+import { badRequest } from "../domain/errors.js";
 import type {
   CompressOperation,
   ConversionOutput,
@@ -11,7 +11,8 @@ import type {
 } from "../domain/types.js";
 import { clamp } from "../utils/bytes.js";
 import { replaceExtension } from "../utils/filenames.js";
-import { extensionForFormat, formatFromMime, looksLikeImage, mimeForFormat } from "../utils/mime.js";
+import { extensionForFormat, formatFromMime, mimeForFormat } from "../utils/mime.js";
+import { assertImageInput, assertOutputLimit } from "./validation.js";
 
 type ImageOperation = FormatOperation | CompressOperation | ResizeOperation;
 
@@ -207,21 +208,6 @@ async function encodeToTargetBytes(args: {
   return bestUnder ?? smallest ?? Buffer.alloc(0);
 }
 
-function assertImageInput(file: UploadedFile): void {
-  if (looksLikeImage(file.buffer) || file.mimeType.toLowerCase().startsWith("image/")) return;
-  throw unsupportedMediaType(`Unsupported image input: ${file.filename}`);
-}
-
-function assertOutputLimit(output: Buffer, config: BackendConfig, filename: string): void {
-  if (output.length > config.maxOutputBytes) {
-    throw payloadTooLarge("Processed output is larger than allowed", {
-      filename,
-      outputBytes: output.length,
-      maxOutputBytes: config.maxOutputBytes,
-    });
-  }
-}
-
 export async function processImageFiles(args: {
   files: UploadedFile[];
   operation: ImageOperation;
@@ -266,8 +252,6 @@ export async function processImageFiles(args: {
       filename,
       mimeType,
       body,
-      originalName: file.filename,
-      originalBytes: file.buffer.length,
     });
   }
 

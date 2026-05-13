@@ -8,7 +8,6 @@ export const RESIZE_FITS = ["fill", "inside", "outside", "cover", "contain"] as 
 export type ResizeFit = (typeof RESIZE_FITS)[number];
 
 export type UploadedFile = {
-  fieldName: string;
   filename: string;
   mimeType: string;
   buffer: Buffer;
@@ -18,8 +17,6 @@ export type ConversionOutput = {
   filename: string;
   mimeType: string;
   body: Buffer;
-  originalName?: string;
-  originalBytes?: number;
 };
 
 export type BaseImageOperation = {

@@ -7,6 +7,7 @@ import { RemoveButton } from "@/components/RemoveButton";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { runBackendConversion } from "@/lib/backendConversion";
+import { MAX_BACKEND_FILE_BYTES } from "@/lib/conversionUi";
 import type { PdfToImageOutputFormat } from "@/lib/pdfToImageRuntime";
 import { downloadBlob, formatFileSize } from "@/lib/utils";
 
@@ -18,8 +19,6 @@ export type PdfToImageClientProps = {
   defaultOutputFormat?: OutputFormat;
   lockOutputFormat?: boolean;
 };
-
-const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
 function formatLabel(format: OutputFormat): string {
   if (format === "jpg") return "JPG";
@@ -109,11 +108,11 @@ export function PdfToImageClient({
         {conversion.inputFiles.length === 0 ? (
           <FileUploader
             label="Upload PDF"
-            helperText={`Upload one PDF (max ${formatFileSize(MAX_SIZE_BYTES)}).`}
+            helperText={`Upload one PDF (max ${formatFileSize(MAX_BACKEND_FILE_BYTES)}).`}
             accept={accept}
             multiple={false}
             maxFiles={1}
-            maxSizeBytes={MAX_SIZE_BYTES}
+            maxSizeBytes={MAX_BACKEND_FILE_BYTES}
             onFiles={(files) => {
               conversion.setInputFiles(files.slice(0, 1));
               if (shouldAutoScroll()) {

@@ -7,6 +7,7 @@ import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { runBackendConversion } from "@/lib/backendConversion";
+import { DEFAULT_IMAGE_ACCEPT, MAX_BACKEND_FILE_BYTES } from "@/lib/conversionUi";
 import type { ImageToPdfPageSize } from "@/lib/imageToPdfRuntime";
 import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
 
@@ -19,8 +20,6 @@ export type ImageToPdfClientProps = {
   accept?: string[];
   uploadHelperText?: string;
 };
-
-const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
@@ -66,27 +65,13 @@ export function ImageToPdfClient({
 
   const accept = useMemo(
     () =>
-      acceptProp ?? [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/avif",
-        "image/heic",
-        "image/heif",
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp",
-        ".avif",
-        ".heic",
-        ".heif",
-      ],
+      acceptProp ?? [...DEFAULT_IMAGE_ACCEPT],
     [acceptProp]
   );
 
   const helperText =
     uploadHelperText ??
-    `You can select multiple images (JPG, PNG, WebP, AVIF, HEIC). Max file size ${formatFileSize(MAX_SIZE_BYTES)} each (up to 30 images).`;
+    `You can select multiple images (JPG, PNG, WebP, AVIF, HEIC). Max file size ${formatFileSize(MAX_BACKEND_FILE_BYTES)} each (up to 30 images).`;
 
   const totalInputBytes = useMemo(
     () => conversion.inputFiles.reduce((sum, file) => sum + file.size, 0),
@@ -170,7 +155,7 @@ export function ImageToPdfClient({
           accept={accept}
           multiple
           maxFiles={30}
-          maxSizeBytes={MAX_SIZE_BYTES}
+          maxSizeBytes={MAX_BACKEND_FILE_BYTES}
           onFiles={(files) => {
             const merged = [...conversion.inputFiles, ...files];
             conversion.setInputFiles(merged.slice(0, 30));

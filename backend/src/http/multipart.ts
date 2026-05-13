@@ -54,7 +54,7 @@ export async function parseMultipart(args: {
       fail(payloadTooLarge("Too many files", { maxFiles: config.maxFiles }));
     });
 
-    busboy.on("file", (fieldName, fileStream, info) => {
+    busboy.on("file", (_fieldName, fileStream, info) => {
       const chunks: Buffer[] = [];
       let total = 0;
       let truncated = false;
@@ -87,7 +87,6 @@ export async function parseMultipart(args: {
         if (buffer.length === 0) return;
 
         files.push({
-          fieldName,
           filename,
           mimeType: info.mimeType || "application/octet-stream",
           buffer,

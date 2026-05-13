@@ -20,9 +20,10 @@ async function parseConvertRequest(
   config: BackendConfig
 ): Promise<ParsedConvertRequest> {
   const contentType = getHeader(event, "content-type") ?? "";
+  const normalizedContentType = contentType.toLowerCase();
   const body = readBodyBuffer(event);
 
-  if (contentType.toLowerCase().includes("multipart/form-data")) {
+  if (normalizedContentType.includes("multipart/form-data")) {
     const parsed = await parseMultipart({ body, contentType, config });
     return {
       files: parsed.files,
@@ -30,7 +31,7 @@ async function parseConvertRequest(
     };
   }
 
-  if (contentType.toLowerCase().includes("application/json")) {
+  if (normalizedContentType.includes("application/json")) {
     const parsed = parseJsonUpload(body, config);
     return {
       files: parsed.files,

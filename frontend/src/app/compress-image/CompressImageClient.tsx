@@ -7,32 +7,17 @@ import { RemoveButton } from "@/components/RemoveButton";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { runBackendConversion } from "@/lib/backendConversion";
+import {
+  DEFAULT_IMAGE_ACCEPT,
+  IMAGE_DIMENSION_PRESETS,
+  MAX_BACKEND_FILE_BYTES,
+  getDisplayHeading,
+  getImageDimensions,
+  normalizeTargetSizeKb,
+  type ImageDimensionPresetKey,
+} from "@/lib/conversionUi";
 import { downloadBlob, formatFileSize } from "@/lib/utils";
-
-const MAX_SIZE_BYTES = 100 * 1024 * 1024;
 const MAX_WIDTH_DEFAULT = 1920;
-
-type PresetKey =
-  | "passport-standard"
-  | "aadhar"
-  | "whatsapp-dp"
-  | "instagram"
-  | "instagram-story"
-  | "youtube-thumbnail"
-  | "facebook-post"
-  | "facebook-cover"
-  | "signature"
-  | "photo-2x2"
-  | "product-square"
-  | "custom";
-
-type Preset = {
-  key: PresetKey;
-  title: string;
-  width: number;
-  height: number;
-  helper: string;
-};
 
 export type CompressImageClientProps = {
   title?: string;
@@ -41,50 +26,6 @@ export type CompressImageClientProps = {
   accept?: string[];
   uploadHelperText?: string;
 };
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
-function mmToPx(mm: number, dpi: number): number {
-  return Math.round((mm * dpi) / 25.4);
-}
-
-async function getImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
-  if (typeof createImageBitmap === "function") {
-    try {
-      const bitmap = await createImageBitmap(file);
-      const dims = { width: bitmap.width, height: bitmap.height };
-      bitmap.close();
-      if (dims.width > 0 && dims.height > 0) return dims;
-    } catch {
-      // Fall back to HTML image decoding.
-    }
-  }
-
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error("Failed to decode image"));
-    });
-
-    const width = img.naturalWidth || 0;
-    const height = img.naturalHeight || 0;
-    return width > 0 && height > 0 ? { width, height } : null;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-function getDisplayHeading(title: string): string {
-  const normalized = title.trim();
-  return normalized.length >= 20 ? normalized : `${normalized} Online Tool`;
-}
 
 export function CompressImageClient({
   title = "Compress Image",
@@ -95,13 +36,13 @@ export function CompressImageClient({
 }: CompressImageClientProps = {}) {
   const conversion = useConversion();
   const hasInputFile = conversion.inputFiles.length > 0;
-  const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
+  const headingTitle = getDisplayHeading(title);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
 
   const [qualityPercent, setQualityPercent] = useState<number>(80);
   const [targetSizeKbInput, setTargetSizeKbInput] = useState<string>("");
-  const [presetKey, setPresetKey] = useState<PresetKey>("custom");
+  const [presetKey, setPresetKey] = useState<ImageDimensionPresetKey>("custom");
   const [customWidth, setCustomWidth] = useState<number>(MAX_WIDTH_DEFAULT);
   const [customHeight, setCustomHeight] = useState<number>(MAX_WIDTH_DEFAULT);
   const [customWidthInput, setCustomWidthInput] = useState<string>(String(MAX_WIDTH_DEFAULT));
@@ -111,60 +52,25 @@ export function CompressImageClient({
 
   const accept = useMemo(
     () =>
-      acceptProp ?? [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/avif",
-        "image/heic",
-        "image/heif",
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp",
-        ".avif",
-        ".heic",
-        ".heif",
-      ],
+      acceptProp ?? [...DEFAULT_IMAGE_ACCEPT],
     [acceptProp]
   );
   const acceptAttr = useMemo(() => accept.join(","), [accept]);
   const helperText =
     uploadHelperText ??
-    `Max file size ${formatFileSize(MAX_SIZE_BYTES)}. Paste from clipboard also works.`;
-
-  const presets = useMemo<Preset[]>(() => {
-    const dpi = 300;
-    return [
-      { key: "passport-standard", title: "Passport photo", width: 413, height: 531, helper: "35 x 45mm (413 x 531px @ 300dpi)" },
-      { key: "aadhar", title: "Aadhar card photo", width: mmToPx(35, dpi), height: mmToPx(35, dpi), helper: "35 x 35mm (413 x 413px @ 300dpi)" },
-      { key: "whatsapp-dp", title: "WhatsApp DP", width: 500, height: 500, helper: "500 x 500px" },
-      { key: "instagram", title: "Instagram post", width: 1080, height: 1080, helper: "1080 x 1080px" },
-      { key: "instagram-story", title: "Instagram story / reel", width: 1080, height: 1920, helper: "1080 x 1920px" },
-      { key: "youtube-thumbnail", title: "YouTube thumbnail", width: 1280, height: 720, helper: "1280 x 720px" },
-      { key: "facebook-post", title: "Facebook post", width: 1200, height: 630, helper: "1200 x 630px" },
-      { key: "facebook-cover", title: "Facebook cover", width: 820, height: 312, helper: "820 x 312px" },
-      { key: "signature", title: "Signature upload", width: 400, height: 150, helper: "400 x 150px" },
-      { key: "photo-2x2", title: "2 x 2 inch photo", width: 600, height: 600, helper: "600 x 600px @ 300dpi" },
-      { key: "product-square", title: "Product image square", width: 1000, height: 1000, helper: "1000 x 1000px" },
-      { key: "custom", title: "Custom", width: 1000, height: 1000, helper: "Set your own size" },
-    ];
-  }, []);
+    `Max file size ${formatFileSize(MAX_BACKEND_FILE_BYTES)}. Paste from clipboard also works.`;
 
   const selectedPreset = useMemo(
-    () => presets.find((preset) => preset.key === presetKey) ?? presets[presets.length - 1],
-    [presetKey, presets]
+    () =>
+      IMAGE_DIMENSION_PRESETS.find((preset) => preset.key === presetKey) ??
+      IMAGE_DIMENSION_PRESETS[IMAGE_DIMENSION_PRESETS.length - 1]!,
+    [presetKey]
   );
 
-  const parsedTargetSizeKb = useMemo(() => {
-    const raw = targetSizeKbInput.trim();
-    if (!raw) return null;
-
-    const value = Number(raw);
-    if (!Number.isFinite(value)) return null;
-
-    return clamp(Math.round(value), 20, 102400);
-  }, [targetSizeKbInput]);
+  const parsedTargetSizeKb = useMemo(
+    () => normalizeTargetSizeKb(targetSizeKbInput, { min: 20, max: 102400 }),
+    [targetSizeKbInput]
+  );
 
   const usesExactTargetSize = parsedTargetSizeKb !== null;
   const targetDimensions = useMemo(() => {
@@ -255,7 +161,7 @@ export function CompressImageClient({
               accept={accept}
               multiple={false}
               maxFiles={1}
-              maxSizeBytes={MAX_SIZE_BYTES}
+              maxSizeBytes={MAX_BACKEND_FILE_BYTES}
               onFiles={(files) => {
                 conversion.setInputFiles(files);
                 onUpload();
@@ -308,7 +214,7 @@ export function CompressImageClient({
                   onChange={(event) => {
                     const nextFile = event.currentTarget.files?.[0] ?? null;
                     event.currentTarget.value = "";
-                    if (!nextFile || nextFile.size > MAX_SIZE_BYTES) return;
+                    if (!nextFile || nextFile.size > MAX_BACKEND_FILE_BYTES) return;
                     conversion.setInputFiles([nextFile]);
                     onUpload();
                   }}
@@ -385,7 +291,7 @@ export function CompressImageClient({
                     value={presetKey}
                     onChange={(value) => setPresetKey(value)}
                     ariaLabel="Preset sizes"
-                    options={presets.map((preset) => ({
+                    options={IMAGE_DIMENSION_PRESETS.map((preset) => ({
                       value: preset.key,
                       label: preset.title,
                       helper: preset.helper,

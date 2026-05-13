@@ -49,7 +49,6 @@ export function parseJsonUpload(body: Buffer, config: BackendConfig): JsonUpload
     }
 
     return {
-      fieldName: "files",
       filename: file.filename || `upload-${index + 1}.bin`,
       mimeType: file.mimeType || "application/octet-stream",
       buffer,
