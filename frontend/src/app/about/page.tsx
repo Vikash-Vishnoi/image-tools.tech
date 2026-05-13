@@ -5,25 +5,25 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("about");
 
 export const metadata: Metadata = {
-  title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
+  title: "About Image Tools — Free Image Converter | Built in India",
   description:
-    "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
+    "Image Tools is a free image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools.",
   keywords: [
     "about image tools",
-    "free browser based image converter",
+    "free image converter",
     "image tools india",
-    "browser image converter",
+    "image converter online",
     "privacy first image tools",
     "60 plus image tools",
-    "no upload image converter"
+    "image tools"
   ],
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
+    title: "About Image Tools — Free Image Converter | Built in India",
     description:
-      "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
+      "Image Tools is a free image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools.",
     type: "website",
     locale: "en_IN",
     siteName: "Image Tools",
@@ -40,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
+    title: "About Image Tools — Free Image Converter | Built in India",
     description:
-      "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
+      "Image Tools is a free image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools.",
     images: [OG_IMAGE],
   },
 };
@@ -52,7 +52,7 @@ const aboutPageJsonLd = {
   "@type": "AboutPage",
   name: "About Image Tools",
   description:
-    "Image Tools is a free collection of browser-based utilities for converting, compressing, resizing, and transforming images with zero uploads.",
+    "Image Tools is a free collection of web-based utilities for converting, compressing, resizing, and transforming images.",
   url: "https://image-tools.tech/about",
   inLanguage: "en-IN",
   isPartOf: {
@@ -92,14 +92,14 @@ export default function AboutPage() {
       <h1 className="text-3xl font-extrabold tracking-[-0.03em]">About Image Tools</h1>
 
       <p className="mt-4 text-sm font-medium leading-7 text-[#6b6760]">
-        Free. Private. Browser-only. Built for real people solving real problems.
+        Free. Fast. Built for real people solving real problems.
       </p>
 
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">What Is Image Tools?</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
-        Image Tools is a free collection of 60+ browser-based utilities for converting, compressing,
-        resizing, and transforming images for everyday tasks. Every tool runs directly inside your
-        browser so your files never leave your device, never touch a server, and are never stored.
+        Image Tools is a free collection of 60+ web-based utilities for converting, compressing,
+        resizing, and transforming images for everyday tasks. Use the tools on desktop or mobile
+        and download outputs after processing.
       </p>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Whether you are compressing a photo for a government portal, converting an iPhone HEIC file
@@ -205,20 +205,19 @@ export default function AboutPage() {
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Why We Built It Privacy-First</h2>
       <p className="mt-3 text-sm leading-7 text-[#6b6760]">
         Most free image tools ask you to upload files to remote servers. That can include photos,
-        identity documents, and sensitive personal images. We built Image Tools differently from day
-        one by processing everything in your browser.
+        identity documents, and sensitive personal images. We built Image Tools with a privacy-
+        minded approach and clear handling guidance.
       </p>
       <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
         <li>
-          <strong>Zero file uploads:</strong> Files are processed locally and never transmitted to
-          any server.
+          <strong>Transparent processing:</strong> We provide clear guidance on how files are
+          handled during each workflow.
         </li>
         <li>
           <strong>No accounts or sign-ins:</strong> Open a tool, use it, and leave.
         </li>
         <li>
-          <strong>Instant processing:</strong> No upload queues, no server wait times, no throttled
-          file pipelines.
+          <strong>Efficient workflows:</strong> Designed to minimize steps from input to output.
         </li>
         <li>
           <strong>Works on any device:</strong> Tools are tuned for Android, iPhone, Windows, and
@@ -285,7 +284,7 @@ export default function AboutPage() {
       <h2 className="mt-8 text-xl font-bold tracking-[-0.02em]">Our Commitment</h2>
       <ul className="mt-3 space-y-2 text-sm leading-7 text-[#6b6760]">
         <li>Keep every tool free with no paywalls or file limits.</li>
-        <li>Process files client-side with no server uploads.</li>
+        <li>Process files with clear handling guidance.</li>
         <li>Support Android and iPhone users equally.</li>
         <li>Prioritize features based on real workflow needs.</li>
         <li>Maintain transparent privacy practices and no data monetization model.</li>

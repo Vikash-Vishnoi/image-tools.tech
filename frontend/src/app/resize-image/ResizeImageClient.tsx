@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
-import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { runBackendConversion } from "@/lib/backendConversion";
 import {
@@ -17,6 +16,7 @@ import {
   type ImageDimensionPresetKey,
 } from "@/lib/conversionUi";
 import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
+
 
 const RemoveButton = dynamic(
   () => import("@/components/RemoveButton").then((mod) => mod.RemoveButton),
@@ -45,11 +45,113 @@ export function ResizeImageClient({
   accept: acceptProp,
   uploadHelperText,
 }: ResizeImageClientProps = {}) {
+<<<<<<< HEAD
   const conversion = useConversion();
   const headingTitle = getDisplayHeading(title);
   const addMoreInputRef = useRef<HTMLInputElement | null>(null);
   const probedFirstFileKeyRef = useRef<string>("");
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
+=======
+  const [inputFiles, setInputFiles] = useState<File[]>([]);
+  const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
+  const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const probedFirstFileKeyRef = useRef<string>("");
+  const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
+  const canSubmit = inputFiles.length > 0;
+
+  const presets = useMemo<Preset[]>(() => {
+    const dpi = 300;
+    return [
+      {
+        key: "passport-standard",
+        title: "Passport photo",
+        width: 413,
+        height: 531,
+        helper: "35×45mm (413×531px @ 300dpi)",
+      },
+      {
+        key: "aadhar",
+        title: "Aadhar card photo",
+        width: mmToPx(35, dpi),
+        height: mmToPx(35, dpi),
+        helper: "35×35mm (413×413px @ 300dpi)",
+      },
+      {
+        key: "whatsapp-dp",
+        title: "WhatsApp DP",
+        width: 500,
+        height: 500,
+        helper: "500×500px",
+      },
+      {
+        key: "instagram",
+        title: "Instagram post",
+        width: 1080,
+        height: 1080,
+        helper: "1080×1080px",
+      },
+      {
+        key: "instagram-story",
+        title: "Instagram story / reel",
+        width: 1080,
+        height: 1920,
+        helper: "1080×1920px",
+      },
+      {
+        key: "youtube-thumbnail",
+        title: "YouTube thumbnail",
+        width: 1280,
+        height: 720,
+        helper: "1280×720px",
+      },
+      {
+        key: "facebook-post",
+        title: "Facebook post",
+        width: 1200,
+        height: 630,
+        helper: "1200×630px",
+      },
+      {
+        key: "facebook-cover",
+        title: "Facebook cover",
+        width: 820,
+        height: 312,
+        helper: "820×312px",
+      },
+      {
+        key: "signature",
+        title: "Signature upload",
+        width: 400,
+        height: 150,
+        helper: "400×150px",
+      },
+      {
+        key: "photo-2x2",
+        title: "2×2 inch photo",
+        width: 600,
+        height: 600,
+        helper: "600×600px @ 300dpi",
+      },
+      {
+        key: "product-square",
+        title: "Product image square",
+        width: 1000,
+        height: 1000,
+        helper: "1000×1000px",
+      },
+      {
+        key: "custom",
+        title: "Custom",
+        width: 1000,
+        height: 1000,
+        helper: "Set your own size",
+      },
+    ];
+  }, []);
+
+  const [presetKey, setPresetKey] = useState<PresetKey>(defaultPresetKey);
+  const preset = presets.find((p) => p.key === presetKey) ?? presets[0];
+>>>>>>> origin/main
 
   const [presetKey, setPresetKey] = useState<ImageDimensionPresetKey>(defaultPresetKey);
   const preset = IMAGE_DIMENSION_PRESETS.find((item) => item.key === presetKey) ?? IMAGE_DIMENSION_PRESETS[0]!;
@@ -105,7 +207,12 @@ export function ResizeImageClient({
 
   useEffect(() => {
     let cancelled = false;
+<<<<<<< HEAD
     const firstFile = conversion.inputFiles[0];
+=======
+
+    const firstFile = inputFiles[0];
+>>>>>>> origin/main
     if (!firstFile) {
       probedFirstFileKeyRef.current = "";
       return;
@@ -137,9 +244,18 @@ export function ResizeImageClient({
       cancelled = true;
       window.clearTimeout(probeTimer);
     };
-  }, [conversion.inputFiles, presetKey]);
+  }, [inputFiles, presetKey]);
 
+<<<<<<< HEAD
   const selectPreset = (nextKey: ImageDimensionPresetKey) => {
+=======
+  const beforeBytes = useMemo(
+    () => inputFiles.reduce((sum, file) => sum + file.size, 0),
+    [inputFiles]
+  );
+
+  const selectPreset = (nextKey: PresetKey) => {
+>>>>>>> origin/main
     setPresetKey(nextKey);
     const selected = IMAGE_DIMENSION_PRESETS.find((item) => item.key === nextKey);
     if (selected && nextKey !== "custom") {
@@ -188,7 +304,7 @@ export function ResizeImageClient({
         <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 1</div>
 
         <div className="mx-auto max-w-5xl">
-          {conversion.inputFiles.length === 0 ? (
+          {inputFiles.length === 0 ? (
             <FileUploader
               label={inputLabel}
               helperText={helperText}
@@ -198,8 +314,14 @@ export function ResizeImageClient({
               maxFiles={20}
               maxSizeBytes={MAX_BACKEND_FILE_BYTES}
               onFiles={(files) => {
+<<<<<<< HEAD
                 const merged = [...conversion.inputFiles, ...files];
                 conversion.setInputFiles(merged.slice(0, 20));
+=======
+                const merged = [...inputFiles, ...files];
+                const nextFiles = merged.slice(0, 20);
+                setInputFiles(nextFiles);
+>>>>>>> origin/main
                 onUpload();
               }}
             />
@@ -211,7 +333,7 @@ export function ResizeImageClient({
                   type="button"
                   className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                   onClick={() => {
-                    conversion.reset();
+                    setInputFiles([]);
                     resetUploadFlow();
                   }}
                 >
@@ -220,11 +342,15 @@ export function ResizeImageClient({
               </div>
 
               <div className="mt-2 text-xs text-[#6b6760]">
+<<<<<<< HEAD
                 {conversion.inputFiles.length} files - {formatFileSize(beforeBytes)}
+=======
+                {inputFiles.length} files · {formatFileSize(beforeBytes)}
+>>>>>>> origin/main
               </div>
 
               <ul className="mt-3 max-h-56 divide-y divide-[#ede8df] overflow-auto rounded-xl border border-[#d4cfc4] bg-white">
-                {conversion.inputFiles.map((file, index) => (
+                {inputFiles.map((file, index) => (
                   <li key={`${file.name}-${file.size}-${index}`} className="flex items-center justify-between gap-3 px-3 py-2.5">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">{file.name}</div>
@@ -232,9 +358,17 @@ export function ResizeImageClient({
                     </div>
                     <RemoveButton
                       onClick={() => {
+<<<<<<< HEAD
                         const nextFiles = conversion.inputFiles.filter((_, fileIndex) => fileIndex !== index);
                         conversion.setInputFiles(nextFiles);
                         if (nextFiles.length === 0) resetUploadFlow();
+=======
+                        const nextFiles = inputFiles.filter((_, fileIndex) => fileIndex !== index);
+                        setInputFiles(nextFiles);
+                        if (nextFiles.length === 0) {
+                          resetUploadFlow();
+                        }
+>>>>>>> origin/main
                       }}
                     />
                   </li>
@@ -260,9 +394,18 @@ export function ResizeImageClient({
                     event.currentTarget.value = "";
                     if (pickedFiles.length === 0) return;
 
+<<<<<<< HEAD
                     const allowed = pickedFiles.filter((file) => file.size <= MAX_BACKEND_FILE_BYTES);
                     const merged = [...conversion.inputFiles, ...allowed];
                     conversion.setInputFiles(merged.slice(0, 20));
+=======
+                    const allowed = pickedFiles.filter((file) => file.size <= MAX_SIZE_BYTES);
+                    if (allowed.length === 0) return;
+
+                    const merged = [...inputFiles, ...allowed];
+                    const capped = merged.slice(0, 20);
+                    setInputFiles(capped);
+>>>>>>> origin/main
                     onUpload();
                   }}
                 />
@@ -271,6 +414,7 @@ export function ResizeImageClient({
           )}
         </div>
 
+<<<<<<< HEAD
         {conversion.inputFiles.length > 0 ? (
           <div ref={optionsRef} className="mt-6 mx-auto grid max-w-5xl grid-cols-1 gap-6">
             <div>
@@ -412,6 +556,40 @@ export function ResizeImageClient({
                   </div>
                 </div>
               ) : null}
+=======
+  {inputFiles.length > 0 ? <div className="mt-6 mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div> : null}
+
+        {inputFiles.length > 0 ? (
+        <div ref={optionsRef} className="mt-6 mx-auto grid max-w-5xl grid-cols-1 gap-6">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#6b6760]">Preset sizes</div>
+            <div className="mt-3 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
+              <AppDropdown
+                value={presetKey}
+                onChange={selectPreset}
+                ariaLabel="Preset sizes"
+                options={presets.map((p) => ({
+                  value: p.key,
+                  label: p.title,
+                  helper: p.helper,
+                }))}
+                buttonClassName="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-left text-sm font-semibold text-[#1c1a14] shadow-[0_1px_0_rgba(0,0,0,0.02)] transition hover:border-[#e8672a]/55 focus:outline-none focus:ring-2 focus:ring-[#e8672a]/25"
+                menuClassName="z-30 w-full overflow-hidden rounded-xl border border-[#d4cfc4] bg-white p-1.5 shadow-[0_12px_28px_rgba(28,26,20,0.14)]"
+                renderButtonContent={(selected) => (
+                  <span className="min-w-0">
+                    <span className="block truncate">{selected.label}</span>
+                    <span className="block truncate text-xs font-medium text-[#6b6760]">{selected.helper}</span>
+                  </span>
+                )}
+                renderOptionContent={(option, active) => (
+                  <span className="min-w-0">
+                    <span className="block truncate">{option.label}</span>
+                    <span className={"block truncate text-xs font-medium " + (active ? "text-[#f7f3ec]/85" : "text-[#6b6760]")}>{option.helper}</span>
+                  </span>
+                )}
+              />
+              <div className="mt-2 text-xs text-[#6b6760]">{preset.helper}</div>
+>>>>>>> origin/main
             </div>
 
             <div>
@@ -420,12 +598,17 @@ export function ResizeImageClient({
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
+<<<<<<< HEAD
                     disabled={!conversion.canRun}
                     onClick={runResize}
+=======
+                    disabled={!canSubmit}
+>>>>>>> origin/main
                     className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Resize
                   </button>
+<<<<<<< HEAD
 
                   {conversion.status === "running" ? (
                     <button
@@ -511,6 +694,12 @@ export function ResizeImageClient({
                   </div>
                 ) : null}
               </div>
+=======
+                </div>
+                <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
+                  Resizing runs on the backend once it is connected. The UI keeps your chosen sizes ready.
+                </div>
+>>>>>>> origin/main
             </div>
           </div>
         ) : null}
