@@ -14,7 +14,7 @@ export default function PdfToWebpPage() {
     <ToolPageShell tool={tool} showFaq>
       <PdfToImageClient
         title={alignedTitle}
-        description="Prepare PDF pages for backend conversion to WebP."
+        description="Convert each PDF page to WebP in your browser with no upload. Download page-by-page or all at once."
         defaultOutputFormat="webp"
       />
     </ToolPageShell>

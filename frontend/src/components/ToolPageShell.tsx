@@ -234,8 +234,8 @@ function getDefaultPrivacyParagraphs(tool: ToolDefinition): [string, string] {
     const sourceLabel = getFormatLabel(conversionMatch[1]);
     const targetLabel = getFormatLabel(conversionMatch[2]);
     return [
-      `Your ${sourceLabel} files will be converted to ${targetLabel} on the backend once processing is connected for ${routeTitle}.`,
-      `Review converted ${targetLabel} outputs after download to confirm clarity and compatibility before sharing.`,
+      `Your ${sourceLabel} files are converted to ${targetLabel} directly in your browser while using ${routeTitle}, so source content stays on your device.`,
+      `Review converted ${targetLabel} outputs locally before sharing to catch readability and compatibility issues without external upload processing.`,
     ];
   }
 
@@ -243,8 +243,8 @@ function getDefaultPrivacyParagraphs(tool: ToolDefinition): [string, string] {
     const sourceToken = slug === "image-to-pdf" ? "image" : slug.replace("-to-pdf", "");
     const sourceLabel = getFormatLabel(sourceToken);
     return [
-      `Your ${sourceLabel} files will be assembled into PDF pages on the backend once ${routeTitle} processing is connected.`,
-      "Check page order, clarity, and final file size after download before upload.",
+      `Your ${sourceLabel} files are assembled into PDF pages inside this browser session while running ${routeTitle}; no source files are sent to external queues.`,
+      "Check page order, clarity, and final file size locally before upload so sensitive submissions remain private from start to finish.",
     ];
   }
 
@@ -252,28 +252,28 @@ function getDefaultPrivacyParagraphs(tool: ToolDefinition): [string, string] {
     const targetToken = slug.replace("pdf-to-", "");
     const targetLabel = getFormatLabel(targetToken);
     return [
-      `PDF page rendering for ${routeTitle} will run on the backend once processing is connected.`,
-      `Exported ${targetLabel} files are available after download for your own quality review.`,
+      `PDF page rendering for ${routeTitle} runs on-device in your browser tab, so document content is not uploaded to third-party converters.`,
+      `Exported ${targetLabel} files stay local until you choose to download and share them after your own quality review.`,
     ];
   }
 
   if (slug.startsWith("compress-")) {
     return [
-      `${routeTitle} compression will run on the backend once processing is connected.`,
-      "Compare quality and file size after download to confirm portal limits are met.",
+      `${routeTitle} performs compression inside your browser memory, so sensitive photos and proofs remain on your device.`,
+      "You can iterate quality and size targets locally, then download only the approved output that passes your portal limits.",
     ];
   }
 
   if (slug.startsWith("resize-")) {
     return [
-      `${routeTitle} applies dimension and crop changes on the backend once processing is connected.`,
-      "Preview framing and readability after download to confirm requirements are met.",
+      `${routeTitle} applies dimension and crop changes locally in your browser, keeping your originals out of remote processing pipelines.`,
+      "Preview framing and readability on-device before export so identity photos, signatures, and proofs are controlled entirely on your side.",
     ];
   }
 
   return [
-    `${routeTitle} runs on the backend once processing is connected, with outputs delivered for review.`,
-    "Complete a quality check before upload to avoid repeated rejection loops and unnecessary re-processing.",
+    `${routeTitle} runs directly in your browser session, so source and output files stay on your device during processing.`,
+    "Complete a local quality check before upload to avoid repeated rejection loops and unnecessary re-processing.",
   ];
 }
 
@@ -896,7 +896,7 @@ export function ToolPageShell({
           role="note"
           className="tool-shell-offscreen privacy-note mt-6 rounded-3xl border border-[#f0c7b0] bg-[#fff7f2] p-6 sm:p-7"
         >
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Privacy and processing</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Privacy and on-device processing</h2>
           {privacyParagraphs.map((paragraph, index) => (
             <p key={`${tool.slug}-privacy-${index}`} className="mt-3 text-sm leading-7 text-[#6b6760]">
               {paragraph}

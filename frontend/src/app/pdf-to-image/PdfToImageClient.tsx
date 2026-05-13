@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
+import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
 import { runBackendConversion } from "@/lib/backendConversion";
 import { MAX_BACKEND_FILE_BYTES } from "@/lib/conversionUi";
 import type { PdfToImageOutputFormat } from "@/lib/pdfToImageRuntime";
-import { formatFileSize } from "@/lib/utils";
+import { downloadBlob, formatFileSize } from "@/lib/utils";
 
 type OutputFormat = PdfToImageOutputFormat;
 
@@ -19,12 +20,6 @@ export type PdfToImageClientProps = {
   lockOutputFormat?: boolean;
 };
 
-<<<<<<< HEAD
-=======
-const MAX_SIZE_BYTES = 100 * 1024 * 1024;
-
-
->>>>>>> origin/main
 function formatLabel(format: OutputFormat): string {
   if (format === "jpg") return "JPG";
   if (format === "png") return "PNG";
@@ -39,22 +34,18 @@ function supportsQuality(format: OutputFormat): boolean {
 export function PdfToImageClient({
   title = "PDF to Image Converter",
   description =
-<<<<<<< HEAD
     "Upload a PDF, choose output type (JPG, PNG, WebP, AVIF), and download the converted result.",
-=======
-    "Upload a PDF, choose output type (JPG, PNG, WebP, AVIF), and prepare pages for backend conversion.",
->>>>>>> origin/main
   defaultOutputFormat = "jpg",
   lockOutputFormat = false,
 }: PdfToImageClientProps = {}) {
-  const [inputFiles, setInputFiles] = useState<File[]>([]);
+  const conversion = useConversion();
   const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
 
   const [outputFormat, setOutputFormat] = useState<OutputFormat>(defaultOutputFormat);
   const [qualityPercent, setQualityPercent] = useState<number>(100);
+  const renderScale = 2;
 
   const runStepRef = useRef<HTMLDivElement | null>(null);
-<<<<<<< HEAD
   const downloadsRef = useRef<HTMLDivElement | null>(null);
 
   const accept = useMemo(() => ["application/pdf", ".pdf"], []);
@@ -63,13 +54,14 @@ export function PdfToImageClient({
     [conversion.outputs]
   );
 
-=======
-  const canSubmit = inputFiles.length > 0;
-
-  const accept = useMemo(() => ["application/pdf", ".pdf"], []);
->>>>>>> origin/main
   const shouldAutoScroll = () =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
+  useEffect(() => {
+    if (conversion.status !== "success") return;
+    if (!shouldAutoScroll()) return;
+    downloadsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [conversion.status]);
 
   useEffect(() => {
     setOutputFormat(defaultOutputFormat);
@@ -99,13 +91,8 @@ export function PdfToImageClient({
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
-<<<<<<< HEAD
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">*</span>
           Backend-powered PDF extraction
-=======
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Backend conversion in progress · UI ready
->>>>>>> origin/main
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -118,7 +105,7 @@ export function PdfToImageClient({
       <section className="mt-8 rounded-2xl border border-[#d4cfc4] bg-white p-5 shadow-[0_4px_24px_rgba(28,26,20,0.06)] sm:p-6">
         <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 1</div>
 
-        {inputFiles.length === 0 ? (
+        {conversion.inputFiles.length === 0 ? (
           <FileUploader
             label="Upload PDF"
             helperText={`Upload one PDF (max ${formatFileSize(MAX_BACKEND_FILE_BYTES)}).`}
@@ -127,11 +114,7 @@ export function PdfToImageClient({
             maxFiles={1}
             maxSizeBytes={MAX_BACKEND_FILE_BYTES}
             onFiles={(files) => {
-<<<<<<< HEAD
               conversion.setInputFiles(files.slice(0, 1));
-=======
-              setInputFiles(files.slice(0, 1));
->>>>>>> origin/main
               if (shouldAutoScroll()) {
                 onUpload();
               }
@@ -145,7 +128,7 @@ export function PdfToImageClient({
                 type="button"
                 className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                 onClick={() => {
-                    setInputFiles([]);
+                  conversion.reset();
                   resetUploadFlow();
                 }}
               >
@@ -154,7 +137,7 @@ export function PdfToImageClient({
             </div>
 
             <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-white">
-              {inputFiles.map((file, index) => (
+              {conversion.inputFiles.map((file, index) => (
                 <li key={`${file.name}-${file.size}-${index}`} className="px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -164,7 +147,7 @@ export function PdfToImageClient({
                     <RemoveButton
                       compact
                       onClick={() => {
-                        setInputFiles([]);
+                        conversion.setInputFiles([]);
                         resetUploadFlow();
                       }}
                     />
@@ -175,7 +158,7 @@ export function PdfToImageClient({
           </div>
         )}
 
-        {inputFiles.length > 0 ? (
+        {conversion.inputFiles.length > 0 ? (
           <div ref={optionsRef} className="mb-5 mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
               <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div>
@@ -232,24 +215,19 @@ export function PdfToImageClient({
           </div>
         ) : null}
 
-        {inputFiles.length > 0 ? (
+        {conversion.inputFiles.length > 0 ? (
           <div ref={runStepRef} className="mt-6">
             <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 4</div>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-<<<<<<< HEAD
                 disabled={!conversion.canRun}
                 onClick={runConversion}
-=======
-                disabled={!canSubmit}
->>>>>>> origin/main
                 className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Convert PDF to {formatLabel(outputFormat)}
               </button>
-<<<<<<< HEAD
 
               {conversion.status === "running" ? (
                 <button
@@ -325,12 +303,6 @@ export function PdfToImageClient({
                 </ul>
               </div>
             ) : null}
-=======
-            </div>
-            <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
-              PDF rendering will run on the backend once it is connected. Output settings remain ready.
-            </div>
->>>>>>> origin/main
           </div>
         ) : null}
       </section>

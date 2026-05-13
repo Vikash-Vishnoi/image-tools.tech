@@ -14,7 +14,7 @@ export default function PdfToJpgPage() {
     <ToolPageShell tool={tool} showFaq>
       <PdfToImageClient
         title={alignedTitle}
-        description="Prepare PDF pages for backend conversion to JPG."
+        description="Convert each PDF page to JPG in your browser with no upload. Download page-by-page or all at once."
         defaultOutputFormat="jpg"
       />
     </ToolPageShell>

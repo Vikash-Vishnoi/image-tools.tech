@@ -21,6 +21,7 @@
 public/sitemap*.xml
 
 # pdfjs worker (copied from node_modules by prebuild; not committed)
+public/pdf.worker.min.mjs
 
 # local reports and audits
 reports/

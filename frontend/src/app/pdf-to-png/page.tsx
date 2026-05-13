@@ -14,7 +14,7 @@ export default function PdfToPngPage() {
     <ToolPageShell tool={tool} showFaq>
       <PdfToImageClient
         title={alignedTitle}
-        description="Prepare PDF pages for backend conversion to PNG."
+        description="Convert each PDF page to PNG in your browser with no upload. Download page-by-page or all at once."
         defaultOutputFormat="png"
       />
     </ToolPageShell>
