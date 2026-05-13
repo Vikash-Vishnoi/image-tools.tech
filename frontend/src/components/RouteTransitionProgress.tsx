@@ -81,12 +81,21 @@ export function RouteTransitionProgress() {
   useEffect(() => {
     const previousPathname = lastPathnameRef.current;
     const hasRouteChanged = previousPathname !== pathname;
+    let rafId: number | null = null;
 
     if (hasRouteChanged && phase !== "idle") {
-      finish();
+      rafId = window.requestAnimationFrame(() => {
+        finish();
+      });
     }
 
     lastPathnameRef.current = pathname;
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [finish, pathname, phase]);
 
   useEffect(() => {

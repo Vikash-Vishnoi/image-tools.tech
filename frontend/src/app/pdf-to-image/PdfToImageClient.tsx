@@ -6,6 +6,7 @@ import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
+import { runBackendConversion } from "@/lib/backendConversion";
 import type { PdfToImageOutputFormat } from "@/lib/pdfToImageRuntime";
 import { downloadBlob, formatFileSize } from "@/lib/utils";
 
@@ -19,11 +20,6 @@ export type PdfToImageClientProps = {
 };
 
 const MAX_SIZE_BYTES = 100 * 1024 * 1024;
-
-// Pre-warm pdfjs after user intent (file selection) instead of on mount.
-function prewarmPdfToImageLibs() {
-  import("@/lib/pdfToImageRuntime").catch(() => {});
-}
 
 function formatLabel(format: OutputFormat): string {
   if (format === "jpg") return "JPG";
@@ -39,7 +35,7 @@ function supportsQuality(format: OutputFormat): boolean {
 export function PdfToImageClient({
   title = "PDF to Image Converter",
   description =
-    "Upload a PDF, choose output type (JPG, PNG, WebP, AVIF), and download each page as an image.",
+    "Upload a PDF, choose output type (JPG, PNG, WebP, AVIF), and download the converted result.",
   defaultOutputFormat = "jpg",
   lockOutputFormat = false,
 }: PdfToImageClientProps = {}) {
@@ -52,19 +48,12 @@ export function PdfToImageClient({
 
   const runStepRef = useRef<HTMLDivElement | null>(null);
   const downloadsRef = useRef<HTMLDivElement | null>(null);
-  const hasPrewarmedRef = useRef<boolean>(false);
 
   const accept = useMemo(() => ["application/pdf", ".pdf"], []);
   const totalOutputBytes = useMemo(
     () => conversion.outputs.reduce((sum, out) => sum + out.blob.size, 0),
     [conversion.outputs]
   );
-
-  const prewarmOnIntent = () => {
-    if (hasPrewarmedRef.current) return;
-    hasPrewarmedRef.current = true;
-    prewarmPdfToImageLibs();
-  };
 
   const shouldAutoScroll = () =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
@@ -79,12 +68,32 @@ export function PdfToImageClient({
     setOutputFormat(defaultOutputFormat);
   }, [defaultOutputFormat]);
 
+  const runConversion = async () => {
+    await conversion.run(({ files, signal, onProgress }) =>
+      runBackendConversion({
+        files,
+        signal,
+        onProgress,
+        operation: {
+          kind: "pdf-to-image",
+          outputFormat,
+          qualityPercent,
+          scale: renderScale,
+        },
+      })
+    );
+  };
+
+  const primaryOutput = conversion.outputs[0];
+  const outputCount = primaryOutput?.outputCount ?? conversion.outputs.length;
+  const isArchive = primaryOutput?.mimeType === "application/zip";
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          PDF pages to images · browser-only
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">*</span>
+          Backend-powered PDF extraction
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -106,7 +115,6 @@ export function PdfToImageClient({
             maxFiles={1}
             maxSizeBytes={MAX_SIZE_BYTES}
             onFiles={(files) => {
-              prewarmOnIntent();
               conversion.setInputFiles(files.slice(0, 1));
               if (shouldAutoScroll()) {
                 onUpload();
@@ -195,7 +203,7 @@ export function PdfToImageClient({
                 max={100}
                 step={1}
                 value={qualityPercent}
-                onChange={(e) => setQualityPercent(Number(e.currentTarget.value))}
+                onChange={(event) => setQualityPercent(Number(event.currentTarget.value))}
                 disabled={!supportsQuality(outputFormat)}
                 className="mt-3 w-full accent-[#e8672a] disabled:cursor-not-allowed disabled:opacity-50"
               />
@@ -216,31 +224,7 @@ export function PdfToImageClient({
               <button
                 type="button"
                 disabled={!conversion.canRun}
-                onClick={async () => {
-                  await conversion.run(async ({ files, signal, onProgress }) => {
-                    const sourceFile = files[0];
-                    if (!sourceFile) return [];
-
-                    const { convertPdfToImagesRuntime } = await import("@/lib/pdfToImageRuntime");
-
-                    const outputs = await convertPdfToImagesRuntime({
-                      file: sourceFile,
-                      format: outputFormat,
-                      qualityPercent,
-                      scale: renderScale,
-                      signal,
-                      onProgress,
-                    });
-
-                    return outputs.map((o) => ({
-                      blob: o.blob,
-                      filename: o.filename,
-                      mimeType: o.mimeType,
-                      originalBytes: sourceFile.size,
-                      originalName: sourceFile.name,
-                    }));
-                  });
-                }}
+                onClick={runConversion}
                 className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Convert PDF to {formatLabel(outputFormat)}
@@ -260,7 +244,9 @@ export function PdfToImageClient({
                 {conversion.status === "running"
                   ? `Converting pages... ${conversion.progress}%`
                   : conversion.status === "success"
-                    ? `Done (${conversion.outputs.length} page${conversion.outputs.length > 1 ? "s" : ""})`
+                    ? isArchive
+                      ? `Done (${outputCount} pages zipped)`
+                      : "Done"
                     : null}
               </div>
             </div>
@@ -282,48 +268,39 @@ export function PdfToImageClient({
               </div>
             ) : null}
 
-            {conversion.outputs.length > 0 ? (
+            {primaryOutput ? (
               <div ref={downloadsRef} className="mt-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-sm font-bold">
-                    Downloads ({conversion.outputs.length} files · {formatFileSize(totalOutputBytes)})
+                    Download{isArchive ? ` (${outputCount} pages)` : ""} - {formatFileSize(totalOutputBytes)}
                   </div>
                   <button
                     type="button"
                     className="rounded-full bg-[#2a7a5e] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-                    onClick={() => {
-                      conversion.outputs.forEach((out, index) => {
-                        window.setTimeout(() => {
-                          downloadBlob(out.blob, out.filename);
-                        }, index * 180);
-                      });
-                    }}
+                    onClick={() => downloadBlob(primaryOutput.blob, primaryOutput.filename)}
                   >
-                    Download all
+                    {isArchive ? "Download ZIP" : "Download"}
                   </button>
                 </div>
 
                 <ul className="mt-3 divide-y divide-[#ede8df] rounded-xl border border-[#d4cfc4] bg-[#fffdf9]">
-                  {conversion.outputs.map((out, index) => (
-                    <li
-                      key={`${out.filename}-${out.blob.size}-${index}`}
-                      className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold">{out.filename}</div>
-                        <div className="text-xs text-[#6b6760]">
-                          Page {index + 1} · {formatFileSize(out.blob.size)}
-                        </div>
+                  <li className="flex flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold">{primaryOutput.filename}</div>
+                      <div className="text-xs text-[#6b6760]">
+                        {isArchive
+                          ? `${outputCount} pages in ZIP - ${formatFileSize(primaryOutput.blob.size)}`
+                          : `${formatLabel(outputFormat)} - ${formatFileSize(primaryOutput.blob.size)}`}
                       </div>
-                      <button
-                        type="button"
-                        className="rounded-full border border-[#d4cfc4] px-3 py-1.5 text-xs font-semibold hover:bg-[#f7f3ec]"
-                        onClick={() => downloadBlob(out.blob, out.filename)}
-                      >
-                        Download
-                      </button>
-                    </li>
-                  ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="rounded-full border border-[#d4cfc4] px-3 py-1.5 text-xs font-semibold hover:bg-[#f7f3ec]"
+                      onClick={() => downloadBlob(primaryOutput.blob, primaryOutput.filename)}
+                    >
+                      {isArchive ? "Download ZIP" : "Download"}
+                    </button>
+                  </li>
                 </ul>
               </div>
             ) : null}

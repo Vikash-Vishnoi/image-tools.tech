@@ -8,6 +8,7 @@ export type ConversionOutput = {
   mimeType: string;
   originalBytes?: number;
   originalName?: string;
+  outputCount?: number;
 };
 
 export type ConverterFn = (args: {

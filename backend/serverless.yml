@@ -1,0 +1,56 @@
+service: image-tools-backend
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  architecture: x86_64
+  region: ${opt:region, "ap-south-1"}
+  stage: ${opt:stage, "prod"}
+  memorySize: 1536
+  timeout: 30
+  httpApi:
+    cors:
+      allowedOrigins:
+        - ${env:FRONTEND_ORIGIN, "https://image-tools.tech"}
+      allowedMethods:
+        - GET
+        - POST
+        - OPTIONS
+      allowedHeaders:
+        - content-type
+        - accept
+      exposedResponseHeaders:
+        - content-disposition
+        - x-image-tools-output-count
+        - x-image-tools-operation
+      maxAge: 86400
+  environment:
+    NODE_OPTIONS: --enable-source-maps
+    CORS_ORIGINS: ${env:CORS_ORIGINS, "https://image-tools.tech"}
+    MAX_FILES: ${env:MAX_FILES, "30"}
+    MAX_FILE_BYTES: ${env:MAX_FILE_BYTES, "104857600"}
+    MAX_TOTAL_INPUT_BYTES: ${env:MAX_TOTAL_INPUT_BYTES, "209715200"}
+    MAX_OUTPUT_BYTES: ${env:MAX_OUTPUT_BYTES, "52428800"}
+    MAX_PIXELS: ${env:MAX_PIXELS, "80000000"}
+    SHARP_CONCURRENCY: ${env:SHARP_CONCURRENCY, "1"}
+
+functions:
+  api:
+    handler: dist/lambda.handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: "*"
+      - httpApi:
+          path: /
+          method: "*"
+
+package:
+  patterns:
+    - dist/**
+    - node_modules/**
+    - package.json
+    - "!src/**"
+    - "!**/*.map"
+    - "!**/*.md"

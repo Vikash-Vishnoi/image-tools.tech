@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     // Generated perf reports (not source code):
     "reports/**",
     "lighthouse-reports/**",
+    // Generated worker copied during build:
+    "public/pdf.worker.min.mjs",
   ]),
 ]);
 

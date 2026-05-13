@@ -1,4 +1,4 @@
-import type { BlogPhase, BlogPost } from "./types";
+import type { BlogPost } from "./types";
 import { post as post_how_to_convert_image_to_pdf } from "./how-to-convert-image-to-pdf";
 import { post as post_how_to_compress_image_under_200kb } from "./how-to-compress-image-under-200kb";
 import { post as post_compress_image_for_government_form } from "./compress-image-for-government-form";
