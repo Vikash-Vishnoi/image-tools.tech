@@ -1,6 +1,12 @@
 import { clamp } from "@/lib/imageEngineUtils";
 
-export const MAX_BACKEND_FILE_BYTES = 100 * 1024 * 1024;
+const DEFAULT_MAX_BACKEND_FILE_BYTES = 100 * 1024 * 1024;
+const configuredMaxBackendFileBytes = Number(process.env.NEXT_PUBLIC_MAX_BACKEND_FILE_BYTES);
+
+export const MAX_BACKEND_FILE_BYTES =
+  Number.isFinite(configuredMaxBackendFileBytes) && configuredMaxBackendFileBytes > 0
+    ? Math.floor(configuredMaxBackendFileBytes)
+    : DEFAULT_MAX_BACKEND_FILE_BYTES;
 
 export const DEFAULT_IMAGE_ACCEPT = [
   "image/jpeg",

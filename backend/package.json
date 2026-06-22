@@ -9,7 +9,9 @@
     "dev": "tsx src/local.ts",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "deploy": "npm run build && serverless deploy"
+    "package:aws": "npm run build && serverless package",
+    "deploy": "npm run build && serverless deploy",
+    "deploy:aws": "npm run deploy"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.97",

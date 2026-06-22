@@ -7,8 +7,9 @@ provider:
   architecture: x86_64
   region: ${opt:region, "ap-south-1"}
   stage: ${opt:stage, "prod"}
-  memorySize: 1536
-  timeout: 30
+  memorySize: ${env:LAMBDA_MEMORY_SIZE, "2048"}
+  timeout: ${env:LAMBDA_TIMEOUT, "29"}
+  logRetentionInDays: 14
   httpApi:
     cors:
       allowedOrigins:
@@ -29,9 +30,10 @@ provider:
     NODE_OPTIONS: --enable-source-maps
     CORS_ORIGINS: ${env:CORS_ORIGINS, "https://image-tools.tech"}
     MAX_FILES: ${env:MAX_FILES, "30"}
-    MAX_FILE_BYTES: ${env:MAX_FILE_BYTES, "104857600"}
-    MAX_TOTAL_INPUT_BYTES: ${env:MAX_TOTAL_INPUT_BYTES, "209715200"}
-    MAX_OUTPUT_BYTES: ${env:MAX_OUTPUT_BYTES, "52428800"}
+    # Direct API Gateway + Lambda proxy payloads are small. Use an S3 job flow for large files.
+    MAX_FILE_BYTES: ${env:MAX_FILE_BYTES, "4194304"}
+    MAX_TOTAL_INPUT_BYTES: ${env:MAX_TOTAL_INPUT_BYTES, "4194304"}
+    MAX_OUTPUT_BYTES: ${env:MAX_OUTPUT_BYTES, "4194304"}
     MAX_PIXELS: ${env:MAX_PIXELS, "80000000"}
     SHARP_CONCURRENCY: ${env:SHARP_CONCURRENCY, "1"}
 
@@ -47,10 +49,13 @@ functions:
           method: "*"
 
 package:
+  excludeDevDependencies: true
   patterns:
     - dist/**
     - node_modules/**
     - package.json
     - "!src/**"
+    - "!dist/local.js"
+    - "!dist/local.js.map"
     - "!**/*.map"
     - "!**/*.md"
