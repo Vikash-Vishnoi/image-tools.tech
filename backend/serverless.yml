@@ -3,7 +3,7 @@ frameworkVersion: "3"
 
 provider:
   name: aws
-  runtime: nodejs20.x
+  runtime: nodejs22.x
   architecture: x86_64
   region: ${opt:region, "ap-south-1"}
   stage: ${opt:stage, "prod"}
