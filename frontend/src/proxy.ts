@@ -70,6 +70,7 @@ function buildCsp(nonce: string): string {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     `script-src ${scriptSrc}`,
     `connect-src ${connectSrc}`,
+    "frame-src https://vercel.live",
     "form-action 'self'",
     "upgrade-insecure-requests",
   ].join("; ");
