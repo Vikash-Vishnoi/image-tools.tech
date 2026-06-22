@@ -36,6 +36,18 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      {
+        // Long-term cache for the static pdfjs worker — it only changes on pdfjs-dist upgrades,
+        // which require a fresh deploy. stale-while-revalidate lets Edge CDNs refresh in background.
+        source: '/pdf.worker.min.mjs',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, stale-while-revalidate=86400',
+          },
+          { key: 'Content-Type', value: 'text/javascript' },
+        ],
+      },
     ]
   },
   async redirects() {

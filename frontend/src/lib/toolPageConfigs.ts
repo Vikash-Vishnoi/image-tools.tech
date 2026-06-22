@@ -83,7 +83,7 @@ export const FORMAT_TOOL_PAGE_CONFIGS = {
     to: "jpg",
     title: "HEIC to JPG Converter",
     description:
-      "Convert iPhone HEIC photos to JPG once backend processing is connected. Also works with .heif files.",
+      "Convert iPhone HEIC photos to JPG in your browser with no upload. Files stay on your device. Also works with .heif files.",
     inputLabel: "Upload HEIC/HEIF images",
   },
   "heic-to-png": {
@@ -91,7 +91,7 @@ export const FORMAT_TOOL_PAGE_CONFIGS = {
     to: "png",
     title: "HEIC to PNG Converter",
     description:
-      "Convert iPhone HEIC photos to PNG once backend processing is connected. Also works with .heif files.",
+      "Convert iPhone HEIC photos to PNG in your browser with no upload. Files stay on your device. Also works with .heif files.",
     inputLabel: "Upload HEIC/HEIF images",
   },
   "heic-to-webp": {
@@ -99,7 +99,7 @@ export const FORMAT_TOOL_PAGE_CONFIGS = {
     to: "webp",
     title: "HEIC to WebP Converter",
     description:
-      "Convert iPhone HEIC photos to WebP once backend processing is connected. Also works with .heif files.",
+      "Convert iPhone HEIC photos to WebP in your browser with no upload. Files stay on your device. Also works with .heif files.",
     inputLabel: "Upload HEIC/HEIF images",
   },
   "heic-to-avif": {
@@ -107,7 +107,7 @@ export const FORMAT_TOOL_PAGE_CONFIGS = {
     to: "avif",
     title: "HEIC to AVIF Converter",
     description:
-      "Convert iPhone HEIC photos to AVIF once backend processing is connected. Also works with .heif files.",
+      "Convert iPhone HEIC photos to AVIF in your browser with no upload. Files stay on your device. Also works with .heif files.",
     inputLabel: "Upload HEIC/HEIF images",
   },
   "image-converter": {
@@ -115,7 +115,7 @@ export const FORMAT_TOOL_PAGE_CONFIGS = {
     to: "png",
     title: "Universal Image Converter",
     description:
-      "Upload JPG, JPEG, PNG, WebP, AVIF, or HEIC/HEIF and convert to your chosen output extension.",
+      "Upload JPG, JPEG, PNG, WebP, AVIF, or HEIC/HEIF and convert to your chosen output extension directly in the browser.",
     inputLabel: "Upload image files",
     allowOutputSourceFormat: true,
   },
@@ -125,7 +125,7 @@ export const PDF_TOOL_PAGE_CONFIGS = {
   "image-to-pdf": {},
   "avif-to-pdf": {
     title: "AVIF to PDF Converter",
-    description: "Convert AVIF images into one PDF once backend processing is connected.",
+    description: "Convert AVIF images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
       "You can select multiple AVIF images. Max file size 100 MB each (up to 30 images).",
@@ -133,28 +133,28 @@ export const PDF_TOOL_PAGE_CONFIGS = {
   "heic-to-pdf": {
     title: "HEIC to PDF Converter",
     description:
-      "Convert iPhone HEIC photos into one PDF once backend processing is connected. Also works with .heif files.",
+      "Convert iPhone HEIC photos into one PDF in your browser. Files stay on your device. Also works with .heif files.",
     inputLabel: "Upload images",
     uploadHelperText:
       "You can select multiple HEIC/HEIF images. Max file size 100 MB each (up to 30 images).",
   },
   "jpg-to-pdf": {
     title: "JPG to PDF Converter",
-    description: "Convert JPG and JPEG images into one PDF once backend processing is connected.",
+    description: "Convert JPG and JPEG images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
       "You can select multiple JPG/JPEG images. Max file size 100 MB each (up to 30 images).",
   },
   "png-to-pdf": {
     title: "PNG to PDF Converter",
-    description: "Convert PNG images into one PDF once backend processing is connected.",
+    description: "Convert PNG images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
       "You can select multiple PNG images. Max file size 100 MB each (up to 30 images).",
   },
   "webp-to-pdf": {
     title: "WebP to PDF Converter",
-    description: "Convert WebP images into one PDF once backend processing is connected.",
+    description: "Convert WebP images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
       "You can select multiple WebP images. Max file size 100 MB each (up to 30 images).",
@@ -165,32 +165,32 @@ export const COMPRESS_TOOL_PAGE_CONFIGS = {
   "compress-image": {},
   "compress-jpg": {
     title: "Compress JPG Image",
-    description: "Compress JPG photos once backend processing is connected. Fast and mobile-friendly.",
+    description: "Compress JPG photos in your browser with no upload. Fast, private, and mobile-friendly.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload one JPG/JPEG image (up to 100 MB).",
   },
   "compress-png": {
     title: "Compress PNG Image",
-    description: "Compress PNG images once backend processing is connected while keeping visual quality.",
+    description: "Compress PNG images in your browser with no upload while keeping visual quality.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload one PNG image (up to 100 MB).",
   },
   "compress-webp": {
     title: "Compress WebP Image",
-    description: "Compress WebP images once backend processing is connected for smaller file size.",
+    description: "Compress WebP images in your browser with no upload for smaller file size.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload one WebP image (up to 100 MB).",
   },
   "compress-avif": {
     title: "Compress AVIF Image",
-    description: "Compress AVIF images once backend processing is connected.",
+    description: "Compress AVIF images in your browser with no upload. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload one AVIF image (up to 100 MB).",
   },
   "compress-heic": {
     title: "Compress HEIC Image",
     description:
-      "Compress iPhone HEIC photos once backend processing is connected. Also works with .heif files.",
+      "Compress iPhone HEIC photos in your browser with no upload. Files stay private. Also works with .heif files.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload one HEIC/HEIF image (up to 100 MB).",
   },
@@ -205,88 +205,88 @@ export const RESIZE_TOOL_PAGE_CONFIGS = {
   },
   "resize-jpg": {
     title: "Resize JPG Image",
-    description: "Resize JPG photos by pixels or presets once backend processing is connected.",
+    description: "Resize JPG photos by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload JPG/JPEG images (max 100 MB each).",
   },
   "resize-png": {
     title: "Resize PNG Image",
-    description: "Resize PNG images by pixels or presets once backend processing is connected.",
+    description: "Resize PNG images by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload PNG images (max 100 MB each).",
   },
   "resize-webp": {
     title: "Resize WebP Image",
-    description: "Resize WebP images by pixels or presets once backend processing is connected.",
+    description: "Resize WebP images by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload WebP images (max 100 MB each).",
   },
   "resize-avif": {
     title: "Resize AVIF Image",
-    description: "Resize AVIF images by pixels or presets once backend processing is connected.",
+    description: "Resize AVIF images by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload AVIF images (max 100 MB each).",
   },
   "resize-heic": {
     title: "Resize HEIC Image",
     description:
-      "Resize iPhone HEIC photos by pixels or presets once backend processing is connected. Also works with .heif files.",
+      "Resize iPhone HEIC photos by pixels or presets in your browser with no upload. Also works with .heif files.",
     inputLabel: "Upload images",
     uploadHelperText: "Upload HEIC/HEIF images (max 100 MB each).",
   },
   "resize-passport-photo": {
     title: "Resize Passport Photo 35x45mm (413x531 px)",
-    description: "Resize photo to passport size 35x45mm (413x531 px at 300 DPI) once backend processing is connected.",
+    description: "Resize photo to passport size 35x45mm (413x531 px at 300 DPI) in your browser.",
     defaultPresetKey: "passport-standard",
   },
   "resize-aadhar-photo": {
     title: "Resize Aadhaar Card Photo 35x35mm (413x413 px)",
-    description: "Resize photo to Aadhaar size 35x35mm (413x413 px at 300 DPI) once backend processing is connected.",
+    description: "Resize photo to Aadhaar size 35x35mm (413x413 px at 300 DPI) in your browser.",
     defaultPresetKey: "aadhar",
   },
   "resize-whatsapp-dp": {
     title: "Resize WhatsApp DP 500x500 px",
-    description: "Resize image to WhatsApp DP size 500x500 px once backend processing is connected.",
+    description: "Resize image to WhatsApp DP size 500x500 px in your browser.",
     defaultPresetKey: "whatsapp-dp",
   },
   "resize-instagram-post": {
     title: "Resize Instagram Post 1080x1080 px",
-    description: "Resize image to Instagram post size 1080x1080 px once backend processing is connected.",
+    description: "Resize image to Instagram post size 1080x1080 px in your browser.",
     defaultPresetKey: "instagram",
   },
   "resize-instagram-story": {
     title: "Resize Instagram Story / Reel 1080x1920 px",
-    description: "Resize image to Instagram story and reel size 1080x1920 px once backend processing is connected.",
+    description: "Resize image to Instagram story and reel size 1080x1920 px in your browser.",
     defaultPresetKey: "instagram-story",
   },
   "resize-youtube-thumbnail": {
     title: "Resize YouTube Thumbnail 1280x720 px",
-    description: "Resize image to YouTube thumbnail size 1280x720 px once backend processing is connected.",
+    description: "Resize image to YouTube thumbnail size 1280x720 px in your browser.",
     defaultPresetKey: "youtube-thumbnail",
   },
   "resize-facebook-post": {
     title: "Resize Facebook Post 1200x630 px",
-    description: "Resize image to Facebook post size 1200x630 px once backend processing is connected.",
+    description: "Resize image to Facebook post size 1200x630 px in your browser.",
     defaultPresetKey: "facebook-post",
   },
   "resize-facebook-cover": {
     title: "Resize Facebook Cover 820x312 px",
-    description: "Resize image to Facebook cover size 820x312 px once backend processing is connected.",
+    description: "Resize image to Facebook cover size 820x312 px in your browser.",
     defaultPresetKey: "facebook-cover",
   },
   "resize-signature-upload": {
     title: "Resize Signature Upload 400x150 px",
-    description: "Resize image to signature upload size 400x150 px once backend processing is connected.",
+    description: "Resize image to signature upload size 400x150 px in your browser.",
     defaultPresetKey: "signature",
   },
   "resize-2x2-photo": {
     title: "Resize 2x2 Inch Photo 600x600 px",
-    description: "Resize image to 2x2 inch photo size 600x600 px at 300 DPI once backend processing is connected.",
+    description: "Resize image to 2x2 inch photo size 600x600 px at 300 DPI in your browser.",
     defaultPresetKey: "photo-2x2",
   },
   "resize-product-square": {
     title: "Resize Product Image Square 1000x1000 px",
-    description: "Resize image to product square size 1000x1000 px once backend processing is connected.",
+    description: "Resize image to product square size 1000x1000 px in your browser.",
     defaultPresetKey: "product-square",
   },
 } as const satisfies Record<string, ResizeToolPageConfig>;

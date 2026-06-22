@@ -4,34 +4,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
+import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
-import { formatFileSize } from "@/lib/utils";
-
-const MAX_SIZE_BYTES = 100 * 1024 * 1024;
+import { runBackendConversion } from "@/lib/backendConversion";
+import {
+  DEFAULT_IMAGE_ACCEPT,
+  IMAGE_DIMENSION_PRESETS,
+  MAX_BACKEND_FILE_BYTES,
+  getDisplayHeading,
+  getImageDimensions,
+  normalizeTargetSizeKb,
+  type ImageDimensionPresetKey,
+} from "@/lib/conversionUi";
+import { downloadBlob, formatFileSize } from "@/lib/utils";
 const MAX_WIDTH_DEFAULT = 1920;
-
-
-type PresetKey =
-  | "passport-standard"
-  | "aadhar"
-  | "whatsapp-dp"
-  | "instagram"
-  | "instagram-story"
-  | "youtube-thumbnail"
-  | "facebook-post"
-  | "facebook-cover"
-  | "signature"
-  | "photo-2x2"
-  | "product-square"
-  | "custom";
-
-type Preset = {
-  key: PresetKey;
-  title: string;
-  width: number;
-  height: number;
-  helper: string;
-};
 
 export type CompressImageClientProps = {
   title?: string;
@@ -41,240 +27,120 @@ export type CompressImageClientProps = {
   uploadHelperText?: string;
 };
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
-function mmToPx(mm: number, dpi: number): number {
-  return Math.round((mm * dpi) / 25.4);
-}
-
-async function getImageDimensions(file: File): Promise<{ width: number; height: number }> {
-  if (typeof createImageBitmap === "function") {
-    const bmp = await createImageBitmap(file);
-    const width = bmp.width;
-    const height = bmp.height;
-    bmp.close();
-    return { width, height };
-  }
-
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error("Failed to decode image"));
-    });
-
-    return {
-      width: img.naturalWidth || 0,
-      height: img.naturalHeight || 0,
-    };
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-
-function getDisplayHeading(title: string): string {
-  const normalized = title.trim();
-  if (normalized.length >= 20) {
-    return normalized;
-  }
-
-  return `${normalized} Online Tool`;
-}
-
 export function CompressImageClient({
   title = "Compress Image",
-  description = "Reduce image file size with backend-ready controls.",
+  description = "Reduce image file size through the backend conversion service.",
   inputLabel = "Upload an image",
   accept: acceptProp,
   uploadHelperText,
 }: CompressImageClientProps = {}) {
-  const [inputFiles, setInputFiles] = useState<File[]>([]);
-  const hasInputFile = inputFiles.length > 0;
-  const headingTitle = useMemo(() => getDisplayHeading(title), [title]);
+  const conversion = useConversion();
+  const hasInputFile = conversion.inputFiles.length > 0;
+  const headingTitle = getDisplayHeading(title);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
+  const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
+
   const [qualityPercent, setQualityPercent] = useState<number>(80);
   const [targetSizeKbInput, setTargetSizeKbInput] = useState<string>("");
-  const [presetKey, setPresetKey] = useState<PresetKey>("custom");
-
+  const [presetKey, setPresetKey] = useState<ImageDimensionPresetKey>("custom");
   const [customWidth, setCustomWidth] = useState<number>(MAX_WIDTH_DEFAULT);
   const [customHeight, setCustomHeight] = useState<number>(MAX_WIDTH_DEFAULT);
   const [customWidthInput, setCustomWidthInput] = useState<string>(String(MAX_WIDTH_DEFAULT));
   const [customHeightInput, setCustomHeightInput] = useState<string>(String(MAX_WIDTH_DEFAULT));
   const [lockAspect, setLockAspect] = useState<boolean>(false);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
-  const { optionsRef, onUpload, resetUploadFlow } = useUploadFlowScroll();
-  const canSubmit = inputFiles.length > 0;
 
   const accept = useMemo(
     () =>
-      acceptProp ?? [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/avif",
-        "image/heic",
-        "image/heif",
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp",
-        ".avif",
-        ".heic",
-        ".heif",
-      ],
+      acceptProp ?? [...DEFAULT_IMAGE_ACCEPT],
     [acceptProp]
   );
   const acceptAttr = useMemo(() => accept.join(","), [accept]);
   const helperText =
     uploadHelperText ??
-    `Max file size ${formatFileSize(MAX_SIZE_BYTES)}. Paste from clipboard also works.`;
-
-  const presets = useMemo<Preset[]>(() => {
-    const dpi = 300;
-    return [
-      {
-        key: "passport-standard",
-        title: "Passport photo",
-        width: 413,
-        height: 531,
-        helper: "35×45mm (413×531px @ 300dpi)",
-      },
-      {
-        key: "aadhar",
-        title: "Aadhar card photo",
-        width: mmToPx(35, dpi),
-        height: mmToPx(35, dpi),
-        helper: "35×35mm (413×413px @ 300dpi)",
-      },
-      {
-        key: "whatsapp-dp",
-        title: "WhatsApp DP",
-        width: 500,
-        height: 500,
-        helper: "500×500px",
-      },
-      {
-        key: "instagram",
-        title: "Instagram post",
-        width: 1080,
-        height: 1080,
-        helper: "1080×1080px",
-      },
-      {
-        key: "instagram-story",
-        title: "Instagram story / reel",
-        width: 1080,
-        height: 1920,
-        helper: "1080×1920px",
-      },
-      {
-        key: "youtube-thumbnail",
-        title: "YouTube thumbnail",
-        width: 1280,
-        height: 720,
-        helper: "1280×720px",
-      },
-      {
-        key: "facebook-post",
-        title: "Facebook post",
-        width: 1200,
-        height: 630,
-        helper: "1200×630px",
-      },
-      {
-        key: "facebook-cover",
-        title: "Facebook cover",
-        width: 820,
-        height: 312,
-        helper: "820×312px",
-      },
-      {
-        key: "signature",
-        title: "Signature upload",
-        width: 400,
-        height: 150,
-        helper: "400×150px",
-      },
-      {
-        key: "photo-2x2",
-        title: "2×2 inch photo",
-        width: 600,
-        height: 600,
-        helper: "600×600px @ 300dpi",
-      },
-      {
-        key: "product-square",
-        title: "Product image square",
-        width: 1000,
-        height: 1000,
-        helper: "1000×1000px",
-      },
-      {
-        key: "custom",
-        title: "Custom",
-        width: 1000,
-        height: 1000,
-        helper: "Set your own size",
-      },
-    ];
-  }, []);
+    `Max file size ${formatFileSize(MAX_BACKEND_FILE_BYTES)}. Paste from clipboard also works.`;
 
   const selectedPreset = useMemo(
-    () => presets.find((p) => p.key === presetKey) ?? presets[presets.length - 1],
-    [presetKey, presets]
+    () =>
+      IMAGE_DIMENSION_PRESETS.find((preset) => preset.key === presetKey) ??
+      IMAGE_DIMENSION_PRESETS[IMAGE_DIMENSION_PRESETS.length - 1]!,
+    [presetKey]
   );
 
-  const parsedTargetSizeKb = useMemo(() => {
-    const raw = targetSizeKbInput.trim();
-    if (!raw) return null;
-
-    const value = Number(raw);
-    if (!Number.isFinite(value)) return null;
-
-    return clamp(Math.round(value), 20, 102400);
-  }, [targetSizeKbInput]);
+  const parsedTargetSizeKb = useMemo(
+    () => normalizeTargetSizeKb(targetSizeKbInput, { min: 20, max: 102400 }),
+    [targetSizeKbInput]
+  );
 
   const usesExactTargetSize = parsedTargetSizeKb !== null;
+  const targetDimensions = useMemo(() => {
+    if (presetKey !== "custom") {
+      return { width: selectedPreset.width, height: selectedPreset.height };
+    }
+
+    return {
+      width: Math.max(1, Math.round(customWidth)),
+      height: Math.max(1, Math.round(customHeight)),
+    };
+  }, [customHeight, customWidth, presetKey, selectedPreset.height, selectedPreset.width]);
+  const beforeBytes = useMemo(
+    () => conversion.inputFiles.reduce((sum, file) => sum + file.size, 0),
+    [conversion.inputFiles]
+  );
+  const afterBytes = useMemo(
+    () => conversion.outputs.reduce((sum, out) => sum + out.blob.size, 0),
+    [conversion.outputs]
+  );
 
   useEffect(() => {
-    const file = inputFiles[0];
+    const file = conversion.inputFiles[0];
     if (!file) return;
 
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const dims = await getImageDimensions(file);
-        const valid = dims.width > 0 && dims.height > 0 ? dims : null;
-        if (!cancelled) {
-          if (valid) {
-            setCustomWidth(valid.width);
-            setCustomHeight(valid.height);
-            setCustomWidthInput(String(valid.width));
-            setCustomHeightInput(String(valid.height));
-            setAspectRatio(valid.width / Math.max(1, valid.height));
-          }
-        }
-      } catch {}
+        if (!dims || cancelled || presetKey !== "custom") return;
+
+        setCustomWidth(dims.width);
+        setCustomHeight(dims.height);
+        setCustomWidthInput(String(dims.width));
+        setCustomHeightInput(String(dims.height));
+        setAspectRatio(dims.width / Math.max(1, dims.height));
+      } catch {
+        // Keep default dimensions when probing fails.
+      }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [inputFiles]);
+  }, [conversion.inputFiles, presetKey]);
+
+  const runCompression = async () => {
+    await conversion.run(({ files, signal, onProgress }) =>
+      runBackendConversion({
+        files,
+        signal,
+        onProgress,
+        operation: {
+          kind: "compress",
+          qualityPercent,
+          targetKb: parsedTargetSizeKb ?? undefined,
+          outputFormat: usesExactTargetSize ? undefined : "source",
+          width: targetDimensions.width,
+          height: targetDimensions.height,
+        },
+      })
+    );
+  };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">✦</span>
-          Backend compression in progress · UI ready
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">*</span>
+          Backend-powered compression
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {headingTitle}
@@ -295,9 +161,9 @@ export function CompressImageClient({
               accept={accept}
               multiple={false}
               maxFiles={1}
-              maxSizeBytes={MAX_SIZE_BYTES}
+              maxSizeBytes={MAX_BACKEND_FILE_BYTES}
               onFiles={(files) => {
-                setInputFiles(files);
+                conversion.setInputFiles(files);
                 onUpload();
               }}
             />
@@ -309,7 +175,7 @@ export function CompressImageClient({
                   type="button"
                   className="text-sm text-[#6b6760] underline underline-offset-4 hover:text-[#1c1a14]"
                   onClick={() => {
-                    setInputFiles([]);
+                    conversion.reset();
                     resetUploadFlow();
                   }}
                 >
@@ -320,12 +186,12 @@ export function CompressImageClient({
               <ul className="mt-3 divide-y divide-[#ede8df] overflow-hidden rounded-xl border border-[#d4cfc4] bg-white">
                 <li className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">{inputFiles[0]?.name}</div>
-                    <div className="text-xs text-[#6b6760]">{formatFileSize(inputFiles[0]!.size)}</div>
+                    <div className="truncate text-sm font-semibold">{conversion.inputFiles[0]?.name}</div>
+                    <div className="text-xs text-[#6b6760]">{formatFileSize(conversion.inputFiles[0]!.size)}</div>
                   </div>
                   <RemoveButton
                     onClick={() => {
-                      setInputFiles([]);
+                      conversion.setInputFiles([]);
                       resetUploadFlow();
                     }}
                   />
@@ -345,11 +211,11 @@ export function CompressImageClient({
                   type="file"
                   className="hidden"
                   accept={acceptAttr}
-                  onChange={(e) => {
-                    const nextFile = e.currentTarget.files?.[0] ?? null;
-                    e.currentTarget.value = "";
-                    if (!nextFile || nextFile.size > MAX_SIZE_BYTES) return;
-                    setInputFiles([nextFile]);
+                  onChange={(event) => {
+                    const nextFile = event.currentTarget.files?.[0] ?? null;
+                    event.currentTarget.value = "";
+                    if (!nextFile || nextFile.size > MAX_BACKEND_FILE_BYTES) return;
+                    conversion.setInputFiles([nextFile]);
                     onUpload();
                   }}
                 />
@@ -358,239 +224,248 @@ export function CompressImageClient({
           )}
         </div>
 
-  {hasInputFile ? <div className="mt-6 mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div> : null}
-
         {hasInputFile ? (
-        <div ref={optionsRef} className="mt-6 mx-auto grid max-w-5xl grid-cols-1 gap-6">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#6b6760]">Compression level</div>
-            <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
-              <div>
+          <div ref={optionsRef} className="mt-6 mx-auto grid max-w-5xl grid-cols-1 gap-6">
+            <div>
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 2</div>
+              <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#6b6760]">Compression level</div>
+              <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
                 <div className="text-sm font-medium">Exact target size</div>
                 <div className="mt-1 text-xs text-[#6b6760]">
-                  Enter a size and we will generate output at or below that size.
+                  Enter a size and the backend will try to generate output at or below that size.
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <div className="text-xs text-[#6b6760]">Target size (KB)</div>
+                    <input
+                      type="number"
+                      min={20}
+                      value={targetSizeKbInput}
+                      onChange={(event) => setTargetSizeKbInput(event.currentTarget.value)}
+                      onBlur={() => {
+                        if (parsedTargetSizeKb !== null) setTargetSizeKbInput(String(parsedTargetSizeKb));
+                      }}
+                      placeholder="Enter target size in KB"
+                      className="mt-1 w-full rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-sm"
+                    />
+                  </label>
+
+                  <div className="text-xs text-[#6b6760] sm:pt-6">
+                    Expected final output: {usesExactTargetSize
+                      ? `<= ${formatFileSize(Math.round(parsedTargetSizeKb * 1024))}`
+                      : "Managed by quality"}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <div className="text-xs text-[#6b6760]">Target size (KB)</div>
-                  <input
-                    type="number"
-                    min={20}
-                    value={targetSizeKbInput}
-                    onChange={(e) => setTargetSizeKbInput(e.currentTarget.value)}
-                    onBlur={() => {
-                      if (parsedTargetSizeKb !== null) {
-                        setTargetSizeKbInput(String(parsedTargetSizeKb));
-                      }
-                    }}
-                    placeholder="Enter target size in KB"
-                    className="mt-1 w-full rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-sm"
-                  />
-                </label>
-
-                <div className="text-xs text-[#6b6760] sm:pt-6">
-                  Expected final output: {usesExactTargetSize
-                    ? `<= ${formatFileSize(Math.round(parsedTargetSizeKb * 1024))}`
-                    : "Managed by quality"}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center gap-3" aria-hidden="true">
-              <span className="h-px flex-1 bg-[#ede8df]" />
-              <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#6b6760]">OR</span>
-              <span className="h-px flex-1 bg-[#ede8df]" />
-            </div>
-
-            <div className="mt-5 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
-              <div className="text-sm font-medium">Quality</div>
-              <div className="mt-2 text-sm text-[#6b6760]">{qualityPercent}%</div>
-              <input
-                type="range"
-                min={20}
-                max={95}
-                step={1}
-                value={qualityPercent}
-                onChange={(e) => {
-                  // If exact target mode is active, moving quality should switch back to quality mode.
-                  if (usesExactTargetSize) {
-                    setTargetSizeKbInput("");
-                  }
-                  setQualityPercent(Number(e.currentTarget.value));
-                }}
-                className="mt-3 w-full accent-[#e8672a]"
-              />
-              <div className="mt-2 text-xs text-[#6b6760]">
-                {usesExactTargetSize
-                  ? "Exact target size is active. Move the slider to switch back to quality mode."
-                  : "Higher quality keeps more detail but creates larger files."}
-              </div>
-            </div>
-
-            <div className="mt-5 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
-              <div className="text-sm font-medium">Dimensions (Optional)</div>
-              <div className="mt-1 text-xs text-[#6b6760]">
-                Choose a preset or select Custom.
+              <div className="mt-5 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-[#ede8df]" />
+                <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#6b6760]">OR</span>
+                <span className="h-px flex-1 bg-[#ede8df]" />
               </div>
 
-              <div className="mt-3">
-                <AppDropdown
-                  value={presetKey}
-                  onChange={(value) => setPresetKey(value)}
-                  ariaLabel="Preset sizes"
-                  options={presets.map((p) => ({
-                    value: p.key,
-                    label: p.title,
-                    helper: p.helper,
-                  }))}
-                  buttonClassName="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-left text-sm font-semibold text-[#1c1a14] shadow-[0_1px_0_rgba(0,0,0,0.02)] transition hover:border-[#e8672a]/55 focus:outline-none focus:ring-2 focus:ring-[#e8672a]/25"
-                  menuClassName="z-30 w-full overflow-hidden rounded-xl border border-[#d4cfc4] bg-white p-1.5 shadow-[0_12px_28px_rgba(28,26,20,0.14)]"
-                  renderButtonContent={(selected) => (
-                    <span className="min-w-0">
-                      <span className="block truncate">{selected.label}</span>
-                      <span className="block truncate text-xs font-medium text-[#6b6760]">{selected.helper}</span>
-                    </span>
-                  )}
-                  renderOptionContent={(option, active) => (
-                    <span className="min-w-0">
-                      <span className="block truncate">{option.label}</span>
-                      <span className={"block truncate text-xs font-medium " + (active ? "text-[#f7f3ec]/85" : "text-[#6b6760]")}>{option.helper}</span>
-                    </span>
-                  )}
+              <div className="mt-5 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
+                <div className="text-sm font-medium">Quality</div>
+                <div className="mt-2 text-sm text-[#6b6760]">{qualityPercent}%</div>
+                <input
+                  type="range"
+                  min={20}
+                  max={95}
+                  step={1}
+                  value={qualityPercent}
+                  onChange={(event) => {
+                    if (usesExactTargetSize) setTargetSizeKbInput("");
+                    setQualityPercent(Number(event.currentTarget.value));
+                  }}
+                  className="mt-3 w-full accent-[#e8672a]"
                 />
               </div>
 
-              {presetKey === "custom" ? (
+              <div className="mt-5 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
+                <div className="text-sm font-medium">Dimensions</div>
+                <div className="mt-1 text-xs text-[#6b6760]">Choose a preset or select Custom.</div>
+
                 <div className="mt-3">
-                  <label className="mb-3 inline-flex items-center gap-2 text-sm text-[#6b6760]">
-                    <input
-                      type="checkbox"
-                      checked={lockAspect}
-                      onChange={(e) => setLockAspect(e.currentTarget.checked)}
-                      className="accent-[#e8672a]"
-                    />
-                    Lock aspect ratio
-                  </label>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="block">
-                    <div className="text-xs text-[#6b6760]">Width</div>
-                    <input
-                      type="number"
-                      min={1}
-                      value={customWidthInput}
-                      onChange={(e) => {
-                        const raw = e.currentTarget.value;
-                        setCustomWidthInput(raw);
-                        if (raw.trim() === "") return;
-
-                        const nextW = Number(raw);
-                        if (!Number.isFinite(nextW) || nextW <= 0) return;
-                        setCustomWidth(nextW);
-
-                        if (lockAspect) {
-                          const nextH = Math.round(nextW / Math.max(0.0001, aspectRatio));
-                          setCustomHeight(nextH);
-                          setCustomHeightInput(String(nextH));
-                        } else {
-                          setAspectRatio(nextW / Math.max(1, customHeight));
-                        }
-                      }}
-                      onBlur={() => {
-                        const raw = customWidthInput.trim();
-                        if (!raw) {
-                          setCustomWidthInput(String(customWidth));
-                          return;
-                        }
-                        const parsed = Number(raw);
-                        if (!Number.isFinite(parsed) || parsed <= 0) {
-                          setCustomWidthInput(String(customWidth));
-                          return;
-                        }
-                        const next = Math.round(parsed);
-                        setCustomWidth(next);
-                        setCustomWidthInput(String(next));
-                      }}
-                      className="mt-1 w-full rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-sm"
-                    />
-                  </label>
-
-                  <label className="block">
-                    <div className="text-xs text-[#6b6760]">Height</div>
-                    <input
-                      type="number"
-                      min={1}
-                      value={customHeightInput}
-                      onChange={(e) => {
-                        const raw = e.currentTarget.value;
-                        setCustomHeightInput(raw);
-                        if (raw.trim() === "") return;
-
-                        const nextH = Number(raw);
-                        if (!Number.isFinite(nextH) || nextH <= 0) return;
-                        setCustomHeight(nextH);
-
-                        if (lockAspect) {
-                          const nextW = Math.round(nextH * aspectRatio);
-                          setCustomWidth(nextW);
-                          setCustomWidthInput(String(nextW));
-                        } else {
-                          setAspectRatio(Math.max(1, customWidth) / nextH);
-                        }
-                      }}
-                      onBlur={() => {
-                        const raw = customHeightInput.trim();
-                        if (!raw) {
-                          setCustomHeightInput(String(customHeight));
-                          return;
-                        }
-                        const parsed = Number(raw);
-                        if (!Number.isFinite(parsed) || parsed <= 0) {
-                          setCustomHeightInput(String(customHeight));
-                          return;
-                        }
-                        const next = Math.round(parsed);
-                        setCustomHeight(next);
-                        setCustomHeightInput(String(next));
-                      }}
-                      className="mt-1 w-full rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-sm"
-                    />
-                  </label>
-
-                  <div className="mt-1 text-xs text-[#6b6760] sm:col-span-2">
-                    Starts from original image size. Compression preserves aspect ratio.
-                  </div>
-                  </div>
+                  <AppDropdown
+                    value={presetKey}
+                    onChange={(value) => setPresetKey(value)}
+                    ariaLabel="Preset sizes"
+                    options={IMAGE_DIMENSION_PRESETS.map((preset) => ({
+                      value: preset.key,
+                      label: preset.title,
+                      helper: preset.helper,
+                    }))}
+                    buttonClassName="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-left text-sm font-semibold text-[#1c1a14] shadow-[0_1px_0_rgba(0,0,0,0.02)] transition hover:border-[#e8672a]/55 focus:outline-none focus:ring-2 focus:ring-[#e8672a]/25"
+                    menuClassName="z-30 w-full overflow-hidden rounded-xl border border-[#d4cfc4] bg-white p-1.5 shadow-[0_12px_28px_rgba(28,26,20,0.14)]"
+                    renderButtonContent={(selected) => (
+                      <span className="min-w-0">
+                        <span className="block truncate">{selected.label}</span>
+                        <span className="block truncate text-xs font-medium text-[#6b6760]">{selected.helper}</span>
+                      </span>
+                    )}
+                    renderOptionContent={(option, active) => (
+                      <span className="min-w-0">
+                        <span className="block truncate">{option.label}</span>
+                        <span className={"block truncate text-xs font-medium " + (active ? "text-[#f7f3ec]/85" : "text-[#6b6760]")}>{option.helper}</span>
+                      </span>
+                    )}
+                  />
                 </div>
-              ) : (
-                <div className="mt-3 text-xs text-[#6b6760]">
-                  Using {selectedPreset.width} x {selectedPreset.height}px
-                </div>
-              )}
 
+                {presetKey === "custom" ? (
+                  <div className="mt-3">
+                    <label className="mb-3 inline-flex items-center gap-2 text-sm text-[#6b6760]">
+                      <input
+                        type="checkbox"
+                        checked={lockAspect}
+                        onChange={(event) => setLockAspect(event.currentTarget.checked)}
+                        className="accent-[#e8672a]"
+                      />
+                      Lock aspect ratio
+                    </label>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label className="block">
+                        <div className="text-xs text-[#6b6760]">Width</div>
+                        <input
+                          type="number"
+                          min={1}
+                          value={customWidthInput}
+                          onChange={(event) => {
+                            const raw = event.currentTarget.value;
+                            setCustomWidthInput(raw);
+                            const nextWidth = Number(raw);
+                            if (!Number.isFinite(nextWidth) || nextWidth <= 0) return;
+                            setCustomWidth(nextWidth);
+                            if (lockAspect) {
+                              const nextHeight = Math.round(nextWidth / Math.max(0.0001, aspectRatio));
+                              setCustomHeight(nextHeight);
+                              setCustomHeightInput(String(nextHeight));
+                            }
+                          }}
+                          onBlur={() => {
+                            const parsed = Number(customWidthInput);
+                            const next = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : customWidth;
+                            setCustomWidth(next);
+                            setCustomWidthInput(String(next));
+                          }}
+                          className="mt-1 w-full rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-sm"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <div className="text-xs text-[#6b6760]">Height</div>
+                        <input
+                          type="number"
+                          min={1}
+                          value={customHeightInput}
+                          onChange={(event) => {
+                            const raw = event.currentTarget.value;
+                            setCustomHeightInput(raw);
+                            const nextHeight = Number(raw);
+                            if (!Number.isFinite(nextHeight) || nextHeight <= 0) return;
+                            setCustomHeight(nextHeight);
+                            if (lockAspect) {
+                              const nextWidth = Math.round(nextHeight * aspectRatio);
+                              setCustomWidth(nextWidth);
+                              setCustomWidthInput(String(nextWidth));
+                            }
+                          }}
+                          onBlur={() => {
+                            const parsed = Number(customHeightInput);
+                            const next = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : customHeight;
+                            setCustomHeight(next);
+                            setCustomHeightInput(String(next));
+                          }}
+                          className="mt-1 w-full rounded-xl border border-[#d4cfc4] bg-white px-3 py-2 text-sm"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3 text-xs text-[#6b6760]">
+                    Using {selectedPreset.width} x {selectedPreset.height}px
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div>
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 3</div>
-            <div className="mt-5">
+            <div>
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--ember-ink)]">Step 3</div>
+              <div className="mt-5">
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
-                    disabled={!canSubmit}
+                    disabled={!conversion.canRun}
+                    onClick={runCompression}
                     className="inline-flex items-center justify-center rounded-full bg-[#e8672a] px-9 py-3.5 text-lg font-semibold text-white transition hover:bg-[#ff8c5a] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Compress
                   </button>
+
+                  {conversion.status === "running" ? (
+                    <button
+                      type="button"
+                      onClick={() => conversion.cancel()}
+                      className="inline-flex items-center justify-center rounded-full border border-[#d4cfc4] px-7 py-3.5 text-lg font-medium transition hover:bg-[#f7f3ec]"
+                    >
+                      Cancel
+                    </button>
+                  ) : null}
                 </div>
-                <div className="mt-4 rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-3 text-sm text-[#6b6760]">
-                  Compression runs on the backend once it is connected. Your selections are ready for the API.
-                </div>
+
+                {conversion.status === "running" ? (
+                  <div className="mt-4">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#ede8df]">
+                      <div className="h-full bg-[#e8672a] transition-[width]" style={{ width: `${conversion.progress}%` }} />
+                    </div>
+                    <div className="mt-2 text-center text-sm text-[#6b6760]">
+                      Compressing... {conversion.progress}%
+                    </div>
+                  </div>
+                ) : null}
+
+                {conversion.error ? (
+                  <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+                    {conversion.error}
+                  </div>
+                ) : null}
+
+                {conversion.status === "success" && conversion.outputs.length > 0 ? (
+                  <div className="mt-5 space-y-3">
+                    <div className="rounded-xl border border-[#b8ddc9] bg-[#e8f5ee] p-4">
+                      <div className="text-sm font-semibold text-[var(--forest-ink)]">Result</div>
+                      <div className="mt-2 text-sm text-[var(--forest-ink)]">
+                        {formatFileSize(beforeBytes)} to {formatFileSize(afterBytes)}
+                      </div>
+                    </div>
+
+                    <ul className="divide-y divide-[#d4cfc4] overflow-hidden rounded-xl border border-[#d4cfc4] bg-white">
+                      {conversion.outputs.map((out, index) => (
+                        <li
+                          key={`${out.filename}-${out.blob.size}-${index}`}
+                          className="flex flex-col items-start gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold">{out.filename}</div>
+                            <div className="text-xs text-[#6b6760]">{formatFileSize(out.blob.size)}</div>
+                          </div>
+                          <button
+                            type="button"
+                            className="rounded-full bg-[#2a7a5e] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                            onClick={() => downloadBlob(out.blob, out.filename)}
+                          >
+                            Download
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
         ) : null}
       </section>
     </div>
