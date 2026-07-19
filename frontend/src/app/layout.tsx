@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
+import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { DeferredAnalytics } from "../components/DeferredAnalytics";
@@ -14,6 +15,7 @@ const SITE_DESCRIPTION =
   "Free image converter tools: compress, resize, and convert images with no upload. Works on mobile and helps meet government form upload limits.";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://image-tools.tech";
 const NORMALIZED_SITE_URL = SITE_URL.replace(/\/$/, "");
+const CLARITY_PROJECT_ID = "xoxnohaqkl";
 const TWITTER_CREATOR = process.env.NEXT_PUBLIC_TWITTER_CREATOR ?? "@imagetoolstech";
 const HOME_OG_IMAGE = getOgSvgPath("home");
 const GRAIN_OVERLAY_STYLE = {
@@ -221,6 +223,13 @@ export default async function RootLayout({
       className="h-full antialiased"
     >
       <head>
+        <Script id="microsoft-clarity" strategy="beforeInteractive" nonce={nonce}>
+          {`(function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");`}
+        </Script>
         <link
           rel="preload"
           href="/fonts/syne-latin.woff2"
