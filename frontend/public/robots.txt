@@ -1,9 +1,3 @@
-# *
 User-agent: *
 Allow: /
-
-# Host
-Host: https://image-tools.tech
-
-# Sitemaps
 Sitemap: https://image-tools.tech/sitemap.xml
