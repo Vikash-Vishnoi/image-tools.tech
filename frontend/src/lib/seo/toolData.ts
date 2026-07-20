@@ -1,4 +1,4 @@
-﻿import {
+import {
   pngToWebpFAQs,
   resizeAadharPhotoFAQs,
   resizePassportPhotoFAQs,
@@ -1226,6 +1226,96 @@ const JPG_TO_PDF_HOW_TO: ToolHowToTemplate = {
   ],
 };
 
+const RESIZE_WHATSAPP_DP_FAQS: FaqItem[] = [
+  { question: "What is the best size for a WhatsApp DP?", answer: "The ideal size is 500x500 pixels. WhatsApp requires a 1:1 aspect ratio (a perfect square). If you upload a rectangle, WhatsApp will force you to crop it." },
+  { question: "Will I lose quality when resizing my DP?", answer: "No, resizing to exactly 500x500 pixels prevents WhatsApp's aggressive automatic compression from ruining your photo's clarity." },
+  { question: "Are my photos uploaded to a server?", answer: "No. All resizing happens securely in your web browser. Your personal photos never leave your device." }
+];
+
+const RESIZE_WHATSAPP_DP_HOW_TO: ToolHowToTemplate = {
+  name: "How to resize your photo for a WhatsApp profile picture",
+  description: "Perfectly crop and resize your image to the ideal 500x500 square for WhatsApp.",
+  steps: [
+    { name: "Upload your image", text: "Select the photo you want to use as your profile picture." },
+    { name: "Auto-detect preset", text: "The tool automatically detects your image and sets the target to 500x500 pixels." },
+    { name: "Adjust crop area", text: "Move and scale the crop box to focus exactly on your face or subject." },
+    { name: "Preview the crop", text: "Ensure the square crop looks perfect." },
+    { name: "Download and update", text: "Download the resized image and upload it directly to WhatsApp." }
+  ]
+};
+
+const RESIZE_INSTAGRAM_POST_FAQS: FaqItem[] = [
+  { question: "What is the standard Instagram post size for 2026?", answer: "The standard square post is 1080x1080 pixels (1:1 ratio). This tool perfectly crops your images to this size." },
+  { question: "How do I avoid Instagram cropping my photo?", answer: "By pre-resizing your image to 1080x1080 pixels here, you bypass Instagram's internal cropping tool, giving you full control over framing." },
+  { question: "Does this tool work on mobile?", answer: "Yes, you can resize photos directly from your iPhone or Android browser without installing any apps." }
+];
+
+const RESIZE_INSTAGRAM_POST_HOW_TO: ToolHowToTemplate = {
+  name: "How to crop and resize photos for Instagram",
+  description: "Prepare your photos for Instagram with the perfect 1080x1080 pixel square crop.",
+  steps: [
+    { name: "Upload photo", text: "Select the photo from your device." },
+    { name: "Apply Instagram preset", text: "The tool automatically applies the 1080x1080 pixel Instagram square preset." },
+    { name: "Frame the subject", text: "Pan and scale the image to frame the subject perfectly inside the box." },
+    { name: "Verify borders", text: "Verify that no important details are cut off by the square borders." },
+    { name: "Download", text: "Download the optimized image for instant Instagram publishing." }
+  ]
+};
+
+const RESIZE_SIGNATURE_UPLOAD_FAQS: FaqItem[] = [
+  { question: "What are the signature size requirements for Indian exams?", answer: "Most portals (SSC, UPSC, IBPS) require a signature dimension of around 400x150 pixels and a file size between 10KB and 20KB." },
+  { question: "How do I make my signature look clear on a white background?", answer: "Sign on a blank white paper with a black or dark blue pen in good lighting. Upload it here, and we will crop and resize it sharply." },
+  { question: "Does resizing my signature change the file size?", answer: "Yes, resizing the physical dimensions (e.g., to 400x150 px) naturally reduces the file size, making it easier to hit that 10KB-20KB limit." }
+];
+
+const RESIZE_SIGNATURE_UPLOAD_HOW_TO: ToolHowToTemplate = {
+  name: "How to resize your signature for government form uploads",
+  description: "Resize and crop your signature photo to meet strict government portal requirements.",
+  steps: [
+    { name: "Capture signature", text: "Take a clear photo of your signature on white paper." },
+    { name: "Upload photo", text: "Upload the photo to the tool." },
+    { name: "Frame tightly", text: "Use the crop box to tightly frame only the signature, leaving little whitespace." },
+    { name: "Resize automatically", text: "The tool will resize it to the standard 400x150 pixel format." },
+    { name: "Download and check size", text: "Download the signature and check the file size (compress further if needed)." }
+  ]
+};
+
+const PDF_TO_IMAGE_FAQS: FaqItem[] = [
+  { question: "Can I extract multiple pages from a PDF to images?", answer: "Yes, you can convert a multi-page PDF into separate images. You can choose to download a specific page or all pages at once." },
+  { question: "Which image format should I choose for my PDF conversion?", answer: "Choose JPG for standard sharing and forms, PNG for documents with text that needs to remain crisp, or WebP/AVIF for web publishing." },
+  { question: "Is this PDF to Image converter secure?", answer: "Absolutely. Unlike other tools that upload your PDFs to a cloud server, this tool extracts the images entirely inside your browser." }
+];
+
+const PDF_TO_IMAGE_HOW_TO: ToolHowToTemplate = {
+  name: "How to convert PDF documents into image files",
+  description: "Extract high-quality images from PDF pages right in your browser.",
+  steps: [
+    { name: "Select PDF", text: "Select your PDF document from your device." },
+    { name: "Choose format", text: "Choose your preferred output format (JPG, PNG, WebP, or AVIF)." },
+    { name: "Preview pages", text: "The tool will render previews of every page in your PDF." },
+    { name: "Download", text: "Click download on individual pages, or use the 'Download All' option." },
+    { name: "Save", text: "Save the images to your device for easy sharing." }
+  ]
+};
+
+const PNG_TO_PDF_FAQS: FaqItem[] = [
+  { question: "Can I combine multiple PNGs into one PDF?", answer: "Yes. You can select multiple PNG files from your device and combine them into a single, multi-page PDF document." },
+  { question: "Will transparent PNG backgrounds turn black in the PDF?", answer: "Our tool safely flattens transparent PNG backgrounds to white, ensuring your document prints and displays correctly." },
+  { question: "Is there a limit to how many PNGs I can convert?", answer: "Since the conversion happens in your browser using your device's memory, you can safely combine dozens of images without hitting server limits." }
+];
+
+const PNG_TO_PDF_HOW_TO: ToolHowToTemplate = {
+  name: "How to combine multiple PNG images into a PDF",
+  description: "Convert and bundle PNG images into a single PDF document securely.",
+  steps: [
+    { name: "Select PNGs", text: "Select one or more PNG files from your computer or phone." },
+    { name: "Arrange order", text: "Drag and drop the images to arrange them in the correct page order." },
+    { name: "Set layout", text: "Choose your page size (A4 is recommended for documents)." },
+    { name: "Generate PDF", text: "Click generate to combine the PNGs into a single document." },
+    { name: "Review and download", text: "Review the PDF preview and download your final document." }
+  ]
+};
+
 export const TOOLS = [
   {
     slug: "image-converter",
@@ -1275,7 +1365,7 @@ export const TOOLS = [
   {
     slug: "heic-to-webp",
     path: "/heic-to-webp",
-    title: "HEIC to WebP Converter â€” Free, No Upload, Works on Mobile",
+    title: "HEIC to WebP Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert HEIC photos to WebP free in your browser for smaller, web-ready files. No upload needed, so images stay private. Works on Android and iPhone.",
     keywords: [
@@ -1292,7 +1382,7 @@ export const TOOLS = [
   {
     slug: "heic-to-avif",
     path: "/heic-to-avif",
-    title: "HEIC to AVIF Converter â€” Free, No Upload, Smaller Files",
+    title: "HEIC to AVIF Converter — Free, No Upload, Smaller Files",
     description:
       "Convert iPhone HEIC and HEIF photos to AVIF in your browser with no upload. Smaller files at high quality. Works on Android and iPhone.",
     keywords: [
@@ -1309,9 +1399,9 @@ export const TOOLS = [
   {
     slug: "compress-image",
     path: "/compress-image",
-    title: "Compress Image for WhatsApp â€” Reduce Size Free",
+    title: "Compress Image for WhatsApp — Reduce Size Free",
     description:
-      "Compress JPG/PNG/WebP free in your browserâ€”no upload needed. Works on mobile and helps meet government form upload limits.",
+      "Compress JPG/PNG/WebP free in your browser—no upload needed. Works on mobile and helps meet government form upload limits.",
     keywords: [
       "compress image",
       "compress for whatsapp",
@@ -1325,7 +1415,7 @@ export const TOOLS = [
   {
     slug: "compress-jpg",
     path: "/compress-jpg",
-    title: "Compress JPG Without Losing Quality â€” Free Online",
+    title: "Compress JPG Without Losing Quality — Free Online",
     description:
       "Compress JPG photos free in your browser to reduce file size for uploads and sharing. No upload needed, so images stay private. Works on Android and iPhone.",
     keywords: ["compress jpg", "jpg compressor", "reduce jpg size", "no upload"],
@@ -1336,7 +1426,7 @@ export const TOOLS = [
   {
     slug: "compress-png",
     path: "/compress-png",
-    title: "Compress PNG File Size Online â€” Free, No Upload",
+    title: "Compress PNG File Size Online — Free, No Upload",
     description:
       "Compress PNG images in your browser with no upload. Keep quality while reducing file size for WhatsApp, email, and government portals. Works on mobile.",
     keywords: ["compress png", "png compressor", "reduce png size", "no upload"],
@@ -1347,7 +1437,7 @@ export const TOOLS = [
   {
     slug: "compress-webp",
     path: "/compress-webp",
-    title: "Compress WebP Image â€” Free, No Upload, Works on Mobile",
+    title: "Compress WebP Image — Free, No Upload, Works on Mobile",
     description:
       "Compress WebP images in your browser with no upload for smaller files and faster sharing. Works on Android and iPhone. Files stay on your device.",
     keywords: ["compress webp", "webp compressor", "reduce webp size", "no upload"],
@@ -1358,9 +1448,9 @@ export const TOOLS = [
   {
     slug: "compress-avif",
     path: "/compress-avif",
-    title: "Compress AVIF Image â€” Free, No Upload, Works on Mobile",
+    title: "Compress AVIF Image — Free, No Upload, Works on Mobile",
     description:
-      "Compress AVIF images in your browser with no upload. Files stay on your deviceâ€”100% private. Works on Android and iPhone. Reduces size instantly.",
+      "Compress AVIF images in your browser with no upload. Files stay on your device—100% private. Works on Android and iPhone. Reduces size instantly.",
     keywords: ["compress avif", "avif compressor", "reduce avif size", "no upload"],
     faqs: COMPRESS_AVIF_FAQS,
     howTo: COMPRESS_AVIF_HOW_TO,
@@ -1369,9 +1459,9 @@ export const TOOLS = [
   {
     slug: "compress-heic",
     path: "/compress-heic",
-    title: "Compress iPhone HEIC Photos â€” Reduce Size Free",
+    title: "Compress iPhone HEIC Photos — Reduce Size Free",
     description:
-      "Compress iPhone HEIC photos in your browser with no uploadâ€”completely private. Reduce file size for WhatsApp, email, and government form uploads.",
+      "Compress iPhone HEIC photos in your browser with no upload—completely private. Reduce file size for WhatsApp, email, and government form uploads.",
     keywords: ["compress heic", "heic compressor", "reduce heic size", "no upload"],
     faqs: COMPRESS_HEIC_FAQS,
     howTo: COMPRESS_HEIC_HOW_TO,
@@ -1380,7 +1470,7 @@ export const TOOLS = [
   {
     slug: "png-to-webp",
     path: "/png-to-webp",
-    title: "PNG to WebP Converter â€” Reduce Size 30%, Free",
+    title: "PNG to WebP Converter — Reduce Size 30%, Free",
     description:
       "Convert PNG to WebP free in your browser for faster page loads and smaller files. No upload needed, so images stay private. Works on Android and iPhone.",
     keywords: ["png to webp", "convert png", "webp converter", "no upload"],
@@ -1390,9 +1480,9 @@ export const TOOLS = [
   {
     slug: "jpg-to-png",
     path: "/jpg-to-png",
-    title: "JPG to PNG Converter â€” Free, No Upload, Works on Mobile",
+    title: "JPG to PNG Converter — Free, No Upload, Works on Mobile",
     description:
-      "Convert JPG to PNG free in your browserâ€”no upload needed. Works on Android, iPhone, Windows, and Mac. Supports transparent backgrounds automatically.",
+      "Convert JPG to PNG free in your browser—no upload needed. Works on Android, iPhone, Windows, and Mac. Supports transparent backgrounds automatically.",
     keywords: ["jpg to png", "convert jpg", "png converter", "no upload"],
     faqs: JPG_TO_PNG_FAQS,
     howTo: JPG_TO_PNG_HOW_TO,
@@ -1401,7 +1491,7 @@ export const TOOLS = [
   {
     slug: "png-to-jpg",
     path: "/png-to-jpg",
-    title: "PNG to JPG Converter â€” Free, No Upload, Works on Mobile",
+    title: "PNG to JPG Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert PNG to JPG free in your browser. No upload needed, works on mobile. White background applied to transparent PNGs automatically for clean output.",
     keywords: [
@@ -1415,7 +1505,7 @@ export const TOOLS = [
   {
     slug: "jpg-to-webp",
     path: "/jpg-to-webp",
-    title: "JPG to WebP Converter â€” Free, No Upload, Works on Mobile",
+    title: "JPG to WebP Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert JPG to WebP free in your browser. No upload needed. WebP files are 30% smaller than JPG. Works on mobile. Great for faster websites and apps.",
     keywords: ["jpg to webp", "convert jpg", "webp converter", "no upload"],
@@ -1424,9 +1514,9 @@ export const TOOLS = [
   {
     slug: "webp-to-jpg",
     path: "/webp-to-jpg",
-    title: "WebP to JPG Converter â€” Free, No Upload, Works on Mobile",
+    title: "WebP to JPG Converter — Free, No Upload, Works on Mobile",
     description:
-      "Convert WebP to JPG free in your browserâ€”no upload needed. Useful when a website or app doesn't accept WebP. Works on Android and iPhone. Instant download.",
+      "Convert WebP to JPG free in your browser—no upload needed. Useful when a website or app doesn't accept WebP. Works on Android and iPhone. Instant download.",
     keywords: [
       "webp to jpg",
       "webp to jpeg",
@@ -1438,7 +1528,7 @@ export const TOOLS = [
   {
     slug: "webp-to-png",
     path: "/webp-to-png",
-    title: "WebP to PNG Converter â€” Transparent Background, Free",
+    title: "WebP to PNG Converter — Transparent Background, Free",
     description:
       "Convert WebP to PNG free in your browser. No upload needed, works on mobile. Keeps transparent backgrounds. Supports Android, iPhone, Windows, and Mac.",
     keywords: ["webp to png", "convert webp", "png converter", "no upload"],
@@ -1447,9 +1537,9 @@ export const TOOLS = [
   {
     slug: "jpg-to-avif",
     path: "/jpg-to-avif",
-    title: "JPG to AVIF Converter â€” Free, No Upload, Smaller Files",
+    title: "JPG to AVIF Converter — Free, No Upload, Smaller Files",
     description:
-      "Convert JPG to AVIF free in your browser. No upload needed. AVIF files are 30â€“50% smaller than JPG. Works on Android and iPhone without any app install.",
+      "Convert JPG to AVIF free in your browser. No upload needed. AVIF files are 30–50% smaller than JPG. Works on Android and iPhone without any app install.",
     keywords: ["jpg to avif", "convert jpg", "avif converter", "no upload"],
     faqs: JPG_TO_AVIF_FAQS,
     howTo: JPG_TO_AVIF_HOW_TO,
@@ -1458,7 +1548,7 @@ export const TOOLS = [
   {
     slug: "png-to-avif",
     path: "/png-to-avif",
-    title: "PNG to AVIF Converter â€” Free, No Upload, Works on Mobile",
+    title: "PNG to AVIF Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert PNG to AVIF free in your browser. No upload needed, works on mobile. AVIF gives smaller files at the same visual quality as PNG. Instant download.",
     keywords: ["png to avif", "convert png", "avif converter", "no upload"],
@@ -1467,16 +1557,16 @@ export const TOOLS = [
   {
     slug: "webp-to-avif",
     path: "/webp-to-avif",
-    title: "WebP to AVIF Converter â€” Free, No Upload, Smaller Files",
+    title: "WebP to AVIF Converter — Free, No Upload, Smaller Files",
     description:
-      "Convert WebP to AVIF free in your browserâ€”no upload needed. AVIF gives maximum compression at the same quality. Works on Android and iPhone instantly.",
+      "Convert WebP to AVIF free in your browser—no upload needed. AVIF gives maximum compression at the same quality. Works on Android and iPhone instantly.",
     keywords: ["webp to avif", "convert webp", "avif converter", "no upload"],
     related: ["compress-avif", "avif-to-webp", "jpg-to-avif"],
   },
   {
     slug: "avif-to-jpg",
     path: "/avif-to-jpg",
-    title: "AVIF to JPG Converter â€” Free Online, No Install",
+    title: "AVIF to JPG Converter — Free Online, No Install",
     description:
       "Convert AVIF to JPG free in your browser for wider app and form compatibility. No upload needed, so files stay private. Works on Android and iPhone.",
     keywords: ["avif to jpg", "avif to jpeg", "convert avif", "no upload"],
@@ -1487,7 +1577,7 @@ export const TOOLS = [
   {
     slug: "avif-to-png",
     path: "/avif-to-png",
-    title: "AVIF to PNG Converter â€” Free, No Upload, Works on Mobile",
+    title: "AVIF to PNG Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert AVIF to PNG free in your browser. No upload needed, works on mobile. Preserves transparency and supports Android, iPhone, Windows, and Mac.",
     keywords: ["avif to png", "convert avif", "png converter", "no upload"],
@@ -1498,9 +1588,9 @@ export const TOOLS = [
   {
     slug: "avif-to-webp",
     path: "/avif-to-webp",
-    title: "AVIF to WebP Converter â€” Free, No Upload, Works on Mobile",
+    title: "AVIF to WebP Converter — Free, No Upload, Works on Mobile",
     description:
-      "Convert AVIF to WebP free in your browserâ€”no upload needed. Useful when you need wide browser support and small files. Works on mobile instantly.",
+      "Convert AVIF to WebP free in your browser—no upload needed. Useful when you need wide browser support and small files. Works on mobile instantly.",
     keywords: ["avif to webp", "convert avif", "webp converter", "no upload"],
     faqs: AVIF_TO_WEBP_FAQS,
     howTo: AVIF_TO_WEBP_HOW_TO,
@@ -1509,9 +1599,9 @@ export const TOOLS = [
   {
     slug: "resize-image",
     path: "/resize-image",
-    title: "Resize Image to Passport Size â€” Free Online",
+    title: "Resize Image to Passport Size — Free Online",
     description:
-      "Resize images to passport size, Aadhaar photo, WhatsApp DP, Instagram, and moreâ€”free, instant, no upload. Works on Android and iPhone.",
+      "Resize images to passport size, Aadhaar photo, WhatsApp DP, Instagram, and more—free, instant, no upload. Works on Android and iPhone.",
     keywords: [
       "resize image",
       "passport size photo",
@@ -1532,7 +1622,7 @@ export const TOOLS = [
   {
     slug: "resize-jpg",
     path: "/resize-jpg",
-    title: "Resize JPG Image â€” Free, No Upload, Works on Mobile",
+    title: "Resize JPG Image — Free, No Upload, Works on Mobile",
     description:
       "Resize JPG photos by pixels or presets free in your browser for social posts and forms. No upload needed, and images stay private. Includes custom dimensions.",
     keywords: ["resize jpg", "jpg resizer", "resize photo", "no upload"],
@@ -1541,7 +1631,7 @@ export const TOOLS = [
   {
     slug: "resize-png",
     path: "/resize-png",
-    title: "Resize PNG Image â€” Free, No Upload, Works on Mobile",
+    title: "Resize PNG Image — Free, No Upload, Works on Mobile",
     description:
       "Resize PNG images by pixels or presets free in your browser for social posts and forms. No upload needed, and images stay private. Includes custom dimensions.",
     keywords: ["resize png", "png resizer", "resize image", "no upload"],
@@ -1550,7 +1640,7 @@ export const TOOLS = [
   {
     slug: "resize-webp",
     path: "/resize-webp",
-    title: "Resize WebP Image â€” Free, No Upload, Works on Mobile",
+    title: "Resize WebP Image — Free, No Upload, Works on Mobile",
     description:
       "Resize WebP images by pixels or presets free in your browser for sharing and uploads. No upload needed, and images stay private. Includes custom dimensions.",
     keywords: ["resize webp", "webp resizer", "resize image", "no upload"],
@@ -1559,7 +1649,7 @@ export const TOOLS = [
   {
     slug: "resize-avif",
     path: "/resize-avif",
-    title: "Resize AVIF Image â€” Free, No Upload, Works on Mobile",
+    title: "Resize AVIF Image — Free, No Upload, Works on Mobile",
     description:
       "Resize AVIF images by pixels or preset sizes in your browser with no upload. Supports passport, WhatsApp DP, Instagram, and custom dimensions. Works on mobile.",
     keywords: ["resize avif", "avif resizer", "resize image", "no upload"],
@@ -1568,7 +1658,7 @@ export const TOOLS = [
   {
     slug: "resize-heic",
     path: "/resize-heic",
-    title: "Resize HEIC Image â€” Free, No Upload, Works on Mobile",
+    title: "Resize HEIC Image — Free, No Upload, Works on Mobile",
     description:
       "Resize WebP images by pixels or presets free in your browser for faster sharing and uploads. No upload needed, and files stay private. Includes custom sizes.",
     keywords: ["resize heic", "heic resizer", "iphone photo resize", "no upload"],
@@ -1577,7 +1667,7 @@ export const TOOLS = [
   {
     slug: "resize-passport-photo",
     path: "/resize-passport-photo",
-    title: "Passport Size Photo Resize â€” 35x45mm Free",
+    title: "Passport Size Photo Resize — 35x45mm Free",
     description:
       "Resize any image to passport photo size 35x45 mm (413x531 px) free in your browser. No upload needed, files stay private. Works on Android and iPhone.",
     keywords: ["passport photo 35x45mm", "413x531", "resize passport photo", "no upload"],
@@ -1588,7 +1678,7 @@ export const TOOLS = [
   {
     slug: "resize-aadhar-photo",
     path: "/resize-aadhar-photo",
-    title: "Resize Photo for Aadhaar â€” Under 200KB Free",
+    title: "Resize Photo for Aadhaar — Under 200KB Free",
     description:
       "Resize any image to Aadhaar photo size 35x35 mm (413x413 px) free in your browser. No upload needed, files stay private. Works on Android and iPhone.",
     keywords: ["aadhar photo 35x35mm", "413x413", "resize aadhar photo", "no upload"],
@@ -1598,34 +1688,38 @@ export const TOOLS = [
   {
     slug: "resize-whatsapp-dp",
     path: "/resize-whatsapp-dp",
-    title: "Resize Image for WhatsApp DP â€” 500x500px Free",
+    title: "Resize Image for WhatsApp DP — 500x500px Free",
     description:
-      "Resize image to WhatsApp DP size 500Ã—500 px in your browser with no upload. Free, instant, works on Android and iPhone. Perfect square crop for profile.",
+      "Resize image to WhatsApp DP size 500×500 px in your browser with no upload. Free, instant, works on Android and iPhone. Perfect square crop for profile.",
     keywords: ["whatsapp dp size", "500x500", "resize whatsapp dp", "no upload"],
+    faqs: RESIZE_WHATSAPP_DP_FAQS,
+    howTo: RESIZE_WHATSAPP_DP_HOW_TO,
     related: ["resize-image", "resize-instagram-post", "compress-image"],
   },
   {
     slug: "resize-instagram-post",
     path: "/resize-instagram-post",
-    title: "Resize Image for Instagram Post â€” 1080x1080 Free",
+    title: "Resize Image for Instagram Post — 1080x1080 Free",
     description:
-      "Resize image to Instagram post size 1080Ã—1080 px in your browser with no upload. Free, instant, works on Android and iPhone. No app install needed.",
+      "Resize image to Instagram post size 1080×1080 px in your browser with no upload. Free, instant, works on Android and iPhone. No app install needed.",
     keywords: ["instagram post size", "1080x1080", "resize instagram post", "no upload"],
+    faqs: RESIZE_INSTAGRAM_POST_FAQS,
+    howTo: RESIZE_INSTAGRAM_POST_HOW_TO,
     related: ["resize-image", "resize-instagram-story", "compress-image"],
   },
   {
     slug: "resize-instagram-story",
     path: "/resize-instagram-story",
-    title: "Resize Instagram Story / Reel 1080x1920 px â€” Free Online",
+    title: "Resize Instagram Story / Reel 1080x1920 px — Free Online",
     description:
-      "Resize image to Instagram story and reel size 1080Ã—1920 px in your browser with no upload. Free, instant, works on Android and iPhone. No install needed.",
+      "Resize image to Instagram story and reel size 1080×1920 px in your browser with no upload. Free, instant, works on Android and iPhone. No install needed.",
     keywords: ["instagram story size", "1080x1920", "resize instagram reel", "no upload"],
     related: ["resize-image", "resize-instagram-post", "compress-image"],
   },
   {
     slug: "resize-youtube-thumbnail",
     path: "/resize-youtube-thumbnail",
-    title: "YouTube Thumbnail Resize â€” 1280x720px Free",
+    title: "YouTube Thumbnail Resize — 1280x720px Free",
     description:
       "Resize any image to YouTube thumbnail size 1280x720 px free in your browser for crisp 16:9 previews. No upload needed, files stay private. Instant download.",
     keywords: ["youtube thumbnail size", "1280x720", "resize youtube thumbnail", "no upload"],
@@ -1634,7 +1728,7 @@ export const TOOLS = [
   {
     slug: "resize-facebook-post",
     path: "/resize-facebook-post",
-    title: "Resize Facebook Post 1200x630 px â€” Free Online",
+    title: "Resize Facebook Post 1200x630 px — Free Online",
     description:
       "Resize any image to Facebook post size 1200x630 px free in your browser for clear social previews. No upload needed, files stay private. Instant download.",
     keywords: ["facebook post size", "1200x630", "resize facebook post", "no upload"],
@@ -1643,25 +1737,27 @@ export const TOOLS = [
   {
     slug: "resize-facebook-cover",
     path: "/resize-facebook-cover",
-    title: "Facebook Cover Photo Size â€” 820x312px Resizer Free",
+    title: "Facebook Cover Photo Size — 820x312px Resizer Free",
     description:
-      "Resize image to Facebook cover photo size 820Ã—312 px in your browser with no upload. Free, instant, works on Android and iPhone. No app or software needed.",
+      "Resize image to Facebook cover photo size 820×312 px in your browser with no upload. Free, instant, works on Android and iPhone. No app or software needed.",
     keywords: ["facebook cover size", "820x312", "resize facebook cover", "no upload"],
     related: ["resize-image", "resize-facebook-post", "compress-image"],
   },
   {
     slug: "resize-signature-upload",
     path: "/resize-signature-upload",
-    title: "Resize Signature for Online Form â€” Under 10KB Free",
+    title: "Resize Signature for Online Form — Under 10KB Free",
     description:
-      "Resize signature image to 400Ã—150 px for online form uploads in your browserâ€”no upload needed. Under 10KB output. Works on Android and iPhone.",
+      "Resize signature image to 400×150 px for online form uploads in your browser—no upload needed. Under 10KB output. Works on Android and iPhone.",
     keywords: ["signature size 400x150", "resize signature", "signature upload", "no upload"],
+    faqs: RESIZE_SIGNATURE_UPLOAD_FAQS,
+    howTo: RESIZE_SIGNATURE_UPLOAD_HOW_TO,
     related: ["resize-image", "resize-image-to-200kb", "compress-image"],
   },
   {
     slug: "resize-2x2-photo",
     path: "/resize-2x2-photo",
-    title: "Resize Photo to 2x2 Inch â€” US Visa & Passport",
+    title: "Resize Photo to 2x2 Inch — US Visa & Passport",
     description:
       "Resize any image to 2x2 inch photo size (600x600 px at 300 DPI) free in your browser. No upload needed, files stay private. Works on Android and iPhone.",
     keywords: ["2x2 inch photo", "600x600", "resize 2x2 photo", "no upload"],
@@ -1670,7 +1766,7 @@ export const TOOLS = [
   {
     slug: "resize-product-square",
     path: "/resize-product-square",
-    title: "Resize Product Image Square â€” Amazon Flipkart Size Free",
+    title: "Resize Product Image Square — Amazon Flipkart Size Free",
     description:
       "Resize product images to 1000x1000 px square free in your browser for ecommerce listings. No upload needed, so files stay private. Works on Android and iPhone.",
     keywords: ["product image 1000x1000", "resize product image", "square image", "no upload"],
@@ -1679,9 +1775,9 @@ export const TOOLS = [
   {
     slug: "resize-image-to-200kb",
     path: "/resize-image-to-200kb",
-    title: "Resize Image to 200KB â€” For Govt Form Uploads",
+    title: "Resize Image to 200KB — For Govt Form Uploads",
     description:
-      "Resize and compress an image to a target size like 200KB for government form uploadsâ€”free, instant, no upload, works on mobile.",
+      "Resize and compress an image to a target size like 200KB for government form uploads—free, instant, no upload, works on mobile.",
     keywords: [
       "resize image to 200kb",
       "compress to 200kb",
@@ -1696,9 +1792,9 @@ export const TOOLS = [
   {
     slug: "image-to-pdf",
     path: "/image-to-pdf",
-    title: "Image to PDF Converter â€” Free, No Upload, Works on Mobile",
+    title: "Image to PDF Converter — Free, No Upload, Works on Mobile",
     description:
-      "Convert JPG, PNG, WebP images to a single PDF free in your browserâ€”no upload needed. Works on mobile. Perfect for government form document submissions.",
+      "Convert JPG, PNG, WebP images to a single PDF free in your browser—no upload needed. Works on mobile. Perfect for government form document submissions.",
     keywords: ["image to pdf", "jpg to pdf", "pdf converter", "no upload"],
     faqs: IMAGE_TO_PDF_FAQS,
     howTo: IMAGE_TO_PDF_HOW_TO,
@@ -1707,7 +1803,7 @@ export const TOOLS = [
   {
     slug: "pdf-to-image",
     path: "/pdf-to-image",
-    title: "PDF to Image Converter â€” JPG, PNG, WebP, AVIF Free",
+    title: "PDF to Image Converter — JPG, PNG, WebP, AVIF Free",
     description:
       "Convert PDF pages to images in your browser with no upload. Choose JPG, PNG, WebP, or AVIF and download one-by-one or all at once.",
     keywords: [
@@ -1718,12 +1814,14 @@ export const TOOLS = [
       "pdf to avif",
       "no upload",
     ],
+    faqs: PDF_TO_IMAGE_FAQS,
+    howTo: PDF_TO_IMAGE_HOW_TO,
     related: ["compress-image", "image-to-pdf", "pdf-to-jpg"],
   },
   {
     slug: "pdf-to-jpg",
     path: "/pdf-to-jpg",
-    title: "PDF to JPG Converter â€” Free, No Upload",
+    title: "PDF to JPG Converter — Free, No Upload",
     description:
       "Convert PDF pages to JPG free in your browser for sharing and submissions. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to jpg", "pdf to image", "no upload"],
@@ -1732,7 +1830,7 @@ export const TOOLS = [
   {
     slug: "pdf-to-png",
     path: "/pdf-to-png",
-    title: "PDF to PNG Converter â€” Free, No Upload",
+    title: "PDF to PNG Converter — Free, No Upload",
     description:
       "Convert PDF pages to PNG free in your browser for crisp text and graphics. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to png", "pdf to image", "no upload"],
@@ -1741,7 +1839,7 @@ export const TOOLS = [
   {
     slug: "pdf-to-webp",
     path: "/pdf-to-webp",
-    title: "PDF to WebP Converter â€” Free, No Upload",
+    title: "PDF to WebP Converter — Free, No Upload",
     description:
       "Convert PDF pages to WebP free in your browser for smaller image files. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to webp", "pdf to image", "no upload"],
@@ -1750,7 +1848,7 @@ export const TOOLS = [
   {
     slug: "pdf-to-avif",
     path: "/pdf-to-avif",
-    title: "PDF to AVIF Converter â€” Free, No Upload",
+    title: "PDF to AVIF Converter — Free, No Upload",
     description:
       "Convert PDF pages to AVIF free in your browser for maximum compression. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to avif", "pdf to image", "no upload"],
@@ -1759,7 +1857,7 @@ export const TOOLS = [
   {
     slug: "jpg-to-pdf",
     path: "/jpg-to-pdf",
-    title: "JPG to PDF Converter â€” Free Online, No Watermark",
+    title: "JPG to PDF Converter — Free Online, No Watermark",
     description:
       "Convert JPG or JPEG images to PDF free in your browser for forms, sharing, and archives. No upload needed, so files stay private. Works on Android and iPhone.",
     keywords: ["jpg to pdf", "jpeg to pdf", "image to pdf", "no upload"],
@@ -1770,16 +1868,18 @@ export const TOOLS = [
   {
     slug: "png-to-pdf",
     path: "/png-to-pdf",
-    title: "PNG to PDF Converter â€” Free, No Upload, Works on Mobile",
+    title: "PNG to PDF Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert PNG images into a single PDF in your browser. No upload required, works on mobile. Ideal for government form submissions and document sharing.",
     keywords: ["png to pdf", "convert png to pdf", "pdf converter", "no upload"],
+    faqs: PNG_TO_PDF_FAQS,
+    howTo: PNG_TO_PDF_HOW_TO,
     related: ["image-to-pdf", "jpg-to-pdf", "compress-image"],
   },
   {
     slug: "webp-to-pdf",
     path: "/webp-to-pdf",
-    title: "WebP to PDF Converter â€” Free, No Upload, Works on Mobile",
+    title: "WebP to PDF Converter — Free, No Upload, Works on Mobile",
     description:
       "Convert WebP images into a single PDF in your browser with no upload. Works on Android and iPhone. Ideal for document submissions and government portals.",
     keywords: ["webp to pdf", "convert webp to pdf", "pdf converter", "no upload"],
@@ -1788,9 +1888,9 @@ export const TOOLS = [
   {
     slug: "heic-to-pdf",
     path: "/heic-to-pdf",
-    title: "HEIC to PDF Converter â€” Free, No Upload, Works on Mobile",
+    title: "HEIC to PDF Converter — Free, No Upload, Works on Mobile",
     description:
-      "Convert iPhone HEIC photos to PDF in your browserâ€”files converted on-device with no upload. Works on Android and iPhone. Useful for document submissions.",
+      "Convert iPhone HEIC photos to PDF in your browser—files converted on-device with no upload. Works on Android and iPhone. Useful for document submissions.",
     keywords: ["heic to pdf", "iphone heic to pdf", "pdf converter", "no upload"],
     faqs: HEIC_TO_PDF_FAQS,
     howTo: HEIC_TO_PDF_HOW_TO,
@@ -1799,9 +1899,9 @@ export const TOOLS = [
   {
     slug: "avif-to-pdf",
     path: "/avif-to-pdf",
-    title: "AVIF to PDF Converter â€” Free, No Upload, Works on Mobile",
+    title: "AVIF to PDF Converter — Free, No Upload, Works on Mobile",
     description:
-      "Convert AVIF images to a single PDF free in your browserâ€”no upload needed. Works on Android and iPhone. Ideal for government document submissions.",
+      "Convert AVIF images to a single PDF free in your browser—no upload needed. Works on Android and iPhone. Ideal for government document submissions.",
     keywords: ["avif to pdf", "convert avif to pdf", "pdf converter", "no upload"],
     faqs: AVIF_TO_PDF_FAQS,
     howTo: AVIF_TO_PDF_HOW_TO,

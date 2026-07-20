@@ -61,7 +61,38 @@ function getFormatLabel(token: string): string {
 }
 
 function getPrimaryRouteTitle(tool: ToolDefinition): string {
-  return tool.title.split("—")[0].trim();
+  return tool.title.replace(/\s+(?:—|-|\|)\s+.*$/, "").trim();
+}
+
+function getDeterministicIndex(slug: string, max: number): number {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) {
+    hash += slug.charCodeAt(i);
+  }
+  return hash % max;
+}
+
+function getFormatInsight(tool: ToolDefinition): string | null {
+  const slug = tool.slug;
+  if (slug.includes("avif")) {
+    return "AVIF is based on the AV1 video codec and can often compress photos 20–30% smaller than WebP while retaining identical visual quality. It's the most modern web image format, but some legacy apps may still reject it.";
+  }
+  if (slug.includes("webp")) {
+    return "WebP was developed by Google as a replacement for both JPG and PNG. It supports both lossy compression (for photos) and lossless compression with transparency (for graphics), making it highly versatile for websites.";
+  }
+  if (slug.includes("heic") || slug.includes("heif")) {
+    return "HEIC is Apple's standard high-efficiency image format. It stores incredible detail at half the file size of a JPG, but since it's deeply tied to iOS, it often fails on Windows, Android, or standard web portals without conversion.";
+  }
+  if (slug.includes("-pdf")) {
+    return "Unlike standard image formats, a PDF is a document container. This means it can hold multiple images in sequence and preserve their exact print layout (like A4 or Letter size), which is why government portals heavily prefer it.";
+  }
+  if (slug.includes("png")) {
+    return "PNG uses lossless compression. It preserves every exact pixel, making it perfect for screenshots, text overlays, and transparent logos, but it will almost always create larger file sizes than JPG or WebP for standard photographs.";
+  }
+  if (slug.includes("jpg")) {
+    return "JPG remains the most universally accepted image format on the web. It uses lossy compression to discard visual information the human eye barely notices, keeping file sizes small, but it cannot support transparent backgrounds.";
+  }
+  return null;
 }
 
 function getToolUseCases(tool: ToolDefinition): string[] {
@@ -461,49 +492,49 @@ function getDefaultComparisonContent(tool: ToolDefinition): ComparisonContent {
       : { left: "Priority", middle: "What to verify", right: "Quick action" },
     rows: useFormatHeaders
       ? [
-          {
-            left: "JPG",
-            middle: "Broad compatibility for photos and standard uploads",
-            right: "Repeated edits can reduce clarity",
-          },
-          {
-            left: "PNG",
-            middle: "Graphics, transparency, and text-heavy visuals",
-            right: "Files can be larger than JPG or WebP",
-          },
-          {
-            left: "WebP",
-            middle: "Modern web delivery with lower transfer size",
-            right: "Legacy validators may require JPG fallback",
-          },
-          {
-            left: "AVIF",
-            middle: "High compression at practical visual quality",
-            right: "Compatibility depends on destination stack",
-          },
-        ]
+        {
+          left: "JPG",
+          middle: "Broad compatibility for photos and standard uploads",
+          right: "Repeated edits can reduce clarity",
+        },
+        {
+          left: "PNG",
+          middle: "Graphics, transparency, and text-heavy visuals",
+          right: "Files can be larger than JPG or WebP",
+        },
+        {
+          left: "WebP",
+          middle: "Modern web delivery with lower transfer size",
+          right: "Legacy validators may require JPG fallback",
+        },
+        {
+          left: "AVIF",
+          middle: "High compression at practical visual quality",
+          right: "Compatibility depends on destination stack",
+        },
+      ]
       : [
-          {
-            left: "Dimensions first",
-            middle: "Match the exact destination width and height",
-            right: "Apply required dimensions before size tuning",
-          },
-          {
-            left: "Format compliance",
-            middle: "Confirm accepted extension and MIME type",
-            right: "Convert once and keep an approved backup",
-          },
-          {
-            left: "Size margin",
-            middle: "Stay under hard limits with retry-safe headroom",
-            right: "Target 5 to 10 percent below the cap",
-          },
-          {
-            left: "Final readability",
-            middle: "Check details at full zoom before upload",
-            right: "Re-export from original source if softness appears",
-          },
-        ],
+        {
+          left: "Dimensions first",
+          middle: "Match the exact destination width and height",
+          right: "Apply required dimensions before size tuning",
+        },
+        {
+          left: "Format compliance",
+          middle: "Confirm accepted extension and MIME type",
+          right: "Convert once and keep an approved backup",
+        },
+        {
+          left: "Size margin",
+          middle: "Stay under hard limits with retry-safe headroom",
+          right: "Target 5 to 10 percent below the cap",
+        },
+        {
+          left: "Final readability",
+          middle: "Check details at full zoom before upload",
+          right: "Re-export from original source if softness appears",
+        },
+      ],
   };
 }
 
@@ -795,6 +826,16 @@ export function ToolPageShell({
   const comparisonRows = contentOverride?.comparisonTable?.rows ?? defaultComparison.rows;
   const longFormSection = contentOverride?.longFormSection ?? defaultLongFormSection;
 
+  const formatInsight = getFormatInsight(tool);
+
+  // Deterministic section headings to avoid clone-like repetition
+  const useCaseHeadings = ["Common use cases", "When to use this route", "Typical scenarios"];
+  const troubleshootingHeadings = ["Still getting upload errors?", "Troubleshooting rejection issues", "Fixing upload failures"];
+  
+  const headingIndex = getDeterministicIndex(tool.slug, 3);
+  const useCasesHeading = useCaseHeadings[headingIndex];
+  const troubleshootHeading = troubleshootingHeadings[headingIndex];
+
   return (
     <>
       <ToolSchema tool={tool} />
@@ -883,7 +924,7 @@ export function ToolPageShell({
         </section>
 
         <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Common use cases</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{useCasesHeading}</h2>
           <p className="mt-3 text-sm leading-7 text-[#6b6760]">{commonUseCasesIntro}</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
             {toolUseCases.map((useCase) => (
@@ -948,7 +989,7 @@ export function ToolPageShell({
         ) : null}
 
         <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Still getting upload errors?</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{troubleshootHeading}</h2>
           <p className="mt-3 text-sm leading-7 text-[#6b6760]">{troubleshootingIntro}</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
             {troubleshootingBullets.map((bullet, index) => (
@@ -956,6 +997,18 @@ export function ToolPageShell({
             ))}
           </ul>
         </section>
+
+        {formatInsight ? (
+          <section
+            role="note"
+            className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4e1cc] bg-[#f7fbf5] p-6 sm:p-7"
+          >
+            <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Format insight</h2>
+            <p className="mt-3 text-sm leading-7 text-[#5c6e53]">
+              {formatInsight}
+            </p>
+          </section>
+        ) : null}
 
         <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">Guides for this workflow</h2>

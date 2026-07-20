@@ -1,6 +1,5 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import type { ToolDefinition } from "@/lib/seo/types";
-import { normalizeSeoText } from "@/lib/seo/normalize";
 
 const TWITTER_CREATOR = process.env.NEXT_PUBLIC_TWITTER_CREATOR ?? "@imagetoolstech";
 
@@ -42,44 +41,44 @@ const TOOL_METADATA_OVERRIDES: Record<string, ToolMetadataOverride> = {
   "png-to-pdf": { title: "PNG to PDF Converter — Free, No Upload" },
   "resize-avif": { title: "Resize AVIF Image — Free, No Upload" },
   "resize-facebook-cover": {
-    title: "Facebook Cover Photo Size â€” 820x312 Resizer Free",
+    title: "Facebook Cover Photo Size — 820x312 Resizer Free",
   },
   "resize-heic": { title: "Resize HEIC Image — Free, No Upload" },
-  "resize-image": { title: "Resize Image â€” Passport, WhatsApp, Instagram Free" },
+  "resize-image": { title: "Resize Image — Passport, WhatsApp, Instagram Free" },
   "resize-image-to-200kb": {
-    title: "Resize Image to 200KB for Govt Forms â€” Free Online",
+    title: "Resize Image to 200KB for Govt Forms — Free Online",
   },
   "resize-instagram-post": {
-    title: "Resize for Instagram Post â€” 1080x1080 Free",
+    title: "Resize for Instagram Post — 1080x1080 Free",
   },
   "resize-instagram-story": {
-    title: "Instagram Story Resize â€” 1080x1920 Free",
+    title: "Instagram Story Resize — 1080x1920 Free",
   },
   "resize-jpg": { title: "Resize JPG Image — Free, No Upload" },
   "resize-png": { title: "Resize PNG Image — Free, No Upload" },
   "resize-passport-photo": {
-    title: "Passport Photo Resize for India Forms â€” 35x45mm Free",
+    title: "Passport Photo Resize for India Forms — 35x45mm Free",
   },
   "resize-product-square": {
-    title: "Resize Product Image Square â€” Amazon Flipkart Free",
+    title: "Resize Product Image Square — Amazon Flipkart Free",
   },
   "resize-signature-upload": {
-    title: "Resize Signature for India Form Upload â€” Under 10KB",
+    title: "Resize Signature for India Form Upload — Under 10KB",
   },
   "resize-aadhar-photo": {
-    title: "Aadhaar Photo Resize for UIDAI Upload â€” Under 200KB",
+    title: "Aadhaar Photo Resize for UIDAI Upload — Under 200KB",
   },
   "resize-webp": { title: "Resize WebP Image — Free, No Upload" },
   "webp-to-avif": { title: "WebP to AVIF Converter — Free, Smaller Files" },
   "webp-to-jpg": { title: "WebP to JPG Converter — Free, No Upload" },
   "webp-to-pdf": { title: "WebP to PDF Converter — Free, No Upload" },
-  "webp-to-png": { title: "WebP to PNG Converter â€” Transparent BG, Free" },
+  "webp-to-png": { title: "WebP to PNG Converter — Transparent BG, Free" },
 };
 
 export function generateToolMetadata(tool: ToolDefinition): Metadata {
   const override = TOOL_METADATA_OVERRIDES[tool.slug];
-  const title = normalizeSeoText(override?.title ?? tool.title);
-  const description = normalizeSeoText(tool.description);
+  const title = override?.title ?? tool.title;
+  const description = tool.description;
   const canonicalPath = override?.canonicalPath ?? tool.path;
   const ogImage = getOgSvgPath(tool.slug);
 
