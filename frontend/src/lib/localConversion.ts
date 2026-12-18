@@ -67,8 +67,8 @@ function isHeicLike(file: File): boolean {
 async function normalizeInput(file: File, signal: AbortSignal): Promise<File> {
   if (!isHeicLike(file)) return file;
 
-  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
-  return await decodeHeicToPngFile(file, signal);
+  const { decodeHeicToJpegFile } = await import("@/lib/heicDecode");
+  return await decodeHeicToJpegFile(file, signal);
 }
 
 function toOutput(file: File, original: File): ConversionOutput {

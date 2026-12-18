@@ -174,6 +174,41 @@ export async function decodeHeicToPngFile(
   return new File([blob], `${baseName}.png`, { type: "image/png" });
 }
 
+// ─── Public: decode to JPEG File ───────────────────────────────────────────
+
+/**
+ * Decode first frame of a HEIC file to a high-quality JPEG File.
+ *
+ * Much faster than PNG for big photos (JPEG encodes several times quicker and the
+ * result decodes faster too). Use it when the next step re-encodes lossy anyway
+ * (compress / resize); keep PNG when the pixels must stay exactly as decoded.
+ */
+export async function decodeHeicToJpegFile(
+  file: File,
+  signal?: AbortSignal,
+  quality = 0.95
+): Promise<File> {
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+
+  const frames = await decodeHeicToImageDataList(file);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+
+  const frame = frames[0];
+  if (!frame) throw new Error(`Failed to decode HEIC image: ${file.name}`);
+
+  const canvas = frameToCanvas(frame);
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (result) => (result ? resolve(result) : reject(new Error("Failed to encode HEIC frame as JPEG"))),
+      "image/jpeg",
+      quality
+    );
+  });
+
+  const baseName = file.name.replace(/\.(heic|heif)$/i, "") || "image";
+  return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+}
+
 // ─── Public: prewarm ───────────────────────────────────────────────────────
 
 /** Fire-and-forget: start loading the libheif WASM so it is cached before first use. */

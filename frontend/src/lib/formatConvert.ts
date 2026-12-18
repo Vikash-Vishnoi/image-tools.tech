@@ -27,6 +27,30 @@ function ensureNotAborted(signal: AbortSignal): void {
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
 }
 
+function isHeicLike(file: File): boolean {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return (
+    type === "image/heic" ||
+    type === "image/heif" ||
+    name.endsWith(".heic") ||
+    name.endsWith(".heif")
+  );
+}
+
+const LOSSY_QUALITY_CEILING = 0.92;
+
+export const ENCODE_POOL_ID = "encode-worker";
+
+export async function getEncodePool() {
+  const { getWorkerPool, suggestedWorkerCount } = await import("@/lib/workerPool");
+  return getWorkerPool<object, { blob: Blob }>(
+    ENCODE_POOL_ID,
+    () => new Worker(new URL("./encodeWorker.ts", import.meta.url)),
+    suggestedWorkerCount(3)
+  );
+}
+
 export async function convertImageFiles(args: {
   files: File[];
   to: RasterFormat;
@@ -47,55 +71,67 @@ export async function convertImageFiles(args: {
   if (!files.length) return [];
 
   const outMime = formatMimeType(to);
-  const quality = to === "png" ? undefined : clamp(qualityPercent / 100, 0, 1);
+  // 100% is visually lossless at 92% for JPEG/WebP, but encodes much faster and is far smaller.
+  const quality = to === "png" ? undefined : Math.min(clamp(qualityPercent / 100, 0, 1), LOSSY_QUALITY_CEILING);
   const fillWhite = to === "jpg" && fillJpgWhite;
 
-  const { getWorkerPool } = await import("@/lib/workerPool");
-  const pool = getWorkerPool<object, { blob: Blob }>(
-    "encode-worker",
-    () => new Worker(new URL("./encodeWorker.ts", import.meta.url))
-  );
+  const pool = await getEncodePool();
+  const outputs: FormatConvertOutput[] = new Array(files.length);
 
-  const outputs: FormatConvertOutput[] = [];
+  let completed = 0;
+  let nextIndex = 0;
 
-  for (let index = 0; index < files.length; index++) {
+  const convertOne = async (index: number) => {
     ensureNotAborted(signal);
 
     const file = files[index]!;
-    const base = stripExtension(file.name);
-    const outName = `${base}.${to}`;
+    const outName = `${stripExtension(file.name)}.${to}`;
 
-    // HEIC/HEIF: decode to PNG blob first (libheif WASM, already off-thread via heicDecode worker),
-    // then hand the PNG file to the encode worker for the final format encode.
-    const name = file.name.toLowerCase();
-    const type = file.type.toLowerCase();
-    const isHeic =
-      type === "image/heic" || type === "image/heif" ||
-      name.endsWith(".heic") || name.endsWith(".heif");
+    // HEIC/HEIF: decode with libheif (WASM, off-thread) and hand the raw pixels straight
+    // to the encoder. This skips a slow PNG encode + decode round trip.
+    let data: { blob: Blob };
+    if (isHeicLike(file)) {
+      const { decodeHeicToImageDataList } = await import("@/lib/heicDecode");
+      const frames = await decodeHeicToImageDataList(file);
+      ensureNotAborted(signal);
 
-    let sourceFile: File = file;
+      const frame = frames[0];
+      if (!frame) throw new Error(`Failed to decode HEIC image: ${file.name}`);
 
-    if (isHeic) {
-      const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
-      sourceFile = await decodeHeicToPngFile(file, signal);
+      data = await pool.run(
+        { op: "encode", frame, mimeType: outMime, quality, fillWhite },
+        { signal, transfer: [frame.data.buffer] }
+      );
+    } else {
+      data = await pool.run(
+        { op: "encode", file, mimeType: outMime, quality, fillWhite },
+        { signal }
+      );
     }
 
-    const data = await pool.run(
-      { op: "encode", file: sourceFile, mimeType: outMime, quality, fillWhite },
-      { signal }
-    );
-
-    outputs.push({
+    outputs[index] = {
       blob: data.blob,
       filename: outName,
       mimeType: outMime,
       originalBytes: file.size,
       originalName: file.name,
-    });
+    };
 
-    onProgress(Math.round(((index + 1) / files.length) * 100));
-  }
+    completed += 1;
+    onProgress(Math.round((completed / files.length) * 100));
+  };
+
+  // Run up to `pool.size` files at the same time (1 on low-memory phones).
+  const lanes = Math.max(1, Math.min(pool.size, files.length));
+  await Promise.all(
+    Array.from({ length: lanes }, async () => {
+      while (nextIndex < files.length) {
+        const index = nextIndex;
+        nextIndex += 1;
+        await convertOne(index);
+      }
+    })
+  );
 
   return outputs;
 }
-

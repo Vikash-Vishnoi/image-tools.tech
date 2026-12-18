@@ -24,6 +24,7 @@ function buildCsp(nonce: string): string {
     "https://www.google-analytics.com",
     "https://va.vercel-scripts.com",
     "https://www.clarity.ms",
+    "https://scripts.clarity.ms",
     "https://vercel.live",
   ].join(" ");
 

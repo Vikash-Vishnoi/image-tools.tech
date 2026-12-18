@@ -174,11 +174,8 @@ export async function resizeImage(args: {
   const quality = outputType === "image/png" ? undefined : (options.quality ?? 1);
   const sharpenAmount = options.sharpenAmount ?? 0.4;
 
-  const { getWorkerPool } = await import("@/lib/workerPool");
-  const pool = getWorkerPool<object, { blob: Blob }>(
-    "encode-worker",
-    () => new Worker(new URL("./encodeWorker.ts", import.meta.url))
-  );
+  const { getEncodePool } = await import("@/lib/formatConvert");
+  const pool = await getEncodePool();
 
   const data = await pool.run(
     { op: "resize", file, width, height, mimeType: outputType, quality, sharpenAmount },
