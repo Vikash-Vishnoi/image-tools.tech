@@ -29,7 +29,7 @@ const STATIC_ROUTES: readonly StaticRoute[] = [
  * Bump this date whenever titles, descriptions or on-page copy change site-wide so
  * Google sees the pages as updated and recrawls them.
  */
-const TOOL_CONTENT_UPDATED = "2026-12-18";
+const TOOL_CONTENT_UPDATED = "2026-12-19";
 
 function latest(a: string, b: string): string {
   return a >= b ? a : b;

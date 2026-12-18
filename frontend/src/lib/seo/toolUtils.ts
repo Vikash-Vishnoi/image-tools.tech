@@ -1,5 +1,6 @@
 import type { FaqItem, ToolDefinition, ToolHowTo, ToolHowToStep } from "@/lib/seo/types";
 import { TOOLS, getTool } from "@/lib/seo/toolData";
+import { TOOL_GUIDES } from "@/lib/seo/toolGuides";
 
 
 function normalizeToolNameForFaq(title: string): string {
@@ -256,7 +257,7 @@ function uniqueFaqItems(items: FaqItem[]): FaqItem[] {
 
 export function getToolFaqs(tool: ToolDefinition): FaqItem[] {
   const fallbackFaqs = buildDefaultFaqs(tool);
-  const customFaqs = tool.faqs ?? [];
+  const customFaqs = [...(TOOL_GUIDES[tool.slug]?.faqs ?? []), ...(tool.faqs ?? [])];
   const mergedFaqs = uniqueFaqItems([...customFaqs, ...fallbackFaqs]);
 
   if (mergedFaqs.length <= 6) {

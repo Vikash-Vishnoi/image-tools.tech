@@ -13,6 +13,7 @@ import { ContinueToolsPrefetch } from "@/components/ContinueToolsPrefetch";
 import { ToolFaqSection } from "@/components/ToolFaqSection";
 import { ToolSchema } from "@/components/ToolSchema";
 import { BLOG_POSTS } from "@/lib/blog";
+import { TOOL_GUIDES } from "@/lib/seo/toolGuides";
 import {
   getTool,
   getToolFaqs,
@@ -825,6 +826,7 @@ export function ToolPageShell({
   const comparisonHeaders = contentOverride?.comparisonTable?.headers ?? defaultComparison.headers;
   const comparisonRows = contentOverride?.comparisonTable?.rows ?? defaultComparison.rows;
   const longFormSection = contentOverride?.longFormSection ?? defaultLongFormSection;
+  const guideSections = TOOL_GUIDES[tool.slug]?.sections ?? [];
 
   const formatInsight = getFormatInsight(tool);
 
@@ -987,6 +989,30 @@ export function ToolPageShell({
             ) : null}
           </section>
         ) : null}
+
+        {guideSections.map((section, sectionIndex) => (
+          <section
+            key={`${tool.slug}-guide-${sectionIndex}`}
+            className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7"
+          >
+            <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{section.heading}</h2>
+            {section.paragraphs.map((paragraph, paragraphIndex) => (
+              <p
+                key={`${tool.slug}-guide-${sectionIndex}-p-${paragraphIndex}`}
+                className="mt-3 text-sm leading-7 text-[#6b6760]"
+              >
+                {paragraph}
+              </p>
+            ))}
+            {section.bullets ? (
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-[#6b6760]">
+                {section.bullets.map((bullet, bulletIndex) => (
+                  <li key={`${tool.slug}-guide-${sectionIndex}-b-${bulletIndex}`}>{bullet}</li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ))}
 
         <section className="tool-shell-offscreen mt-6 rounded-3xl border border-[#d4cfc4] bg-white p-6 sm:p-7">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#1c1a14]">{troubleshootHeading}</h2>
