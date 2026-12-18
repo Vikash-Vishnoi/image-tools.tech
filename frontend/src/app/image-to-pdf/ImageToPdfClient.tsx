@@ -6,8 +6,8 @@ import { FileUploader } from "@/components/FileUploader";
 import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
-import { runBackendConversion } from "@/lib/backendConversion";
-import { DEFAULT_IMAGE_ACCEPT, MAX_BACKEND_FILE_BYTES } from "@/lib/conversionUi";
+import { runLocalConversion } from "@/lib/localConversion";
+import { DEFAULT_IMAGE_ACCEPT, MAX_INPUT_FILE_BYTES } from "@/lib/conversionUi";
 import type { ImageToPdfPageSize } from "@/lib/imageToPdfRuntime";
 import { downloadBlob, formatFileSize, shareFileToWhatsApp } from "@/lib/utils";
 
@@ -49,7 +49,7 @@ function pageSizeLabel(size: PageSize): string {
 
 export function ImageToPdfClient({
   title = "Image to PDF Converter",
-  description = "Combine multiple images into one PDF with the backend conversion service.",
+  description = "Combine multiple images into one PDF in your browser. Your photos never leave your device.",
   inputLabel = "Upload images",
   accept: acceptProp,
   uploadHelperText,
@@ -71,7 +71,7 @@ export function ImageToPdfClient({
 
   const helperText =
     uploadHelperText ??
-    `You can select multiple images (JPG, PNG, WebP, AVIF, HEIC). Max file size ${formatFileSize(MAX_BACKEND_FILE_BYTES)} each (up to 30 images).`;
+    `You can select multiple images (JPG, PNG, WebP, AVIF, HEIC). Max file size ${formatFileSize(MAX_INPUT_FILE_BYTES)} each (up to 30 images).`;
 
   const totalInputBytes = useMemo(
     () => conversion.inputFiles.reduce((sum, file) => sum + file.size, 0),
@@ -116,7 +116,7 @@ export function ImageToPdfClient({
 
   const runConversion = async () => {
     await conversion.run(({ files, signal, onProgress }) =>
-      runBackendConversion({
+      runLocalConversion({
         files,
         signal,
         onProgress,
@@ -135,7 +135,7 @@ export function ImageToPdfClient({
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">*</span>
-          Backend-powered PDF builder
+          Private, in-browser PDF builder
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -155,7 +155,7 @@ export function ImageToPdfClient({
           accept={accept}
           multiple
           maxFiles={30}
-          maxSizeBytes={MAX_BACKEND_FILE_BYTES}
+          maxSizeBytes={MAX_INPUT_FILE_BYTES}
           onFiles={(files) => {
             const merged = [...conversion.inputFiles, ...files];
             conversion.setInputFiles(merged.slice(0, 30));

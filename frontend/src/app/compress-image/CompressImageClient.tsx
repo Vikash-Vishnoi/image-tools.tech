@@ -6,11 +6,11 @@ import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
-import { runBackendConversion } from "@/lib/backendConversion";
+import { runLocalConversion } from "@/lib/localConversion";
 import {
   DEFAULT_IMAGE_ACCEPT,
   IMAGE_DIMENSION_PRESETS,
-  MAX_BACKEND_FILE_BYTES,
+  MAX_INPUT_FILE_BYTES,
   getDisplayHeading,
   getImageDimensions,
   normalizeTargetSizeKb,
@@ -29,7 +29,7 @@ export type CompressImageClientProps = {
 
 export function CompressImageClient({
   title = "Compress Image",
-  description = "Reduce image file size through the backend conversion service.",
+  description = "Reduce image file size in your browser. Your photos never leave your device.",
   inputLabel = "Upload an image",
   accept: acceptProp,
   uploadHelperText,
@@ -58,7 +58,7 @@ export function CompressImageClient({
   const acceptAttr = useMemo(() => accept.join(","), [accept]);
   const helperText =
     uploadHelperText ??
-    `Max file size ${formatFileSize(MAX_BACKEND_FILE_BYTES)}. Paste from clipboard also works.`;
+    `Max file size ${formatFileSize(MAX_INPUT_FILE_BYTES)}. Paste from clipboard also works.`;
 
   const selectedPreset = useMemo(
     () =>
@@ -119,7 +119,7 @@ export function CompressImageClient({
 
   const runCompression = async () => {
     await conversion.run(({ files, signal, onProgress }) =>
-      runBackendConversion({
+      runLocalConversion({
         files,
         signal,
         onProgress,
@@ -140,7 +140,7 @@ export function CompressImageClient({
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">*</span>
-          Backend-powered compression
+          Private, in-browser compression
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {headingTitle}
@@ -161,7 +161,7 @@ export function CompressImageClient({
               accept={accept}
               multiple={false}
               maxFiles={1}
-              maxSizeBytes={MAX_BACKEND_FILE_BYTES}
+              maxSizeBytes={MAX_INPUT_FILE_BYTES}
               onFiles={(files) => {
                 conversion.setInputFiles(files);
                 onUpload();
@@ -214,7 +214,7 @@ export function CompressImageClient({
                   onChange={(event) => {
                     const nextFile = event.currentTarget.files?.[0] ?? null;
                     event.currentTarget.value = "";
-                    if (!nextFile || nextFile.size > MAX_BACKEND_FILE_BYTES) return;
+                    if (!nextFile || nextFile.size > MAX_INPUT_FILE_BYTES) return;
                     conversion.setInputFiles([nextFile]);
                     onUpload();
                   }}
@@ -232,7 +232,7 @@ export function CompressImageClient({
               <div className="rounded-xl border border-[#d4cfc4] bg-[#fffdf9] p-4">
                 <div className="text-sm font-medium">Exact target size</div>
                 <div className="mt-1 text-xs text-[#6b6760]">
-                  Enter a size and the backend will try to generate output at or below that size.
+                  Enter a size and the compressor will try to generate output at or below that size.
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
