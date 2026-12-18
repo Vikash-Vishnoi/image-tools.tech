@@ -137,11 +137,6 @@ export default async function RootLayout({
     publisher: {
       "@id": `${NORMALIZED_SITE_URL}#organization`,
     },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${NORMALIZED_SITE_URL}/image-converter?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
   };
 
   const organizationJsonLd = {

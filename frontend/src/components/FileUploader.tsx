@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export type FileUploaderProps = {
   accept?: string[];
@@ -119,6 +120,7 @@ export function FileUploader({
       setErrors(rejected.map((r) => (r.fileName ? `${r.fileName}: ${r.reason}` : r.reason)));
 
       if (accepted.length > 0) {
+        trackEvent("file_added", { file_count: accepted.length });
         onFiles(accepted);
       }
     },

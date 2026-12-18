@@ -4,8 +4,12 @@ import Script from "next/script";
 import { Suspense, useEffect, useState } from "react";
 import GoogleAnalyticsPageView from "@/components/GoogleAnalyticsPageView";
 
+// Without a fallback, GA only loads after the first scroll/click/keypress, so
+// visitors who land and leave without interacting are never counted (organic
+// search users showed up as 0 in GA). Default to 3s; set the env var to 0 to
+// restore interaction-only loading.
 const ANALYTICS_FALLBACK_DELAY_MS = Number(
-  process.env.NEXT_PUBLIC_ANALYTICS_FALLBACK_MS ?? "0"
+  process.env.NEXT_PUBLIC_ANALYTICS_FALLBACK_MS ?? "3000"
 );
 const HAS_ANALYTICS_FALLBACK_DELAY =
   Number.isFinite(ANALYTICS_FALLBACK_DELAY_MS) && ANALYTICS_FALLBACK_DELAY_MS > 0;

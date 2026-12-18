@@ -1459,7 +1459,7 @@ export const TOOLS = [
   {
     slug: "compress-heic",
     path: "/compress-heic",
-    title: "Compress iPhone HEIC Photos — Reduce Size Free",
+    title: "Compress HEIC Photos — Reduce iPhone Photo Size, Free",
     description:
       "Compress iPhone HEIC photos in your browser with no upload—completely private. Reduce file size for WhatsApp, email, and government form uploads.",
     keywords: ["compress heic", "heic compressor", "reduce heic size", "no upload"],
@@ -1470,7 +1470,7 @@ export const TOOLS = [
   {
     slug: "png-to-webp",
     path: "/png-to-webp",
-    title: "PNG to WebP Converter — Reduce Size 30%, Free",
+    title: "PNG to WebP Converter — Smaller Files, Keeps Transparency",
     description:
       "Convert PNG to WebP free in your browser for faster page loads and smaller files. No upload needed, so images stay private. Works on Android and iPhone.",
     keywords: ["png to webp", "convert png", "webp converter", "no upload"],
@@ -1505,7 +1505,7 @@ export const TOOLS = [
   {
     slug: "jpg-to-webp",
     path: "/jpg-to-webp",
-    title: "JPG to WebP Converter — Free, No Upload, Works on Mobile",
+    title: "JPG to WebP Converter — 30% Smaller Images, Free",
     description:
       "Convert JPG to WebP free in your browser. No upload needed. WebP files are 30% smaller than JPG. Works on mobile. Great for faster websites and apps.",
     keywords: ["jpg to webp", "convert jpg", "webp converter", "no upload"],
@@ -1631,7 +1631,7 @@ export const TOOLS = [
   {
     slug: "resize-png",
     path: "/resize-png",
-    title: "Resize PNG Image — Free, No Upload, Works on Mobile",
+    title: "Resize PNG Online — Change Pixels or KB, Free",
     description:
       "Resize PNG images by pixels or presets free in your browser for social posts and forms. No upload needed, and images stay private. Includes custom dimensions.",
     keywords: ["resize png", "png resizer", "resize image", "no upload"],
@@ -1719,7 +1719,7 @@ export const TOOLS = [
   {
     slug: "resize-youtube-thumbnail",
     path: "/resize-youtube-thumbnail",
-    title: "YouTube Thumbnail Resize — 1280x720px Free",
+    title: "YouTube Thumbnail Resizer — 1280x720, Under 2MB",
     description:
       "Resize any image to YouTube thumbnail size 1280x720 px free in your browser for crisp 16:9 previews. No upload needed, files stay private. Instant download.",
     keywords: ["youtube thumbnail size", "1280x720", "resize youtube thumbnail", "no upload"],
@@ -1746,7 +1746,7 @@ export const TOOLS = [
   {
     slug: "resize-signature-upload",
     path: "/resize-signature-upload",
-    title: "Resize Signature for Online Form — Under 10KB Free",
+    title: "Resize Signature to 10KB, 20KB or 50KB — Online Form Upload",
     description:
       "Resize signature image to 400×150 px for online form uploads in your browser—no upload needed. Under 10KB output. Works on Android and iPhone.",
     keywords: ["signature size 400x150", "resize signature", "signature upload", "no upload"],
@@ -1757,7 +1757,7 @@ export const TOOLS = [
   {
     slug: "resize-2x2-photo",
     path: "/resize-2x2-photo",
-    title: "Resize Photo to 2x2 Inch — US Visa & Passport",
+    title: "2x2 Photo Size — Resize to 600x600 px (US Passport & Visa)",
     description:
       "Resize any image to 2x2 inch photo size (600x600 px at 300 DPI) free in your browser. No upload needed, files stay private. Works on Android and iPhone.",
     keywords: ["2x2 inch photo", "600x600", "resize 2x2 photo", "no upload"],
@@ -1830,7 +1830,7 @@ export const TOOLS = [
   {
     slug: "pdf-to-png",
     path: "/pdf-to-png",
-    title: "PDF to PNG Converter — Free, No Upload",
+    title: "PDF to PNG Converter — Free, No Sign-up, No Upload",
     description:
       "Convert PDF pages to PNG free in your browser for crisp text and graphics. No upload needed, so files stay private. Download one page or all pages at once.",
     keywords: ["pdf to png", "pdf to image", "no upload"],
@@ -1879,7 +1879,7 @@ export const TOOLS = [
   {
     slug: "webp-to-pdf",
     path: "/webp-to-pdf",
-    title: "WebP to PDF Converter — Free, No Upload, Works on Mobile",
+    title: "WebP to PDF Converter — Combine Images into One PDF",
     description:
       "Convert WebP images into a single PDF in your browser with no upload. Works on Android and iPhone. Ideal for document submissions and government portals.",
     keywords: ["webp to pdf", "convert webp to pdf", "pdf converter", "no upload"],
@@ -1888,7 +1888,7 @@ export const TOOLS = [
   {
     slug: "heic-to-pdf",
     path: "/heic-to-pdf",
-    title: "HEIC to PDF Converter — Free, No Upload, Works on Mobile",
+    title: "HEIC to PDF Converter — Merge iPhone Photos into One PDF",
     description:
       "Convert iPhone HEIC photos to PDF in your browser—files converted on-device with no upload. Works on Android and iPhone. Useful for document submissions.",
     keywords: ["heic to pdf", "iphone heic to pdf", "pdf converter", "no upload"],

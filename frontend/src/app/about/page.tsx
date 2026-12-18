@@ -5,7 +5,7 @@ import { getOgSvgPath } from "@/lib/seo";
 const OG_IMAGE = getOgSvgPath("about");
 
 export const metadata: Metadata = {
-  title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
+  title: "About Image Tools — Free Browser-Based Image Converter",
   description:
     "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
   keywords: [
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
+    title: "About Image Tools — Free Browser-Based Image Converter",
     description:
       "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
     type: "website",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Image Tools — Free Browser-Based Image Converter | Built in India",
+    title: "About Image Tools — Free Browser-Based Image Converter",
     description:
       "Image Tools is a free, private, browser-based image utility suite built by Vikash Vishnoi. Convert, compress, resize, and transform images with 60+ tools and zero uploads.",
     images: [OG_IMAGE],

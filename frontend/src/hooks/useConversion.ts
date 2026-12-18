@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export type ConversionStatus = "idle" | "running" | "success" | "error";
 
@@ -95,6 +96,7 @@ export function useConversion(): UseConversionState {
         setOutputs(result);
         setProgress(100);
         setStatus("success");
+        trackEvent("conversion_done", { file_count: result.length });
       } catch (caught) {
         if (controller.signal.aborted) return;
 

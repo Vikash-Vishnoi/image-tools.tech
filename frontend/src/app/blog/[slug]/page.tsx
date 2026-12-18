@@ -960,7 +960,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
         <div className="mt-4 flex flex-wrap gap-2.5">
           {post.toolAnchors.slice(0, 3).map((anchor, index) => (
             <Link
-              key={`${anchor.href}-mid-cta-${index}`}
+              key={`mid-cta-${index}-${anchor.label}`}
               href={anchor.href}
               prefetch
               className="cta-link inline-flex items-center justify-center rounded-full border border-[#e8672a] bg-white px-4 py-2 text-sm font-semibold text-[#a34a24] transition hover:-translate-y-0.5 hover:bg-[#fff7f2]"
@@ -1015,7 +1015,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
 
         <ul className="mt-4 flex flex-wrap gap-2">
           {post.toolAnchors.map((anchor, index) => (
-            <li key={`${anchor.href}-${anchor.label}-${index}`}>
+            <li key={`tool-anchor-${index}-${anchor.label}`}>
               <Link
                 href={anchor.href}
                 prefetch
@@ -1108,7 +1108,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
         <div className="mt-4 flex flex-wrap gap-2.5">
           {post.toolAnchors.slice(0, 2).map((anchor, index) => (
             <Link
-              key={`${anchor.href}-end-cta-${index}`}
+              key={`end-cta-${index}-${anchor.label}`}
               href={anchor.href}
               prefetch
               className="cta-link inline-flex items-center justify-center rounded-full border border-[#d4cfc4] bg-white px-4 py-2 text-sm font-semibold text-[#1c1a14] transition hover:-translate-y-0.5 hover:border-[#e8672a] hover:text-[#c75322]"
