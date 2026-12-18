@@ -23,6 +23,18 @@ const STATIC_ROUTES: readonly StaticRoute[] = [
   { path: "/disclaimer", sourceFile: "src/app/disclaimer/page.tsx" },
 ] as const;
 
+/**
+ * Tool pages are generated from shared data (lib/seo/toolData.ts) and shared client
+ * components, so git history of each page.tsx does not reflect real content changes.
+ * Bump this date whenever titles, descriptions or on-page copy change site-wide so
+ * Google sees the pages as updated and recrawls them.
+ */
+const TOOL_CONTENT_UPDATED = "2026-12-18";
+
+function latest(a: string, b: string): string {
+  return a >= b ? a : b;
+}
+
 function toAbsoluteUrl(path: string): string {
   if (path === "/") {
     return `${NORMALIZED_SITE_URL}/`;
@@ -34,12 +46,15 @@ function toAbsoluteUrl(path: string): string {
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: toAbsoluteUrl(route.path),
-    lastModified: getLastModifiedDate(route.sourceFile),
+    lastModified:
+      route.path === "/" || route.path === "/image-converter"
+        ? latest(getLastModifiedDate(route.sourceFile), TOOL_CONTENT_UPDATED)
+        : getLastModifiedDate(route.sourceFile),
   }));
 
   const toolEntries: MetadataRoute.Sitemap = TOOLS.map((tool) => ({
     url: toAbsoluteUrl(tool.path),
-    lastModified: getLastModifiedDate(`src/app${tool.path}/page.tsx`),
+    lastModified: latest(getLastModifiedDate(`src/app${tool.path}/page.tsx`), TOOL_CONTENT_UPDATED),
   }));
 
   const blogEntries: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
