@@ -6,8 +6,8 @@ import { LazyAppDropdown as AppDropdown } from "@/components/LazyAppDropdown";
 import { RemoveButton } from "@/components/RemoveButton";
 import { useConversion } from "@/hooks/useConversion";
 import { useUploadFlowScroll } from "@/hooks/useUploadFlowScroll";
-import { runBackendConversion } from "@/lib/backendConversion";
-import { MAX_BACKEND_FILE_BYTES } from "@/lib/conversionUi";
+import { runLocalConversion } from "@/lib/localConversion";
+import { MAX_INPUT_FILE_BYTES } from "@/lib/conversionUi";
 import type { PdfToImageOutputFormat } from "@/lib/pdfToImageRuntime";
 import { downloadBlob, formatFileSize } from "@/lib/utils";
 
@@ -69,7 +69,7 @@ export function PdfToImageClient({
 
   const runConversion = async () => {
     await conversion.run(({ files, signal, onProgress }) =>
-      runBackendConversion({
+      runLocalConversion({
         files,
         signal,
         onProgress,
@@ -92,7 +92,7 @@ export function PdfToImageClient({
       <header className="space-y-2 text-center sm:space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#d4cfc4] bg-[#ede8df] px-4 py-2 text-xs font-semibold text-[#6b6760]">
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#e8672a] text-white">*</span>
-          Backend-powered PDF extraction
+          Private, in-browser PDF extraction
         </div>
         <h1 className="text-balance text-3xl font-extrabold tracking-[-0.03em] sm:text-5xl">
           {title}
@@ -108,11 +108,11 @@ export function PdfToImageClient({
         {conversion.inputFiles.length === 0 ? (
           <FileUploader
             label="Upload PDF"
-            helperText={`Upload one PDF (max ${formatFileSize(MAX_BACKEND_FILE_BYTES)}).`}
+            helperText={`Upload one PDF (max ${formatFileSize(MAX_INPUT_FILE_BYTES)}).`}
             accept={accept}
             multiple={false}
             maxFiles={1}
-            maxSizeBytes={MAX_BACKEND_FILE_BYTES}
+            maxSizeBytes={MAX_INPUT_FILE_BYTES}
             onFiles={(files) => {
               conversion.setInputFiles(files.slice(0, 1));
               if (shouldAutoScroll()) {

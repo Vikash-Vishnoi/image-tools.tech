@@ -6,7 +6,7 @@ const OG_IMAGE = "/og/blog/index.png";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://image-tools.tech";
 const NORMALIZED_SITE_URL = SITE_URL.replace(/\/$/, "");
 const TWITTER_CREATOR = process.env.NEXT_PUBLIC_TWITTER_CREATOR ?? "@imagetoolstech";
-const BLOG_TITLE = "Image Conversion Guides — Compress, HEIC, PDF & Resize India | Image Tools Blog";
+const BLOG_TITLE = "Image Conversion Guides — Compress, HEIC, PDF & Resize India";
 const BLOG_DESCRIPTION =
   "Free step-by-step guides for compressing images under 200KB, converting HEIC to JPG, resizing passport photos, and preparing files for Indian government portals. Works on Android and iPhone.";
 const BLOG_UPDATED_AT = "2026-03-29";

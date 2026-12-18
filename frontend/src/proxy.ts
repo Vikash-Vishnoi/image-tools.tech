@@ -14,31 +14,7 @@ function generateCspNonce(): string {
   return btoa(binary);
 }
 
-function envOrigins(...names: string[]): string[] {
-  const origins = new Set<string>();
-
-  for (const name of names) {
-    const rawValue = process.env[name];
-    if (!rawValue) continue;
-
-    for (const value of rawValue.split(",")) {
-      const trimmed = value.trim();
-      if (!trimmed) continue;
-
-      try {
-        origins.add(new URL(trimmed).origin);
-      } catch {
-        // Ignore malformed env values rather than breaking every page response.
-      }
-    }
-  }
-
-  return [...origins];
-}
-
 function buildCsp(nonce: string): string {
-  const backendConnectSrc = envOrigins("NEXT_PUBLIC_BACKEND_API_URL", "BACKEND_API_URL");
-
   const scriptSrc = [
     "'self'",
     `'nonce-${nonce}'`,
@@ -47,16 +23,19 @@ function buildCsp(nonce: string): string {
     "https://www.googletagmanager.com",
     "https://www.google-analytics.com",
     "https://va.vercel-scripts.com",
+    "https://www.clarity.ms",
+    "https://scripts.clarity.ms",
     "https://vercel.live",
   ].join(" ");
 
   const connectSrc = [
     "'self'",
-    ...backendConnectSrc,
     "https://www.google-analytics.com",
     "https://region1.google-analytics.com",
     "https://www.googletagmanager.com",
     "https://vitals.vercel-insights.com",
+    "https://*.clarity.ms",
+    "https://c.bing.com",
     "https://vercel.live",
   ].join(" ");
 
@@ -70,6 +49,7 @@ function buildCsp(nonce: string): string {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     `script-src ${scriptSrc}`,
     `connect-src ${connectSrc}`,
+    "frame-src https://vercel.live",
     "form-action 'self'",
     "upgrade-insecure-requests",
   ].join("; ");

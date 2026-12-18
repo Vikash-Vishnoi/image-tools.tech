@@ -1,3 +1,5 @@
+import { trackEvent } from "@/lib/analytics";
+
 export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
 
@@ -13,6 +15,10 @@ export function formatFileSize(bytes: number): string {
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {
+  trackEvent("file_download", {
+    file_extension: filename.split(".").pop()?.toLowerCase(),
+  });
+
   const url = URL.createObjectURL(blob);
 
   const anchor = document.createElement("a");

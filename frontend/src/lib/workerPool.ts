@@ -31,6 +31,8 @@
 export type PoolJobOptions = {
   signal: AbortSignal;
   onProgress?: (percent: number) => void;
+  /** Buffers to transfer (not copy) to the worker with the job payload. */
+  transfer?: Transferable[];
 };
 
 type PendingJob<TResult> = {
@@ -39,6 +41,7 @@ type PendingJob<TResult> = {
   onProgress?: (percent: number) => void;
   signal: AbortSignal;
   onAbort: () => void;
+  slot: Slot;
 };
 
 type IncomingMessage<TResult> =
@@ -48,21 +51,47 @@ type IncomingMessage<TResult> =
 
 type WorkerFactory = () => Worker;
 
+type Slot = { worker: Worker | null; load: number };
+
+/**
+ * How many parallel workers a CPU-heavy pool should use on this device.
+ * Phones with little memory get a single worker so big images do not exhaust RAM.
+ */
+export function suggestedWorkerCount(max = 3): number {
+  if (typeof navigator === "undefined") return 1;
+
+  const cores = navigator.hardwareConcurrency || 2;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  if (typeof memory === "number" && memory <= 2) return 1;
+
+  return Math.max(1, Math.min(max, Math.floor(cores / 2)));
+}
+
 class WorkerPool<TPayload, TResult> {
-  private worker: Worker | null = null;
+  private slots: Slot[];
   private nextJobId = 1;
   private pending = new Map<number, PendingJob<TResult>>();
   private readonly createWorker: WorkerFactory;
 
-  constructor(createWorker: WorkerFactory) {
+  constructor(createWorker: WorkerFactory, size: number) {
     this.createWorker = createWorker;
+    this.slots = Array.from({ length: Math.max(1, size) }, () => ({ worker: null, load: 0 }));
   }
 
-  private getWorker(): Worker {
-    if (!this.worker) {
-      this.worker = this.createWorker();
+  get size(): number {
+    return this.slots.length;
+  }
 
-      this.worker.onmessage = (event: MessageEvent<IncomingMessage<TResult>>) => {
+  private pickSlot(): Slot {
+    return this.slots.reduce((best, slot) => (slot.load < best.load ? slot : best));
+  }
+
+  private getWorker(slot: Slot): Worker {
+    if (!slot.worker) {
+      const worker = this.createWorker();
+      slot.worker = worker;
+
+      worker.onmessage = (event: MessageEvent<IncomingMessage<TResult>>) => {
         const msg = event.data;
         if (!msg || typeof msg !== "object" || !("jobId" in msg)) return;
 
@@ -76,6 +105,7 @@ class WorkerPool<TPayload, TResult> {
 
         // Terminal message — remove from pending and clean up abort listener.
         this.pending.delete(msg.jobId);
+        job.slot.load = Math.max(0, job.slot.load - 1);
         job.signal.removeEventListener("abort", job.onAbort);
 
         if (msg.type === "done") {
@@ -85,22 +115,24 @@ class WorkerPool<TPayload, TResult> {
         }
       };
 
-      this.worker.onerror = (event: ErrorEvent) => {
+      worker.onerror = (event: ErrorEvent) => {
         const location = event.filename
           ? ` at ${event.filename}:${event.lineno}:${event.colno}`
           : "";
         const err = new Error((event.message || "Worker crashed") + location);
-        // Reject every pending job and restart the worker on next use.
-        for (const job of this.pending.values()) {
+        // Reject only the jobs that were running on this worker and restart it on next use.
+        for (const [jobId, job] of this.pending) {
+          if (job.slot !== slot) continue;
           job.signal.removeEventListener("abort", job.onAbort);
           job.reject(err);
+          this.pending.delete(jobId);
         }
-        this.pending.clear();
-        this.worker?.terminate();
-        this.worker = null;
+        slot.load = 0;
+        slot.worker?.terminate();
+        slot.worker = null;
       };
     }
-    return this.worker;
+    return slot.worker;
   }
 
   run(payload: TPayload, options: PoolJobOptions): Promise<TResult> {
@@ -111,11 +143,14 @@ class WorkerPool<TPayload, TResult> {
       }
 
       const jobId = this.nextJobId++;
+      const slot = this.pickSlot();
 
       const onAbort = () => {
-        this.pending.delete(jobId);
+        if (this.pending.delete(jobId)) {
+          slot.load = Math.max(0, slot.load - 1);
+        }
         reject(new DOMException("Aborted", "AbortError"));
-        // Worker stays alive — it will finish the current encode loop but
+        // Worker stays alive — it will finish the current job but
         // we just discard whatever it sends for this jobId.
       };
 
@@ -125,12 +160,14 @@ class WorkerPool<TPayload, TResult> {
         onProgress: options.onProgress,
         signal: options.signal,
         onAbort,
+        slot,
       });
+      slot.load += 1;
 
       options.signal.addEventListener("abort", onAbort, { once: true });
 
-      const worker = this.getWorker();
-      worker.postMessage({ type: "run", jobId, payload });
+      const worker = this.getWorker(slot);
+      worker.postMessage({ type: "run", jobId, payload }, options.transfer ?? []);
     });
   }
 }
@@ -140,12 +177,13 @@ const _pools = new Map<string, WorkerPool<unknown, unknown>>();
 
 export function getWorkerPool<TPayload, TResult>(
   poolId: string,
-  createWorker: WorkerFactory
+  createWorker: WorkerFactory,
+  size = 1
 ): WorkerPool<TPayload, TResult> {
   if (!_pools.has(poolId)) {
     _pools.set(
       poolId,
-      new WorkerPool<TPayload, TResult>(createWorker) as unknown as WorkerPool<unknown, unknown>
+      new WorkerPool<TPayload, TResult>(createWorker, size) as unknown as WorkerPool<unknown, unknown>
     );
   }
   return _pools.get(poolId) as unknown as WorkerPool<TPayload, TResult>;

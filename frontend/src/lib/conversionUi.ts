@@ -1,12 +1,14 @@
 import { clamp } from "@/lib/imageEngineUtils";
 
-const DEFAULT_MAX_BACKEND_FILE_BYTES = 100 * 1024 * 1024;
-const configuredMaxBackendFileBytes = Number(process.env.NEXT_PUBLIC_MAX_BACKEND_FILE_BYTES);
+// Conversion runs in the visitor's browser, so the limit only guards against
+// files that would exhaust a phone's memory.
+const DEFAULT_MAX_INPUT_FILE_BYTES = 50 * 1024 * 1024;
+const configuredMaxInputFileBytes = Number(process.env.NEXT_PUBLIC_MAX_INPUT_FILE_BYTES);
 
-export const MAX_BACKEND_FILE_BYTES =
-  Number.isFinite(configuredMaxBackendFileBytes) && configuredMaxBackendFileBytes > 0
-    ? Math.floor(configuredMaxBackendFileBytes)
-    : DEFAULT_MAX_BACKEND_FILE_BYTES;
+export const MAX_INPUT_FILE_BYTES =
+  Number.isFinite(configuredMaxInputFileBytes) && configuredMaxInputFileBytes > 0
+    ? Math.floor(configuredMaxInputFileBytes)
+    : DEFAULT_MAX_INPUT_FILE_BYTES;
 
 export const DEFAULT_IMAGE_ACCEPT = [
   "image/jpeg",

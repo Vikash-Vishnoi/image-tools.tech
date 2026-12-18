@@ -128,7 +128,7 @@ export const PDF_TOOL_PAGE_CONFIGS = {
     description: "Convert AVIF images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
-      "You can select multiple AVIF images. Max file size 100 MB each (up to 30 images).",
+      "You can select multiple AVIF images. Max file size 50 MB each (up to 30 images).",
   },
   "heic-to-pdf": {
     title: "HEIC to PDF Converter",
@@ -136,28 +136,28 @@ export const PDF_TOOL_PAGE_CONFIGS = {
       "Convert iPhone HEIC photos into one PDF in your browser. Files stay on your device. Also works with .heif files.",
     inputLabel: "Upload images",
     uploadHelperText:
-      "You can select multiple HEIC/HEIF images. Max file size 100 MB each (up to 30 images).",
+      "You can select multiple HEIC/HEIF images. Max file size 50 MB each (up to 30 images).",
   },
   "jpg-to-pdf": {
     title: "JPG to PDF Converter",
     description: "Convert JPG and JPEG images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
-      "You can select multiple JPG/JPEG images. Max file size 100 MB each (up to 30 images).",
+      "You can select multiple JPG/JPEG images. Max file size 50 MB each (up to 30 images).",
   },
   "png-to-pdf": {
     title: "PNG to PDF Converter",
     description: "Convert PNG images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
-      "You can select multiple PNG images. Max file size 100 MB each (up to 30 images).",
+      "You can select multiple PNG images. Max file size 50 MB each (up to 30 images).",
   },
   "webp-to-pdf": {
     title: "WebP to PDF Converter",
     description: "Convert WebP images into one PDF in your browser. Files stay on your device.",
     inputLabel: "Upload images",
     uploadHelperText:
-      "You can select multiple WebP images. Max file size 100 MB each (up to 30 images).",
+      "You can select multiple WebP images. Max file size 50 MB each (up to 30 images).",
   },
 } as const satisfies Record<string, PdfToolPageConfig>;
 
@@ -167,32 +167,32 @@ export const COMPRESS_TOOL_PAGE_CONFIGS = {
     title: "Compress JPG Image",
     description: "Compress JPG photos in your browser with no upload. Fast, private, and mobile-friendly.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload one JPG/JPEG image (up to 100 MB).",
+    uploadHelperText: "Upload one JPG/JPEG image (up to 50 MB).",
   },
   "compress-png": {
     title: "Compress PNG Image",
     description: "Compress PNG images in your browser with no upload while keeping visual quality.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload one PNG image (up to 100 MB).",
+    uploadHelperText: "Upload one PNG image (up to 50 MB).",
   },
   "compress-webp": {
     title: "Compress WebP Image",
     description: "Compress WebP images in your browser with no upload for smaller file size.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload one WebP image (up to 100 MB).",
+    uploadHelperText: "Upload one WebP image (up to 50 MB).",
   },
   "compress-avif": {
     title: "Compress AVIF Image",
     description: "Compress AVIF images in your browser with no upload. Files stay on your device.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload one AVIF image (up to 100 MB).",
+    uploadHelperText: "Upload one AVIF image (up to 50 MB).",
   },
   "compress-heic": {
     title: "Compress HEIC Image",
     description:
       "Compress iPhone HEIC photos in your browser with no upload. Files stay private. Also works with .heif files.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload one HEIC/HEIF image (up to 100 MB).",
+    uploadHelperText: "Upload one HEIC/HEIF image (up to 50 MB).",
   },
 } as const satisfies Record<string, CompressToolPageConfig>;
 
@@ -207,32 +207,32 @@ export const RESIZE_TOOL_PAGE_CONFIGS = {
     title: "Resize JPG Image",
     description: "Resize JPG photos by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload JPG/JPEG images (max 100 MB each).",
+    uploadHelperText: "Upload JPG/JPEG images (max 50 MB each).",
   },
   "resize-png": {
     title: "Resize PNG Image",
     description: "Resize PNG images by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload PNG images (max 100 MB each).",
+    uploadHelperText: "Upload PNG images (max 50 MB each).",
   },
   "resize-webp": {
     title: "Resize WebP Image",
     description: "Resize WebP images by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload WebP images (max 100 MB each).",
+    uploadHelperText: "Upload WebP images (max 50 MB each).",
   },
   "resize-avif": {
     title: "Resize AVIF Image",
     description: "Resize AVIF images by pixels or presets in your browser with no upload.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload AVIF images (max 100 MB each).",
+    uploadHelperText: "Upload AVIF images (max 50 MB each).",
   },
   "resize-heic": {
     title: "Resize HEIC Image",
     description:
       "Resize iPhone HEIC photos by pixels or presets in your browser with no upload. Also works with .heif files.",
     inputLabel: "Upload images",
-    uploadHelperText: "Upload HEIC/HEIF images (max 100 MB each).",
+    uploadHelperText: "Upload HEIC/HEIF images (max 50 MB each).",
   },
   "resize-passport-photo": {
     title: "Resize Passport Photo 35x45mm (413x531 px)",

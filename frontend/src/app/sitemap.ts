@@ -1,26 +1,39 @@
 import type { MetadataRoute } from "next";
 import { BLOG_POSTS } from "@/lib/blog";
 import { TOOLS } from "@/lib/seo";
+import { getLastModifiedDate, toDateOnly } from "@/lib/sitemap";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://image-tools.tech";
 const NORMALIZED_SITE_URL = SITE_URL.replace(/\/$/, "");
-const BUILD_LAST_MODIFIED = new Date().toISOString();
 
 type StaticRoute = {
   path: string;
+  sourceFile: string;
 };
 
 const STATIC_ROUTES: readonly StaticRoute[] = [
-  { path: "/" },
-  { path: "/image-converter" },
-  { path: "/blog" },
-  { path: "/about" },
-  { path: "/contact" },
-  { path: "/feedback" },
-  { path: "/privacy-policy" },
-  { path: "/terms" },
-  { path: "/disclaimer" },
+  { path: "/", sourceFile: "src/app/page.tsx" },
+  { path: "/image-converter", sourceFile: "src/app/image-converter/page.tsx" },
+  { path: "/blog", sourceFile: "src/app/blog/page.tsx" },
+  { path: "/about", sourceFile: "src/app/about/page.tsx" },
+  { path: "/contact", sourceFile: "src/app/contact/page.tsx" },
+  { path: "/feedback", sourceFile: "src/app/feedback/page.tsx" },
+  { path: "/privacy-policy", sourceFile: "src/app/privacy-policy/page.tsx" },
+  { path: "/terms", sourceFile: "src/app/terms/page.tsx" },
+  { path: "/disclaimer", sourceFile: "src/app/disclaimer/page.tsx" },
 ] as const;
+
+/**
+ * Tool pages are generated from shared data (lib/seo/toolData.ts) and shared client
+ * components, so git history of each page.tsx does not reflect real content changes.
+ * Bump this date whenever titles, descriptions or on-page copy change site-wide so
+ * Google sees the pages as updated and recrawls them.
+ */
+const TOOL_CONTENT_UPDATED = "2026-12-19";
+
+function latest(a: string, b: string): string {
+  return a >= b ? a : b;
+}
 
 function toAbsoluteUrl(path: string): string {
   if (path === "/") {
@@ -33,20 +46,20 @@ function toAbsoluteUrl(path: string): string {
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: toAbsoluteUrl(route.path),
-    changeFrequency: "weekly",
-    lastModified: BUILD_LAST_MODIFIED,
+    lastModified:
+      route.path === "/" || route.path === "/image-converter"
+        ? latest(getLastModifiedDate(route.sourceFile), TOOL_CONTENT_UPDATED)
+        : getLastModifiedDate(route.sourceFile),
   }));
 
   const toolEntries: MetadataRoute.Sitemap = TOOLS.map((tool) => ({
     url: toAbsoluteUrl(tool.path),
-    changeFrequency: "weekly",
-    lastModified: BUILD_LAST_MODIFIED,
+    lastModified: latest(getLastModifiedDate(`src/app${tool.path}/page.tsx`), TOOL_CONTENT_UPDATED),
   }));
 
   const blogEntries: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
     url: toAbsoluteUrl(`/blog/${post.slug}`),
-    changeFrequency: "weekly",
-    lastModified: post.updatedAt || BUILD_LAST_MODIFIED,
+    lastModified: toDateOnly(post.updatedAt),
   }));
 
   const seen = new Set<string>();

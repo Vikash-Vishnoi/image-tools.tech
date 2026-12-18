@@ -33,8 +33,8 @@ async function normalizeResizeInputFile(args: {
   if (!isHeicLike(file)) return file;
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-  const { decodeHeicToPngFile } = await import("@/lib/heicDecode");
-  return decodeHeicToPngFile(file, signal);
+  const { decodeHeicToJpegFile } = await import("@/lib/heicDecode");
+  return decodeHeicToJpegFile(file, signal);
 }
 
 export async function runResizeConversion({

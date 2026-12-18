@@ -9,8 +9,8 @@ export const post: BlogPost = {
     cluster: "JPG and PNG Hub",
     targetKeywords: ["best web image type", "web format comparison"],
     hubToolPaths: ["/jpg-to-png", "/png-to-jpg", "/jpg-to-webp", "/jpg-to-avif"],
-    readMinutes: 7,
-        updatedAt: "2026-03-29",
+    readMinutes: 8,
+        updatedAt: "2026-12-19",
     author: {
       name: "Image Tools Editorial Team",
       role: "Content Team",
@@ -24,33 +24,55 @@ export const post: BlogPost = {
       profilePath: "/about",
     },
     intro: [
-      "There is no one best format for every page. The right strategy combines file type with image purpose: photo, graphic, or transparent asset.",
-      "Good format decisions can improve Core Web Vitals and reduce bandwidth costs.",
+      "Images are usually the heaviest part of a web page, so the format you choose has a direct effect on loading time, on Core Web Vitals and on how many visitors wait around. There is no single best format; the right choice depends on what the image contains and which browsers you need to support.",
+      "This guide compares JPG, PNG, WebP and AVIF in plain terms, gives a short decision table, and shows how to convert and compress images before you upload them to your site.",
     ],
     sections: [
       {
-        heading: "Quick format strategy",
+        heading: "The four formats at a glance",
         bullets: [
-          "Photos: start with WebP or AVIF, keep JPG fallback where needed",
-          "Logos and transparent assets: PNG or WebP with alpha",
-          "High compatibility requirement: JPG and PNG remain universal",
+          "JPG: lossy, no transparency, excellent for photos, supported everywhere.",
+          "PNG: lossless, transparency, best for graphics and screenshots, large for photos.",
+          "WebP: lossy or lossless, transparency, commonly 25 to 35% smaller than JPG at similar quality, supported by all current major browsers.",
+          "AVIF: lossy or lossless, transparency, often smaller than WebP, supported by current browsers but slower to encode.",
         ],
       },
       {
-        heading: "Decision framework",
+        heading: "Which format for which image",
+        bullets: [
+          "Hero photos and product photos: WebP, with a JPG fallback if you need older browsers.",
+          "Logos and icons: SVG if possible, otherwise PNG or WebP with transparency.",
+          "Screenshots and UI images: PNG or lossless WebP, so text stays crisp.",
+          "Large background photos: AVIF can save the most bytes, as long as you test the quality.",
+          "Photos users will download or share: JPG, because it opens everywhere.",
+        ],
+      },
+      {
+        heading: "Size matters more than format",
+        paragraphs: [
+          "A 4000-pixel wide photo displayed in a 800-pixel column wastes most of its pixels no matter which format it uses. Resize images to roughly twice the display width (to cover high-density screens) before you worry about the format. This single step often removes 80% of the weight.",
+        ],
+      },
+      {
+        heading: "A practical workflow",
         steps: [
-          "Identify image type (photo vs graphic).",
-          "Pick smallest acceptable format for that image type.",
-          "Verify browser compatibility for your audience.",
-          "Compress and test loading speed on mobile network.",
+          "Resize each image to its largest display size, times two for sharp screens.",
+          "Convert photos to WebP (or AVIF for your biggest images) at quality 75 to 85.",
+          "Keep PNG or SVG for logos, icons and screenshots.",
+          "Compare file sizes and zoom to 100% to confirm there is no visible banding or blur.",
+          "Serve modern formats with a fallback using the picture element if you need older browser support.",
         ],
       },
       {
-        heading: "SEO and performance notes",
-        bullets: [
-          "Smaller files help faster LCP and better UX",
-          "Consistent dimensions reduce layout shifts",
-          "Keep descriptive file names and alt text for discoverability",
+        heading: "Check the effect on speed",
+        paragraphs: [
+          "After switching, test the page in PageSpeed Insights or Lighthouse and look at the Largest Contentful Paint. If the largest image is your hero photo, saving even 100 KB on it can move LCP in a noticeable way on mobile networks.",
+        ],
+      },
+      {
+        heading: "Converting your images locally",
+        paragraphs: [
+          "The converters on this site run in your browser, so you can batch convert your images to WebP or AVIF without uploading them anywhere. That is useful for unpublished product photos and client work.",
         ],
       },
     ],
@@ -65,11 +87,22 @@ export const post: BlogPost = {
       "avif-vs-webp-vs-jpg-comparison",
       "heic-vs-jpg-difference",
     ],
+    faq: [
+      {
+        question: "Is WebP better than JPG for websites?",
+        answer: "For most photos, yes. WebP is usually 25 to 35% smaller at similar quality and is supported by all current major browsers.",
+      },
+      {
+        question: "Should I use AVIF?",
+        answer: "AVIF often gives the smallest files, but encoding is slower and quality needs a visual check. It is a good choice for large, important images.",
+      },
+      {
+        question: "When should I keep PNG?",
+        answer: "Use PNG for screenshots and graphics where you need exact pixels or transparency and WebP or SVG is not an option.",
+      },
+      {
+        question: "Does image format affect SEO?",
+        answer: "Indirectly. Smaller images load faster, which improves page experience metrics, and faster pages tend to keep visitors longer.",
+      },
+    ],
   };
-
-
-
-
-
-
-
